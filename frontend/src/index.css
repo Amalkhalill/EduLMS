@@ -1,145 +1,87 @@
+/* ============================================
+   RESET
+============================================ */
 
-
-/*Navbar*/
-
-
-
-
-
-
-
-
-
-/* =========================
-   Dashboard Layout
-========================= */
-
-.dashboard-layout {
-  display: flex;
-  min-height: 100vh;
-  background: #f0ecf9;
-  font-family: "Inter", sans-serif;
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-.dashboard-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
+
+/* ============================================
+   HTML / BODY
+============================================ */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
 }
 
-.dashboard-content {
-  padding: 32px;
+body {
+  margin: 0;
 }
 
-/* Heading */
 
-.dashboard-header {
-  margin-bottom: 28px;
-  background: #3525CD;
-  padding: 20px;
-  border-radius: 14px;
+/* ============================================
+   LISTS
+============================================ */
+
+ul,
+ol {
+  list-style: none;
 }
 
-.dashboard h1,
-.dashboard-header h1 {
-  font-size: 28px;
-  font-weight: 700;
-  color: white;
-  margin-left: 10px;
-  font-family: var(--font-family);
+
+/* ============================================
+   LINKS
+============================================ */
+
+a {
+  text-decoration: none;
 }
 
-.dashboard-subtext {
-  color: white;
-  font-size: 14px;
-  font-family: var(--font-family);
-  margin-left: 10px;
-  margin-top: 4px;
+
+/* ============================================
+   BUTTONS / FORM ELEMENTS
+============================================ */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
-/* =========================
-   Sidebar
-========================= */
-
-
-
-
-/* =========================
-   Topbar
-========================= */
-
-
-/* =========================
-   Stats Cards
-========================= */
-
-
-/* =========================
-   Recent Activity
-========================= */
-
-
-/* =========================
-   Responsive
-========================= */
-
-@media (max-width: 1200px) {
-  .stats-container {
-    grid-template-columns: repeat(2, 1fr);
-  }
+button {
+  border: 0;
+  background: none;
 }
 
-@media (max-width: 768px) {
-  .dashboard-layout {
-    flex-direction: column;
-    background-color:#DAD7FF;
-  }
 
-  .dashboard-sidebar {
-    width: 100%;
-    min-height: auto;
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-    padding: 14px 16px;
-  }
+/* ============================================
+   IMAGES
+============================================ */
 
-  .sidebar-logo {
-    margin-bottom: 0;
-    margin-right: 16px;
-  }
+img,
+svg {
+  display: block;
+}
 
-  .sidebar-menu {
-    flex-direction: row;
-    gap: 4px;
-  }
+img {
+  max-width: 100%;
+}
 
-  .sidebar-link span:last-child {
-    display: none;
-  }
 
-  .logout-btn {
-    margin-top: 0;
-    margin-left: 12px;
-    width: auto;
-    padding: 10px 16px;
-  }
+/* ============================================
+   TABLE
+============================================ */
 
-  .dashboard-content {
-    padding: 18px;
-    color:#DAD7FF;
-  }
-
-  .dashboard-topbar {
-    padding: 0 18px;
-  }
-
-  .topbar-user-info {
-    display: none;
-  }
-
-  .stats-container {
-    grid-template-columns: 1fr;
-  }
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
 }

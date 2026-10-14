@@ -1,0 +1,81 @@
+const express = require("express");
+
+const router = express.Router();
+
+const {
+  createSubject,
+  getSubjects,
+  getSubjectById,
+  updateSubject,
+  deleteSubject,
+  activateSubject,
+  deactivateSubject,
+} = require("../controllers/subjectController");
+
+// const { protect } = require("../middleware/authMiddleware");
+const protect =require("../middleware/authMiddleware");
+// const authorize = require("../middleware/authorize");
+const authorize = require("../middleware/roleMiddleware");
+
+
+// =========================
+// SUBJECT ROUTES
+// =========================
+
+// Get all subjects
+router.get(
+  "/",
+  protect,
+  authorize("super_admin", "admin", "teacher", "student"),
+  getSubjects
+);
+
+// Get subject by ID
+router.get(
+  "/:id",
+  protect,
+  authorize("super_admin", "admin", "teacher", "student"),
+  getSubjectById
+);
+
+// Create subject
+router.post(
+  "/",
+  protect,
+  authorize("super_admin", "admin"),
+  createSubject
+);
+
+// Update subject
+router.put(
+  "/:id",
+  protect,
+  authorize("super_admin", "admin"),
+  updateSubject
+);
+
+// Soft delete subject
+router.delete(
+  "/:id",
+  protect,
+  authorize("super_admin", "admin"),
+  deleteSubject
+);
+
+// Activate subject
+router.patch(
+  "/:id/activate",
+  protect,
+  authorize("super_admin", "admin"),
+  activateSubject
+);
+
+// Deactivate subject
+router.patch(
+  "/:id/deactivate",
+  protect,
+  authorize("super_admin", "admin"),
+  deactivateSubject
+);
+
+module.exports = router;

@@ -5,6 +5,24 @@ export const schoolAdminMenu = [
     path: "/dashboard",
     icon: "dashboard",
   },
+   {
+    id: 11,
+    title: "Users",
+    path: "/dashboard/users",
+    icon: "users",
+  },
+  {
+  id: 12,
+  title: "Subjects",
+  path: "/dashboard/subjects",
+  icon: "subjects",
+},
+{
+  id: 13,
+  title: "Class Subjects",
+  path: "/dashboard/class-subjects",
+  icon: "classSubjects",
+},
   {
     id: 2,
     title: "Students",
@@ -24,7 +42,13 @@ export const schoolAdminMenu = [
     icon: "classes",
   },
   {
-    id: 5,
+  id: 14,
+  title: "Assignments",
+  path: "/dashboard/assignments",
+  icon: "assignments",
+},
+  {
+    id: 66,
     title: "Timetable",
     path: "/dashboard/timetable",
     icon: "timetable",
@@ -65,40 +89,12 @@ export const schoolAdminMenu = [
 export const schoolAdminHeader = {
   title: "Overview",
   subtitle: "Here's what's happening at EduSphere today.",
-  buttonText: "Add New Member",
+
+  
 };
 
 
-export const schoolAdminStats = [
-  {
-    id: 1,
-    title: "Total Students",
-    value: "1,240",
-    growth: "+2%",
-    icon: "students",
-  },
-  {
-    id: 2,
-    title: "Total Teachers",
-    value: "85",
-    growth: "Stable",
-    icon: "teachers",
-  },
-  {
-    id: 3,
-    title: "Attendance Today",
-    value: "94%",
-    growth: "-1%",
-    icon: "attendance",
-  },
-  {
-    id: 4,
-    title: "Fee Collection (MTD)",
-    value: "$42,500",
-    growth: "+12%",
-    icon: "fees",
-  },
-];
+
 
 
 export const schoolAdminAnnouncements = [

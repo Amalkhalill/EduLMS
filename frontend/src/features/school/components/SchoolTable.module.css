@@ -1,0 +1,509 @@
+/* ============================================
+   TABLE WRAPPER
+============================================ */
+
+.wrapper {
+  width: 100%;
+  max-width: 100%;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 4px 20px rgba(15, 23, 42, 0.05);
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   TABLE CONTAINER
+============================================ */
+
+.tableContainer {
+  width: 100%;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: visible;
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   TABLE
+============================================ */
+
+.table {
+  width: 100%;
+  max-width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: fixed;
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   COLUMN WIDTHS
+============================================ */
+
+/*
+   Total = 100%
+
+   Name    → 18%
+   Code    → 10%
+   Email   → 23%
+   Phone   → 14%
+   Status  → 11%
+   Created → 12%
+   Actions → 12%
+*/
+
+.nameColumn {
+  width: 18%;
+}
+
+.codeColumn {
+  width: 10%;
+}
+
+.emailColumn {
+  width: 23%;
+}
+
+.phoneColumn {
+  width: 14%;
+}
+
+.statusColumn {
+  width: 11%;
+}
+
+.createdColumn {
+  width: 12%;
+}
+
+.actionsColumn {
+  width: 12%;
+}
+
+
+/* ============================================
+   TABLE HEADER
+============================================ */
+
+.thead {
+  background: #f8fafc;
+}
+
+
+/* ============================================
+   HEADER CELL
+============================================ */
+
+.headerCell {
+  padding: 15px 14px;
+
+  border-bottom: 1px solid #e2e8f0;
+
+  vertical-align: middle;
+
+  text-align: left;
+
+  white-space: nowrap;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  color: #64748b;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.055em;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   HEADER ALIGNMENT
+============================================ */
+
+.nameHeader,
+.emailHeader {
+  text-align: left;
+}
+
+.centerHeader {
+  text-align: center;
+}
+
+
+/* ============================================
+   TABLE BODY
+============================================ */
+
+.tbody {
+  width: 100%;
+
+  background: #ffffff;
+}
+
+
+/* ============================================
+   EMPTY STATE
+============================================ */
+
+.emptyState {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 100%;
+
+  min-height: 260px;
+
+  padding: 40px 24px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 16px;
+
+  text-align: center;
+}
+
+
+/* ============================================
+   EMPTY ICON
+============================================ */
+
+.emptyIcon {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 52px;
+
+  height: 52px;
+
+  margin-bottom: 16px;
+
+  border: 1px solid #e0e7ff;
+
+  border-radius: 14px;
+
+  background: #eef2ff;
+
+  color: #4f46e5;
+
+  font-size: 23px;
+}
+
+
+/* ============================================
+   EMPTY CONTENT
+============================================ */
+
+.emptyContent {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 6px;
+}
+
+
+/* ============================================
+   EMPTY TITLE
+============================================ */
+
+.emptyTitle {
+  margin: 0;
+
+  font-size: 15px;
+
+  font-weight: 650;
+
+  color: #334155;
+}
+
+
+/* ============================================
+   EMPTY TEXT
+============================================ */
+
+.emptyText {
+  max-width: 320px;
+
+  margin: 0;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  color: #94a3b8;
+}
+
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 1100px) {
+
+  .wrapper {
+    border-radius: 14px;
+  }
+
+  .headerCell {
+    padding: 14px 11px;
+
+    font-size: 10px;
+  }
+
+}
+
+
+/* ============================================
+   TABLET / SMALL LAPTOP
+============================================ */
+
+@media (max-width: 900px) {
+
+  /*
+    Hide less important columns.
+
+    Visible:
+    Name
+    Code
+    Email
+    Status
+    Actions
+  */
+
+  .phoneColumn,
+  .createdColumn {
+    display: none;
+  }
+
+  /*
+    Header columns
+  */
+
+  .headerCell:nth-child(4),
+  .headerCell:nth-child(6) {
+    display: none;
+  }
+
+  /*
+    New visible column widths
+
+    Name    → 27%
+    Code    → 14%
+    Email   → 30%
+    Status  → 14%
+    Actions → 15%
+
+    Total = 100%
+  */
+
+  .nameColumn {
+    width: 27%;
+  }
+
+  .codeColumn {
+    width: 14%;
+  }
+
+  .emailColumn {
+    width: 30%;
+  }
+
+  .statusColumn {
+    width: 14%;
+  }
+
+  .actionsColumn {
+    width: 15%;
+  }
+
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 700px) {
+
+  .wrapper {
+    border-radius: 12px;
+  }
+
+  /*
+    Prevent horizontal page overflow.
+  */
+
+  .tableContainer {
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .headerCell {
+    padding: 13px 10px;
+
+    font-size: 9px;
+
+    letter-spacing: 0.04em;
+  }
+
+  /*
+    Hide:
+    Code
+    Phone
+    Created
+  */
+
+  .codeColumn,
+  .phoneColumn,
+  .createdColumn {
+    display: none;
+  }
+
+  /*
+    Hide corresponding headers.
+  */
+
+  .headerCell:nth-child(2),
+  .headerCell:nth-child(4),
+  .headerCell:nth-child(6) {
+    display: none;
+  }
+
+  /*
+    Mobile visible columns:
+
+    Name    → 32%
+    Email   → 38%
+    Status  → 15%
+    Actions → 15%
+
+    Total = 100%
+  */
+
+  .nameColumn {
+    width: 32%;
+  }
+
+  .emailColumn {
+    width: 38%;
+  }
+
+  .statusColumn {
+    width: 15%;
+  }
+
+  .actionsColumn {
+    width: 15%;
+  }
+
+
+  /* ==========================================
+     EMPTY STATE
+  ========================================== */
+
+  .emptyState {
+    min-height: 220px;
+
+    padding: 30px 18px;
+
+    border-radius: 12px;
+  }
+
+  .emptyIcon {
+    width: 46px;
+
+    height: 46px;
+
+    margin-bottom: 13px;
+
+    border-radius: 12px;
+
+    font-size: 20px;
+  }
+
+  .emptyTitle {
+    font-size: 14px;
+  }
+
+  .emptyText {
+    font-size: 12px;
+  }
+
+}
+
+
+/* ============================================
+   SMALL MOBILE
+============================================ */
+
+@media (max-width: 480px) {
+
+  .headerCell {
+    padding: 12px 8px;
+
+    font-size: 8.5px;
+  }
+
+  /*
+    Mobile column proportions.
+  */
+
+  .nameColumn {
+    width: 34%;
+  }
+
+  .emailColumn {
+    width: 36%;
+  }
+
+  .statusColumn {
+    width: 14%;
+  }
+
+  .actionsColumn {
+    width: 16%;
+  }
+
+  .emptyState {
+    min-height: 200px;
+  }
+
+}

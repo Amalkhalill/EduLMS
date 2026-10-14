@@ -1,0 +1,461 @@
+/* ============================================
+   PAGE
+============================================ */
+
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px 32px 40px;
+  box-sizing: border-box;
+
+  background: #f8fafc;
+}
+
+/* ============================================
+   PAGE HEADER
+============================================ */
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.headerContent {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  letter-spacing: -0.02em;
+
+  color: #0f172a;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+
+  max-width: 600px;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: #64748b;
+}
+
+.total {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin: 14px 0 0;
+  padding: 6px 11px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+
+  background: #ffffff;
+
+  font-size: 13px;
+
+  color: #64748b;
+}
+
+.total strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* ============================================
+   ADD CLASS BUTTON
+============================================ */
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-height: 44px;
+
+  padding: 0 20px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 4px 10px rgba(37, 99, 235, 0.15);
+
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.addButton:hover {
+  background: #1d4ed8;
+
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.1),
+    0 6px 14px rgba(37, 99, 235, 0.2);
+
+  transform: translateY(-1px);
+}
+
+.addButton:active {
+  transform: translateY(0);
+}
+
+/* ============================================
+   FORM SECTION
+============================================ */
+
+.formSection {
+  margin-bottom: 28px;
+}
+
+/* ============================================
+   ASSIGN TEACHER CARD
+============================================ */
+
+.assignCard {
+  margin-bottom: 28px;
+
+  padding: 24px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* ============================================
+   ASSIGN HEADER
+============================================ */
+
+.assignTitle {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 700;
+
+  color: #0f172a;
+}
+
+.assignClass {
+  margin: 7px 0 22px;
+
+  font-size: 14px;
+
+  color: #64748b;
+}
+
+.assignClass strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+/* ============================================
+   SELECT
+============================================ */
+
+.selectWrapper {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  max-width: 460px;
+}
+
+.selectLabel {
+  font-size: 13px;
+  font-weight: 600;
+
+  color: #374151;
+}
+
+.select {
+  width: 100%;
+
+  min-height: 42px;
+
+  padding: 0 12px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #1f2937;
+
+  font-size: 14px;
+
+  outline: none;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.select:hover {
+  border-color: #94a3b8;
+}
+
+.select:focus {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* ============================================
+   ASSIGN ACTIONS
+============================================ */
+
+.actions {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 20px;
+}
+
+/* ============================================
+   ASSIGN BUTTON
+============================================ */
+
+.assignButton {
+  min-height: 40px;
+
+  padding: 0 17px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #2563eb;
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease,
+    transform 0.1s ease;
+}
+
+.assignButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.assignButton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.assignButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   CANCEL BUTTON
+============================================ */
+
+.cancelButton {
+  min-height: 40px;
+
+  padding: 0 17px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #4b5563;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.cancelButton:hover {
+  background: #f8fafc;
+
+  border-color: #94a3b8;
+
+  color: #1f2937;
+}
+
+/* ============================================
+   TABLE SECTION
+============================================ */
+
+.tableSection {
+  width: 100%;
+}
+
+/* ============================================
+   LOADING
+============================================ */
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 320px;
+
+  padding: 32px;
+
+  box-sizing: border-box;
+
+  background: #f8fafc;
+
+  color: #64748b;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ============================================
+   ERROR
+============================================ */
+
+.error {
+  width: 100%;
+
+  padding: 16px 18px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  background: #fef2f2;
+
+  color: #b91c1c;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 900px) {
+  .page {
+    padding: 24px;
+  }
+
+  .header {
+    align-items: flex-start;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  .assignCard {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 18px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 18px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .assignCard {
+    padding: 18px;
+
+    border-radius: 10px;
+  }
+
+  .selectWrapper {
+    max-width: none;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .assignButton,
+  .cancelButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 14px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .total {
+    font-size: 12px;
+  }
+
+  .assignCard {
+    padding: 15px;
+  }
+}

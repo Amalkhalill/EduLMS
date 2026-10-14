@@ -1,9 +1,16 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
+
 import AuthInput from "../components/AuthInput";
+import AuthLayout from "../components/AuthLayout";
+
 import { resetPassword } from "../../../api/authApi";
+
 import { FaLock } from "react-icons/fa";
 import { toast } from "react-toastify";
+
+import styles from "./ResetPassword.module.css";
 
 function ResetPassword() {
   const navigate = useNavigate();
@@ -70,52 +77,60 @@ function ResetPassword() {
       toast.success(response.message);
 
       navigate("/login");
-
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-        "Password reset failed."
+          "Password reset failed."
       );
     }
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <h1>Reset Password</h1>
-
-        <p>Create a new password.</p>
-
-        <form
-          className="auth-form"
-          onSubmit={handleSubmit}
+    <AuthLayout
+      title="Reset Password"
+      subtitle="Create a new password for your LMS account."
+      icon={<FaLock />}
+      footer={
+        <Link
+          to="/login"
+          className={styles.backButton}
         >
-          <AuthInput
-            type="password"
-            name="password"
-            placeholder="New Password"
-            value={formData.password}
-            onChange={handleChange}
-            error={errors.password}
-            icon={<FaLock />}
-          />
+          Back to Login
+        </Link>
+      }
+    >
+      <form
+        className={styles.form}
+        onSubmit={handleSubmit}
+      >
+        <AuthInput
+          type="password"
+          name="password"
+          placeholder="New Password"
+          value={formData.password}
+          onChange={handleChange}
+          error={errors.password}
+          icon={<FaLock />}
+        />
 
-          <AuthInput
-            type="password"
-            name="confirmPassword"
-            placeholder="Confirm Password"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            error={errors.confirmPassword}
-            icon={<FaLock />}
-          />
+        <AuthInput
+          type="password"
+          name="confirmPassword"
+          placeholder="Confirm Password"
+          value={formData.confirmPassword}
+          onChange={handleChange}
+          error={errors.confirmPassword}
+          icon={<FaLock />}
+        />
 
-          <button type="submit">
-            Reset Password
-          </button>
-        </form>
-      </div>
-    </div>
+        <button
+          type="submit"
+          className={styles.resetButton}
+        >
+          Reset Password
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
 

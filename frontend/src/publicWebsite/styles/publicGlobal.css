@@ -1,0 +1,54 @@
+/* ============================================
+   PUBLIC WEBSITE BASE
+============================================ */
+
+.public-website {
+  width: 100%;
+  min-height: 100vh;
+
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  color: var(--public-text);
+  background: var(--public-bg);
+
+  line-height: 1.6;
+}
+
+
+/* ============================================
+   PUBLIC CONTAINER
+============================================ */
+
+.public-container {
+  width: min(100% - 40px, var(--public-container));
+  margin: 0 auto;
+}
+
+
+/* ============================================
+   PUBLIC SECTION
+============================================ */
+
+.public-section {
+  padding: 100px 0;
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 768px) {
+  .public-container {
+    width: min(100% - 32px, var(--public-container));
+  }
+
+  .public-section {
+    padding: 70px 0;
+  }
+}

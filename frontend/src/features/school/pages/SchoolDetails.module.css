@@ -1,0 +1,632 @@
+
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px 32px 40px;
+  box-sizing: border-box;
+  background: #f8fafc;
+}
+
+/* ============================================
+   HEADER
+============================================ */
+
+.header {
+  display: flex;
+  align-items: center;
+  /* flex-start; */
+  justify-content: space-between;
+  gap: 32px;
+
+  margin-bottom: 28px;
+  padding: 28px 30px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+.headerContent {
+  min-width: 0;
+}
+
+/* ============================================
+   EYEBROW
+============================================ */
+
+.eyebrow {
+  display: inline-flex;
+
+  margin-bottom: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  color: #4f46e5;
+
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ============================================
+   TITLE
+============================================ */
+
+.title {
+  margin: 0;
+
+  font-size: 29px;
+  font-weight: 750;
+  line-height: 1.2;
+
+  letter-spacing: -0.025em;
+
+  color: #0f172a;
+}
+
+.subtitle {
+  max-width: 600px;
+
+  margin: 8px 0 0;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: #64748b;
+}
+
+/* ============================================
+   EDIT BUTTON
+============================================ */
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  padding: 0 20px;
+
+  flex-shrink: 0;
+
+  border: 1px solid #4f46e5;
+  border-radius: 9px;
+
+  background: #4f46e5;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 2px 4px rgba(79, 70, 229, 0.16),
+    0 5px 12px rgba(79, 70, 229, 0.12);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.addButton:hover {
+  background: #4338ca;
+  border-color: #4338ca;
+
+  box-shadow:
+    0 3px 6px rgba(79, 70, 229, 0.18),
+    0 7px 16px rgba(79, 70, 229, 0.16);
+
+  transform: translateY(-1px);
+}
+
+.addButton:active {
+  transform: translateY(0);
+}
+
+.addButton:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+/* ============================================
+   DETAILS CARD
+============================================ */
+
+.detailsCard {
+  width: 100%;
+  max-width: 2231px;
+
+  margin: 0 auto;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 8px 24px rgba(15, 23, 42, 0.05);
+
+  overflow: hidden;
+}
+
+/* ============================================
+   CARD HEADER
+============================================ */
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  padding: 24px 28px;
+
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cardTitle {
+  margin: 0;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  color: #0f172a;
+}
+
+.cardSubtitle {
+  margin: 5px 0 0;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  color: #94a3b8;
+}
+
+/* ============================================
+   STATUS
+============================================ */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 7px 11px;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  text-transform: capitalize;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.statusActive {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.statusActive .statusDot {
+  background: #22c55e;
+}
+
+.statusInactive {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.statusInactive .statusDot {
+  background: #ef4444;
+}
+
+/* ============================================
+   DETAILS GRID
+============================================ */
+
+.detailsGrid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  column-gap: 28px;
+  row-gap: 0;
+
+  padding: 8px 28px;
+}
+
+/* ============================================
+   DETAIL ITEM
+============================================ */
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  padding: 18px 0;
+
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.detailLabel {
+  font-size: 11px;
+  font-weight: 700;
+
+  color: #94a3b8;
+
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detailValue {
+  min-width: 0;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  color: #1e293b;
+
+  overflow-wrap: anywhere;
+}
+
+.fullWidth {
+  grid-column: 1 / -1;
+}
+
+/* ============================================
+   CODE
+============================================ */
+
+.code {
+  width: fit-content;
+
+  padding: 5px 9px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+
+  background: #f8fafc;
+
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #475569;
+}
+
+/* ============================================
+   CARD FOOTER
+============================================ */
+
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+
+  padding: 20px 28px;
+
+  border-top: 1px solid #e2e8f0;
+
+  background: #fcfcfd;
+}
+
+/* ============================================
+   BACK BUTTON
+============================================ */
+
+.cancelButton,
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+
+  padding: 0 18px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #475569;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.cancelButton:hover,
+.backButton:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #1e293b;
+
+  transform: translateY(-1px);
+}
+
+.cancelButton:active,
+.backButton:active {
+  transform: translateY(0);
+}
+
+.cancelButton:focus-visible,
+.backButton:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+/* ============================================
+   ERROR STATE
+============================================ */
+
+.errorContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 420px;
+
+  padding: 32px;
+
+  box-sizing: border-box;
+
+  background: #f8fafc;
+}
+
+.errorCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  max-width: 420px;
+
+  padding: 32px 28px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  text-align: center;
+
+  box-shadow:
+    0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+.errorIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 48px;
+  height: 48px;
+
+  margin-bottom: 16px;
+
+  border-radius: 50%;
+
+  background: #fef2f2;
+
+  color: #dc2626;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.errorTitle {
+  margin: 0;
+
+  font-size: 17px;
+  font-weight: 700;
+
+  color: #0f172a;
+}
+
+.errorText {
+  max-width: 320px;
+
+  margin: 7px 0 20px;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  color: #64748b;
+}
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 900px) {
+  .page {
+    padding: 24px;
+  }
+
+  .header {
+    padding: 24px;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  .detailsGrid {
+    column-gap: 22px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .cardHeader {
+    padding: 22px 24px;
+  }
+
+  .cardFooter {
+    padding: 18px 24px;
+  }
+}
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 700px) {
+  .page {
+    padding: 18px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 20px;
+
+    padding: 22px 20px;
+
+    border-radius: 14px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .detailsCard {
+    border-radius: 14px;
+  }
+
+  .cardHeader {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 14px;
+
+    padding: 20px;
+  }
+
+  .detailsGrid {
+    grid-template-columns: 1fr;
+
+    padding: 4px 20px;
+  }
+
+  .fullWidth {
+    grid-column: auto;
+  }
+
+  .detailItem {
+    padding: 16px 0;
+  }
+
+  .cardFooter {
+    justify-content: stretch;
+
+    padding: 16px 20px;
+  }
+
+  .cancelButton {
+    width: 100%;
+  }
+}
+
+/* ============================================
+   SMALL MOBILE
+============================================ */
+
+@media (max-width: 480px) {
+  .page {
+    padding: 14px;
+  }
+
+  .header {
+    padding: 20px 16px;
+
+    border-radius: 12px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .detailsCard {
+    border-radius: 12px;
+  }
+
+  .cardHeader {
+    padding: 18px 16px;
+  }
+
+  .detailsGrid {
+    padding: 2px 16px;
+  }
+
+  .detailValue {
+    font-size: 13px;
+  }
+
+  .cardFooter {
+    padding: 14px 16px;
+  }
+
+  .errorContainer {
+    padding: 20px 14px;
+  }
+
+  .errorCard {
+    padding: 28px 20px;
+  }
+}
+

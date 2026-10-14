@@ -1,13 +1,18 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const School = require("../models/School");
+const AppError = require("../utils/AppError");
 
-const protect = (req, res, next) => {
+const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader) {
-      return res.status(401).json({
-        message: "No token provided",
-      });
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      throw new AppError(
+        "No token provided.",
+        401,
+        "NO_TOKEN_PROVIDED"
+      );
     }
 
     const token = authHeader.split(" ")[1];
@@ -17,13 +22,74 @@ const protect = (req, res, next) => {
       process.env.JWT_SECRET
     );
 
-    req.user = decoded;
+    const user = await User.findByPk(decoded.id);
+
+    if (!user) {
+      throw new AppError(
+        "User not found.",
+        401,
+        "USER_NOT_FOUND"
+      );
+    }
+
+    if (!user.isActive) {
+      throw new AppError(
+        "Your account is inactive.",
+        403,
+        "ACCOUNT_INACTIVE"
+      );
+    }
+
+    req.user = user;
+
+    // ===============================================
+    // 3. CHECK SCHOOL STATUS
+    // ===============================================
+
+    // Super Admin does not belong to a school
+    if (
+      user.role !== "super_admin" &&
+      user.schoolId
+    ) {
+      const school = await School.findByPk(
+        user.schoolId
+      );
+
+      if (!school) {
+        throw new AppError(
+          "Your assigned school no longer exists.",
+          403,
+          "SCHOOL_NOT_FOUND"
+        );
+      }
+
+      if (school.status !== "active") {
+        throw new AppError(
+          "Your school is currently inactive. Please contact the administrator.",
+          403,
+          "SCHOOL_INACTIVE"
+        );
+      }
+    }
 
     next();
   } catch (error) {
-    return res.status(401).json({
-      message: "Invalid token",
-    });
+    // JWT errors should keep the existing
+    // "Invalid or expired token." behavior
+    if (
+      error.name === "JsonWebTokenError" ||
+      error.name === "TokenExpiredError"
+    ) {
+      return next(
+        new AppError(
+          "Invalid or expired token.",
+          401,
+          "INVALID_OR_EXPIRED_TOKEN"
+        )
+      );
+    }
+
+    return next(error);
   }
 };
 

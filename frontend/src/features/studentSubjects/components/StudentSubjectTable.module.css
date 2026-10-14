@@ -1,0 +1,103 @@
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.table {
+    width: 100%;
+    min-width: 1050px;
+
+    border-collapse: collapse;
+}
+
+/* ============================================
+   TABLE HEADER
+============================================ */
+
+.table thead {
+    background: #f8fafc;
+}
+
+.table th {
+    padding: 14px 16px;
+
+    text-align: left;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    color: #475569;
+
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+
+    white-space: nowrap;
+}
+
+/* ============================================
+   TABLE BODY
+============================================ */
+
+.table td {
+    padding: 16px;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    vertical-align: middle;
+
+    font-size: 14px;
+    color: #334155;
+}
+
+.table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ============================================
+   EMPTY STATE
+============================================ */
+
+.emptyState {
+    padding: 48px 20px !important;
+
+    text-align: center !important;
+
+    font-size: 14px !important;
+    color: #64748b !important;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 768px) {
+    .tableWrapper {
+        border-radius: 10px;
+    }
+
+    .table {
+        min-width: 1000px;
+    }
+
+    .table th {
+        padding: 12px 14px;
+    }
+
+    .table td {
+        padding: 14px;
+    }
+}

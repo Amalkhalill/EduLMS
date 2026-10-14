@@ -1,36 +1,49 @@
+
 const verificationEmail = (
   firstName,
   verificationLink
 ) => {
   return `
-    <h2>Hello ${firstName},</h2>
+    <h2>Welcome to the LMS, ${firstName}!</h2>
 
     <p>
-      Thank you for registering.
+      You have been invited to join our Learning Management System.
     </p>
 
     <p>
-      Please click the button below to verify your email.
+      Before creating your password, please verify your email address.
     </p>
 
-    <a
-      href="${verificationLink}"
-      style="
-        display:inline-block;
-        padding:10px 20px;
-        background:#2563eb;
-        color:white;
-        text-decoration:none;
-        border-radius:6px;
-      "
-    >
-      Verify Email
-    </a>
+    <p>
+      <a
+        href="${verificationLink}"
+        style="
+          display:inline-block;
+          padding:10px 20px;
+          background:#2563eb;
+          color:white;
+          text-decoration:none;
+          border-radius:6px;
+        "
+      >
+        Verify Your Email
+      </a>
+    </p>
 
     <p>
-      This link will expire in 24 hours.
+      This verification link will expire in 24 hours.
+    </p>
+
+    <p>
+      If you did not expect this invitation, you can safely ignore this email.
+    </p>
+
+    <p>
+      Regards,<br>
+      LMS Team
     </p>
   `;
 };
 
 module.exports = verificationEmail;
+

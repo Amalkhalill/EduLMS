@@ -1,0 +1,491 @@
+
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px 32px 40px;
+  box-sizing: border-box;
+  background: #f8fafc;
+}
+
+/* ============================================
+   PAGE HEADER
+============================================ */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+
+  margin-bottom: 28px;
+  padding: 28px 30px;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+.headerContent {
+  min-width: 0;
+}
+
+/* ============================================
+   EYEBROW
+============================================ */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  margin-bottom: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+
+  color: #4f46e5;
+
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ============================================
+   TITLE
+============================================ */
+
+.title {
+  margin: 0;
+
+  font-size: 29px;
+  font-weight: 750;
+  line-height: 1.2;
+
+  letter-spacing: -0.025em;
+
+  color: #0f172a;
+}
+
+.subtitle {
+  max-width: 620px;
+
+  margin: 8px 0 0;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  color: #64748b;
+}
+
+/* ============================================
+   TOTAL SCHOOLS
+============================================ */
+
+.total {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 16px;
+  padding: 7px 11px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  background: #f8fafc;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  color: #64748b;
+}
+
+.total strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 22px;
+  height: 22px;
+
+  padding: 0 5px;
+
+  border-radius: 6px;
+
+  background: #eef2ff;
+
+  color: #4f46e5;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ============================================
+   ADD SCHOOL BUTTON
+============================================ */
+
+.addButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 44px;
+
+  padding: 0 18px;
+
+  flex-shrink: 0;
+
+  border: 1px solid #4f46e5;
+  border-radius: 9px;
+
+  background: #4f46e5;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 2px 4px rgba(79, 70, 229, 0.16),
+    0 5px 12px rgba(79, 70, 229, 0.12);
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.addButton:hover {
+  background: #4338ca;
+  border-color: #4338ca;
+
+  box-shadow:
+    0 3px 6px rgba(79, 70, 229, 0.18),
+    0 7px 16px rgba(79, 70, 229, 0.16);
+
+  transform: translateY(-1px);
+}
+
+.addButton:active {
+  transform: translateY(0);
+}
+
+.addButton:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+/* ============================================
+   ADD ICON
+============================================ */
+
+.addIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+  font-weight: 400;
+
+  line-height: 1;
+}
+
+/* ============================================
+   TABLE SECTION
+============================================ */
+
+.tableSection {
+  width: 100%;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 6px 20px rgba(15, 23, 42, 0.04);
+
+  overflow: visible;
+}
+
+/* ============================================
+   TABLE HEADER
+============================================ */
+
+.tableHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 20px 22px;
+
+  border-bottom: 1px solid #e2e8f0;
+
+  background: #ffffff;
+
+  border-radius: 16px 16px 0 0;
+}
+
+.tableTitle {
+  margin: 0;
+
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  color: #0f172a;
+}
+
+.tableSubtitle {
+  margin: 4px 0 0;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  color: #94a3b8;
+}
+
+/* ============================================
+   LOADING
+============================================ */
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 360px;
+  padding: 32px;
+
+  box-sizing: border-box;
+
+  background: #f8fafc;
+
+  color: #64748b;
+
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.loadingContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+
+  border: 3px solid #e2e8f0;
+  border-top-color: #4f46e5;
+
+  border-radius: 50%;
+
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================
+   ERROR
+============================================ */
+
+.errorContainer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 320px;
+
+  padding: 32px;
+
+  box-sizing: border-box;
+
+  background: #f8fafc;
+}
+
+.error {
+  width: 100%;
+  max-width: 700px;
+
+  padding: 15px 18px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  background: #fef2f2;
+
+  color: #b91c1c;
+
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* ============================================
+   FORM PAGE
+   Used by CreateSchool & EditSchool
+============================================ */
+
+/* .formSection {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  width: 100%;
+
+  padding: 28px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 6px 20px rgba(15, 23, 42, 0.04);
+} */
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 900px) {
+  .page {
+    padding: 24px;
+  }
+
+  .header {
+    padding: 24px;
+    gap: 24px;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  /* .formSection {
+    padding: 24px;
+  } */
+}
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 700px) {
+  .page {
+    padding: 18px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 20px;
+
+    padding: 22px 20px;
+
+    border-radius: 14px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+  .addButton {
+    width: 100%;
+  }
+
+  .tableSection {
+    border-radius: 14px;
+  }
+
+  .tableHeader {
+    padding: 17px 18px;
+
+    border-radius: 14px 14px 0 0;
+  }
+
+  /* .formSection {
+    padding: 18px;
+
+    border-radius: 14px;
+  } */
+}
+
+/* ============================================
+   SMALL MOBILE
+============================================ */
+
+@media (max-width: 480px) {
+  .page {
+    padding: 14px;
+  }
+
+  .header {
+    padding: 20px 16px;
+
+    border-radius: 12px;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .total {
+    margin-top: 13px;
+  }
+
+  .tableHeader {
+    padding: 15px 16px;
+
+    border-radius: 12px 12px 0 0;
+  }
+
+  .tableTitle {
+    font-size: 14px;
+  }
+
+  .tableSubtitle {
+    font-size: 11px;
+  }
+
+  /* .formSection {
+    padding: 14px;
+  } */
+}
+

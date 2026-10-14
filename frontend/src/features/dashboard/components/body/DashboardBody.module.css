@@ -1,0 +1,39 @@
+.dashboardBody {
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.35fr)
+    minmax(0, 1fr);
+
+  gap: 24px;
+
+  align-items: stretch;
+}
+
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 1100px) {
+
+  .dashboardBody {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 600px) {
+
+  .dashboardBody {
+    gap: 16px;
+  }
+
+}

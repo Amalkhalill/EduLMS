@@ -9,73 +9,78 @@ export const superAdminMenu = [
   {
     id: 2,
     title: "Schools",
-    path: "/schools",
+    path: "/dashboard/schools",
     icon: "school",
+  },
+  {
+    id: 32,
+    title: "Classes",
+    path: "/dashboard/classes",
+    icon: "classes",
+  },
+  {
+  id: 99,
+  title: "Assignments",
+  path: "/dashboard/assignments",
+  icon: "assignments",
+},
+  {
+  id: 34,
+  title: "Subjects",
+  icon: "subjects",
+  children: [
+    {
+      id: 341,
+      title: "Subjects",
+      path: "/dashboard/subjects",
+    },
+    {
+      id: 342,
+      title: "Class Subjects",
+      path: "/dashboard/class-subjects",
+      icon: "classSubjects",
+    },
+  ],
+},
+{
+    id: 100,
+    title: "Announcements",
+    path: "/dashboard/announcements",
+    icon: "announcement",
   },
   {
     id: 3,
     title: "Billing",
-    path: "/billing",
+    path: "/dashboard/billing",
     icon: "billing",
   },
+  
   {
-    id: 4,
-    title: "System Users",
-    path: "/users",
-    icon: "users",
-  },
+  id: "users",
+  title: "Users",
+  path: "/dashboard/users",
+  icon: "users",
+},
   {
     id: 5,
     title: "Settings",
-    path: "/settings",
+    path: "/dashboard/settings",
     icon: "settings",
   },
   {
     id: 6,
     title: "Logs",
-    path: "/logs",
+    path: "/dashboard/logs",
     icon: "logs",
   },
 ];
 export const superAdminHeader = {
   title: "Overview",
   subtitle: "Manage schools, subscriptions, and platform operations.",
-  buttonText: "Add School",
+  
 };
 
-// Statistics Cards
-export const superAdminStats = [
-  {
-    id: 1,
-    title: "Total Schools",
-    value: "124",
-    growth: "+12%",
-    icon: "school",
-  },
-  {
-    id: 2,
-    title: "Active Students",
-    value: "18,245",
-    growth: "+8%",
-    icon: "students",
-  },
-  {
-    id: 3,
-    title: "Monthly Revenue",
-    value: "$82K",
-    growth: "+15%",
-    icon: "revenue",
-  },
-  {
-    id: 4,
-    title: "Pending Approvals",
-    value: "12",
-    growth: "-2%",
-    icon: "approval",
-  },
-];
 
-// Recent Schools Table
 export const superAdminRecentSchools = [
   {
     id: 1,

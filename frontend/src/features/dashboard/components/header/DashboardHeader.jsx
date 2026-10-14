@@ -1,29 +1,45 @@
 import { MdAdd } from "react-icons/md";
-import './DashboardHeader.css'
+
+import styles from "./DashboardHeader.module.css";
 
 function DashboardHeader({
   title,
   subtitle,
   buttonText,
+  onButtonClick,
 }) {
   return (
-    <section className="dashboard-header">
-      {/* Left Section */}
-      <div className="dashboard-header-content">
-        <h1 className="dashboard-header-title">
+    <section className={styles.header}>
+
+      <div className={styles.content}>
+
+        <h1 className={styles.title}>
           {title}
         </h1>
 
-        <p className="dashboard-header-subtitle">
-         {subtitle}
+        <p className={styles.subtitle}>
+          {subtitle}
         </p>
+
       </div>
 
-      {/* Right Section */}
-      <button className="dashboard-header-button">
-        <MdAdd />
-        <span>{buttonText}</span>
-      </button>
+
+      {buttonText && (
+        <button
+          className={styles.button}
+          type="button"
+          onClick={onButtonClick}
+        >
+
+          <MdAdd />
+
+          <span>
+            {buttonText}
+          </span>
+
+        </button>
+      )}
+
     </section>
   );
 }

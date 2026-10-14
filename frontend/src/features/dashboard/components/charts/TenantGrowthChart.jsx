@@ -7,33 +7,127 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-import './TenantGrowthChart.css'
 
-function TenantGrowthChart({ data }) {
+import styles from "./TenantGrowthChart.module.css";
+
+function TenantGrowthChart({ data = [] }) {
+
   return (
-    <section className="tenant-growth-chart">
-      <h2 className="chart-title">
-        Tenant Growth
-      </h2>
+    <section className={styles.chart}>
 
-      <ResponsiveContainer width="100%" height={300}>
-        <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" />
+      {/* ========================================
+          HEADER
+      ======================================== */}
 
-          <XAxis dataKey="month" />
+      <div className={styles.chartHeader}>
 
-          <YAxis />
+        <div>
 
-          <Tooltip />
+          <h2 className={styles.chartTitle}>
+            Tenant Growth
+          </h2>
 
-          <Line
-            type="monotone"
-            dataKey="schools"
-            stroke="#2563eb"
-            strokeWidth={3}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+          <p className={styles.chartSubtitle}>
+            School growth over time
+          </p>
+
+        </div>
+
+      </div>
+
+
+      {/* ========================================
+          CHART
+      ======================================== */}
+
+      <div className={styles.chartContainer}>
+
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+        >
+
+          <LineChart
+            data={data}
+            margin={{
+              top: 10,
+              right: 10,
+              left: -10,
+              bottom: 0,
+            }}
+          >
+
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#e5e7eb"
+            />
+
+
+            <XAxis
+              dataKey="month"
+              axisLine={false}
+              tickLine={false}
+              tick={{
+                fill: "#64748b",
+                fontSize: 12,
+              }}
+              dy={8}
+            />
+
+
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{
+                fill: "#64748b",
+                fontSize: 12,
+              }}
+              allowDecimals={false}
+            />
+
+
+            <Tooltip
+              cursor={{
+                stroke: "#cbd5e1",
+                strokeDasharray: "4 4",
+              }}
+              contentStyle={{
+                border: "1px solid #e2e8f0",
+                borderRadius: "8px",
+                backgroundColor: "#ffffff",
+                boxShadow:
+                  "0 4px 12px rgba(15, 23, 42, 0.08)",
+                fontSize: "13px",
+              }}
+            />
+
+
+            <Line
+              type="monotone"
+              dataKey="schools"
+              stroke="#2563eb"
+              strokeWidth={3}
+
+              dot={{
+                r: 4,
+                fill: "#ffffff",
+                stroke: "#2563eb",
+                strokeWidth: 2,
+              }}
+
+              activeDot={{
+                r: 6,
+                strokeWidth: 2,
+              }}
+            />
+
+          </LineChart>
+
+        </ResponsiveContainer>
+
+      </div>
+
     </section>
   );
 }

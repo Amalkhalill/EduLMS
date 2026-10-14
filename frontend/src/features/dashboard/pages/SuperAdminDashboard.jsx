@@ -1,29 +1,100 @@
-
 import DashboardHeader from "../components/header/DashboardHeader";
 import StatsGrid from "../components/stats/StatsGrid";
-
-
-import {
-  superAdminHeader,
-  superAdminStats,
-} from "../config/superAdminConfig";
 import DashboardBody from "../components/body/DashboardBody";
 
+import { superAdminHeader } from "../config/superAdminConfig";
+
+import useDashboard from "../hooks/useDashboard";
+
 function SuperAdminDashboard() {
+  const {
+    dashboard,
+    loading,
+    error,
+  } = useDashboard();
+
+  // ================================
+  // LOADING
+  // ================================
+
+  if (loading) {
+    return <div>Loading dashboard...</div>;
+  }
+
+  // ================================
+  // ERROR
+  // ================================
+
+  if (error) {
+    return <div>{error}</div>;
+  }
+
+  // ================================
+  // NO DATA
+  // ================================
+
+  if (!dashboard) {
+    return <div>No dashboard data available.</div>;
+  }
+
+  // ================================
+  // BACKEND STATS → UI STATS
+  // ================================
+
+  const stats = [
+    {
+      id: "total-schools",
+      title: "Total Schools",
+      value: dashboard.stats.totalSchools,
+      icon: "school",
+    },
+
+    {
+      id: "active-schools",
+      title: "Active Schools",
+      value: dashboard.stats.activeSchools,
+      icon: "school",
+    },
+
+    {
+      id: "total-teachers",
+      title: "Total Teachers",
+      value: dashboard.stats.totalTeachers,
+      icon: "teachers",
+    },
+
+    {
+      id: "total-students",
+      title: "Total Students",
+      value: dashboard.stats.totalStudents,
+      icon: "students",
+    },
+
+    {
+      id: "total-admins",
+      title: "Total Admins",
+      value: dashboard.stats.totalAdmins,
+      icon: "users",
+    },
+
+    {
+      id: "inactive-schools",
+      title: "Inactive Schools",
+      value: dashboard.stats.inactiveSchools,
+      icon: "school",
+    },
+  ];
+
   return (
     <>
       <DashboardHeader
         title={superAdminHeader.title}
         subtitle={superAdminHeader.subtitle}
-        buttonText={superAdminHeader.buttonText}
       />
 
-    
-        <StatsGrid stats={superAdminStats}/>
+      <StatsGrid stats={stats} />
 
- 
-  <DashboardBody />
-
+      <DashboardBody />
     </>
   );
 }
@@ -31,55 +102,3 @@ function SuperAdminDashboard() {
 export default SuperAdminDashboard;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import DashboardLayout from "../layouts/DashboardLayout";
-// import DashboardHeader from "../components/header/DashboardHeader";
-// import StatsGrid from "../components/stats/StatsGrid";
-
-
-// import {
-//   superAdminMenu,
-//   superAdminStats,
-//   superAdminRecentSchools,
-//   superAdminTenantGrowth,
-// } from "../config/superAdminConfig";
-// import DashboardBody from "../components/body/DashboardBody";
-
-// function SuperAdminDashboard() {
-//   return (
-//     <DashboardLayout menu={superAdminMenu}  role="Super Admin">
-//       <DashboardHeader
-//         title="Dashboard Overview"
-//         subtitle="Welcome back, Super Admin"
-//         buttonText="Add New School"
-//       />
-
-//       <StatsGrid stats={superAdminStats} />
-//       <DashboardBody/>
-      
-//     </DashboardLayout>
-//   );
-// }
-
-// export default SuperAdminDashboard;

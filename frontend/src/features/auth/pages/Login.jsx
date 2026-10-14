@@ -1,17 +1,28 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
 import AuthInput from "../components/AuthInput";
+import AuthLayout from "../components/AuthLayout";
 import { useAuth } from "../context/AuthContext";
 import { loginUser } from "../../../api/authApi";
 import { validateLogin } from "../services/validation";
-import "./Login.css";
+
 import { MdEmail } from "react-icons/md";
-import { FaLock } from "react-icons/fa"
+import { FaLock } from "react-icons/fa";
+
 import { toast } from "react-toastify";
+import { connectSocket } from "../../../services/socket";
+import { FaUser} from "react-icons/fa"
+import styles from "./Login.module.css"
+
+
 
 function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -28,7 +39,6 @@ function Login() {
       [name]: value,
     }));
 
-    // Remove error as user types
     setErrors((prevErrors) => ({
       ...prevErrors,
       [name]: "",
@@ -54,61 +64,91 @@ function Login() {
 
     try {
       const response = await loginUser(formData);
+      const loginData = response.data;
 
-      const { user, accessToken, refreshToken } = response.data;
+      if (!loginData?.accessToken) {
+        throw new Error("Access token was not received.");
+      }
 
-      login(user, accessToken);
+      const user = {
+        id: loginData.id,
+        firstName: loginData.firstName,
+        lastName: loginData.lastName,
+        email: loginData.email,
+        phone: loginData.phone,
+        address: loginData.address,
+        role: loginData.role,
+        schoolId: loginData.schoolId,
+      };
 
-      localStorage.setItem("refreshToken", refreshToken);
+      login(user, loginData.accessToken);
+      connectSocket();
 
-      toast.success(response.message);
+      toast.success("Login successful.");
 
       navigate("/dashboard");
     } catch (error) {
-      console.error(error);
+      console.error("LOGIN ERROR:", error);
 
       toast.error(
-        error.response?.data?.message || "Login failed."
+        error.response?.data?.message ||
+          error.message ||
+          "Login failed."
       );
-    }}
-
-    return (
-      <div className="auth-page">
-        <div className="auth-card">
-          <h1>Welcome Back</h1>
-          <p>Login to your LMS account</p>
-
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <AuthInput
-              type="email"
-              name="email"
-              placeholder="Email"
-              icon={<MdEmail />}
-              value={formData.email}
-              onChange={handleChange}
-              error={errors.email}
-            />
-
-            <AuthInput
-              type="password"
-              name="password"
-              placeholder="Password"
-              icon={<FaLock />}
-              value={formData.password}
-              onChange={handleChange}
-              error={errors.password}
-            />
-
-            <Link to="/forgot-password" className="forgot-password">
-              Forgot Password?
-            </Link>
-
-            <button type="submit">Login</button>
-
-          </form>
-        </div>
-      </div>
-    );
+    }
   }
 
-  export default Login;
+ 
+return (
+  <AuthLayout
+    title="Login"
+    subtitle="Login to your LMS account"
+    icon={<FaUser />}
+  >
+    <form
+      className={styles.form}
+      onSubmit={handleSubmit}
+    >
+      <AuthInput
+        type="email"
+        name="email"
+        placeholder="Email"
+        icon={<MdEmail />}
+        value={formData.email}
+        onChange={handleChange}
+        error={errors.email}
+      />
+
+      <AuthInput
+        type="password"
+        name="password"
+        placeholder="Password"
+        icon={<FaLock />}
+        value={formData.password}
+        onChange={handleChange}
+        error={errors.password}
+      />
+
+      <div className={styles.forgotWrapper}>
+        <Link
+          to="/forgot-password"
+          className={styles.forgotPassword}
+        >
+          Forgot Password?
+        </Link>
+      </div>
+
+      <button
+        type="submit"
+        className={styles.loginButton}
+      >
+        Login
+      </button>
+    </form>
+  </AuthLayout>
+);
+
+
+}
+
+export default Login;

@@ -1,12 +1,17 @@
+const AppError = require("../utils/AppError");
+
 const authorize = (...roles) => {
   return (req, res, next) => {
     const userRole = req.user.role;
 
     if (!roles.includes(userRole)) {
-      return res.status(403).json({
-        success: false,
-        message: "Access denied.",
-      });
+      return next(
+        new AppError(
+          "Access denied.",
+          403,
+          "ACCESS_DENIED"
+        )
+      );
     }
 
     next();

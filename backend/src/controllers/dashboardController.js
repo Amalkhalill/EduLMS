@@ -1,75 +1,42 @@
-const getDashboard = async (req, res) => {
-  try {
-    const user = req.user;
+const {
+  getDashboardService,
+  getRecentSchoolsService,
+} = require("../services/dashboardService");
 
-    let dashboardData;
+const asyncHandler = require("../middleware/asyncHandler");
+// =====================================================
+// GET DASHBOARD
+// =====================================================
 
-    switch (user.role) {
-      case "super_admin":
-        dashboardData = {
-          role: "super_admin",
-          title: "Super Admin Dashboard",
-          stats: {
-            schools: 0,
-            admins: 0,
-          },
-        };
-        break;
+const getDashboard = asyncHandler(async (req, res) => {
+  const dashboardData =
+    await getDashboardService(req.user);
 
-      case "admin":
-        dashboardData = {
-          role: "admin",
-          title: "Admin Dashboard",
-          stats: {
-            students: 0,
-            teachers: 0,
-          },
-        };
-        break;
+  return res.status(200).json({
+    success: true,
+    data: dashboardData,
+  });
+});
 
-      case "teacher":
-        dashboardData = {
-          role: "teacher",
-          title: "Teacher Dashboard",
-          stats: {
-            classes: 0,
-            courses: 0,
-          },
-        };
-        break;
+// =====================================================
+// GET RECENT SCHOOLS
+// =====================================================
 
-      case "student":
-        dashboardData = {
-          role: "student",
-          title: "Student Dashboard",
-          stats: {
-            courses: 0,
-            assignments: 0,
-          },
-        };
-        break;
+const getRecentSchools = asyncHandler(async (req, res) => {
+  const schools =
+    await getRecentSchoolsService();
 
-      default:
-        return res.status(403).json({
-          success: false,
-          message: "Invalid role",
-        });
-    }
+  return res.status(200).json({
+    success: true,
+    data: schools,
+  });
+});
 
-    res.status(200).json({
-      success: true,
-      data: dashboardData,
-    });
-
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
+// =====================================================
+// EXPORT
+// =====================================================
 
 module.exports = {
   getDashboard,
+  getRecentSchools,
 };

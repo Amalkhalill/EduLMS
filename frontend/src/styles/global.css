@@ -1,21 +1,95 @@
-body {
-  font-family: var(--font-family);
-  background-color: var(--background);
-}
+:root {
+  /* ============================================
+     BRAND
+  ============================================ */
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-weight: 600;
-}
+  --primary-color: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-soft: #dbeafe;
 
-button {
-  cursor: pointer;
-}
+  /* ============================================
+     SIDEBAR
+  ============================================ */
 
-input {
-  outline: none;
+  --sidebar-bg: #0f1f3d;
+  --sidebar-bg-light: #162b52;
+  --sidebar-text: #cbd5e1;
+  --sidebar-text-muted: #94a3b8;
+  --sidebar-active: #2563eb;
+  --sidebar-hover: rgba(59, 130, 246, 0.12);
+
+  /* ============================================
+     PAGE
+  ============================================ */
+
+  --background: #f4f7fc;
+  --surface: #ffffff;
+  --white: #ffffff;
+
+  /* ============================================
+     TEXT
+  ============================================ */
+
+  --text-dark: #172033;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+
+  /* ============================================
+     BORDER
+  ============================================ */
+
+  --border-color: #e2e8f0;
+
+  /* ============================================
+     STATUS
+  ============================================ */
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  /* ============================================
+     LAYOUT
+  ============================================ */
+
+  --sidebar-width: 260px;
+  --topbar-height: 72px;
+
+  /* ============================================
+     DESIGN
+  ============================================ */
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
+
+  --transition: 0.2s ease;
+
+  /* ============================================
+     TYPOGRAPHY
+  ============================================ */
+
+  --font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-xxl: 32px;
+
+  --font-light: 300;
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
 }

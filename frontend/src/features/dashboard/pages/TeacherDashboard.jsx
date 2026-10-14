@@ -1,13 +1,22 @@
-import React from 'react'
+import DashboardHeader from "../components/header/DashboardHeader";
+import StatsGrid from "../components/stats/StatsGrid";
+import {
+  teacherHeader,
+  teacherStats,
+} from "../config/teacherConfig";
 
-const TeacherDashboard = () => {
+function TeacherDashboard() {
   return (
-   
     <>
-    <DashboardLayout>
-           <div>TeacherDashboard</div>
-        </DashboardLayout></>
-  )
+      <DashboardHeader
+        title={teacherHeader.title}
+        subtitle={teacherHeader.subtitle}
+       
+      />
+
+      <StatsGrid stats={teacherStats} />
+    </>
+  );
 }
 
-export default TeacherDashboard
+export default TeacherDashboard;

@@ -1,0 +1,471 @@
+/* ============================================
+   CONTAINER
+============================================ */
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+
+  margin: 0 auto;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 16px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+
+/* ============================================
+   BANNER SECTION
+============================================ */
+
+.bannerSection {
+  position: relative;
+}
+
+
+/* ============================================
+   BANNER
+============================================ */
+
+.banner {
+  height: 190px;
+
+  position: relative;
+
+  background:
+    linear-gradient(
+      135deg,
+      #4f46e5,
+      #6366f1,
+      #818cf8
+    );
+
+  display: flex;
+
+  align-items: center;
+
+  padding: 0 40px;
+}
+
+
+.bannerOverlay {
+  color: #ffffff;
+}
+
+
+.bannerOverlay p {
+  margin: 0 0 6px;
+
+  font-size: 24px;
+
+  font-weight: 700;
+}
+
+
+.bannerOverlay span {
+  font-size: 14px;
+
+  opacity: 0.85;
+}
+
+
+/* ============================================
+   AVATAR
+============================================ */
+
+.avatarContainer {
+  position: absolute;
+
+  left: 40px;
+
+  bottom: -55px;
+
+  width: 110px;
+
+  height: 110px;
+
+  padding: 5px;
+
+  background: #ffffff;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+
+.avatar {
+  width: 100%;
+
+  height: 100%;
+
+  border-radius: 50%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background:
+    linear-gradient(
+      135deg,
+      #4f46e5,
+      #7c3aed
+    );
+
+  color: #ffffff;
+
+  font-size: 32px;
+
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+
+/* ============================================
+   PROFILE INFORMATION
+============================================ */
+
+.profileInfo {
+  padding:
+
+    70px 40px 25px;
+
+  border-bottom:
+    1px solid #e5e7eb;
+}
+
+
+.profileInfo h2 {
+  margin: 0 0 7px;
+
+  color: #0f172a;
+
+  font-size: 23px;
+
+  font-weight: 700;
+}
+
+
+.profileInfo p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 14px;
+
+  text-transform: capitalize;
+}
+
+
+/* ============================================
+   FORM
+============================================ */
+
+.form {
+  padding: 32px 40px 40px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 22px;
+}
+
+
+/* ============================================
+   ROW
+============================================ */
+
+.row {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 22px;
+}
+
+
+/* ============================================
+   FORM GROUP
+============================================ */
+
+.formGroup,
+.formGroupFull {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+
+.formGroupFull {
+  width: 100%;
+}
+
+
+/* ============================================
+   LABEL
+============================================ */
+
+.formGroup label,
+.formGroupFull label {
+  color: #334155;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+/* ============================================
+   INPUT
+============================================ */
+
+.formGroup input,
+.formGroupFull input {
+  width: 100%;
+
+  height: 46px;
+
+  padding: 0 14px;
+
+  border:
+    1px solid #dbe1ea;
+
+  border-radius: 9px;
+
+  outline: none;
+
+  background: #ffffff;
+
+  color: #0f172a;
+
+  font-size: 14px;
+
+  font-family: inherit;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   INPUT FOCUS
+============================================ */
+
+.formGroup input:focus,
+.formGroupFull input:focus {
+  border-color: #4f46e5;
+
+  box-shadow:
+    0 0 0 3px
+    rgba(79, 70, 229, 0.1);
+}
+
+
+/* ============================================
+   PLACEHOLDER
+============================================ */
+
+.formGroup input::placeholder,
+.formGroupFull input::placeholder {
+  color: #94a3b8;
+}
+
+
+/* ============================================
+   ROLE BADGE
+============================================ */
+
+.roleBadge {
+  width: fit-content;
+
+  padding: 9px 16px;
+
+  border-radius: 8px;
+
+  background: #eef2ff;
+
+  color: #4f46e5;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  text-transform: capitalize;
+}
+
+
+/* ============================================
+   BUTTON
+============================================ */
+
+.buttonContainer {
+  display: flex;
+
+  justify-content: flex-end;
+
+  padding-top: 8px;
+}
+
+
+.saveButton {
+  min-width: 150px;
+
+  height: 46px;
+
+  padding: 0 22px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background: #4f46e5;
+
+  color: #ffffff;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.saveButton:hover {
+  background: #4338ca;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 6px 14px
+    rgba(79, 70, 229, 0.2);
+}
+
+
+.saveButton:active {
+  transform: translateY(0);
+}
+
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 768px) {
+
+  .banner {
+    height: 170px;
+
+    padding: 0 25px;
+  }
+
+
+  .avatarContainer {
+    left: 25px;
+  }
+
+
+  .profileInfo {
+    padding:
+      70px 25px 25px;
+  }
+
+
+  .form {
+    padding:
+      28px 25px 32px;
+  }
+
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 500px) {
+
+  .container {
+    border-radius: 12px;
+  }
+
+
+  .banner {
+    height: 150px;
+
+    padding: 0 18px;
+  }
+
+
+  .bannerOverlay p {
+    font-size: 20px;
+  }
+
+
+  .avatarContainer {
+    width: 95px;
+
+    height: 95px;
+
+    left: 18px;
+
+    bottom: -48px;
+  }
+
+
+  .avatar {
+    font-size: 27px;
+  }
+
+
+  .profileInfo {
+    padding:
+      60px 18px 22px;
+  }
+
+
+  .form {
+    padding:
+      25px 18px 28px;
+  }
+
+
+  .buttonContainer {
+    width: 100%;
+  }
+
+
+  .saveButton {
+    width: 100%;
+  }
+
+}

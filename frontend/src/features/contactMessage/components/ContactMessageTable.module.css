@@ -1,0 +1,248 @@
+
+/* ============================================
+   WRAPPER
+============================================ */
+
+.wrapper {
+  width: 100%;
+}
+
+
+/* ============================================
+   TABLE CONTAINER
+============================================ */
+
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+
+/* ============================================
+   TABLE
+============================================ */
+
+.table {
+  width: 100%;
+  min-width: 900px;
+
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+
+/* ============================================
+   COLUMN WIDTHS
+============================================ */
+
+.nameColumn {
+  width: 17%;
+}
+
+.emailColumn {
+  width: 22%;
+}
+
+.subjectColumn {
+  width: 24%;
+}
+
+.statusColumn {
+  width: 15%;
+}
+
+.createdColumn {
+  width: 12%;
+}
+
+.actionsColumn {
+  width: 10%;
+}
+
+
+/* ============================================
+   TABLE HEADER
+============================================ */
+
+.thead {
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+
+/* ============================================
+   HEADER CELL
+============================================ */
+
+.headerCell {
+  padding: 14px 18px;
+
+  color: #6b7280;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   HEADER ALIGNMENT
+============================================ */
+
+.nameHeader {
+  text-align: left;
+}
+
+.emailHeader {
+  text-align: left;
+}
+
+.subjectHeader {
+  text-align: left;
+}
+
+.centerHeader {
+  text-align: center;
+}
+
+
+/* ============================================
+   TABLE BODY
+============================================ */
+
+.tbody {
+  background: #ffffff;
+}
+
+
+/* ============================================
+   EMPTY STATE
+============================================ */
+
+.emptyState {
+  width: 100%;
+
+  min-height: 280px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px 24px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  text-align: center;
+}
+
+
+/* ============================================
+   EMPTY ICON
+============================================ */
+
+.emptyIcon {
+  width: 52px;
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 16px;
+
+  border-radius: 50%;
+
+  background: #f3f4f6;
+  color: #6b7280;
+
+  font-size: 25px;
+}
+
+
+/* ============================================
+   EMPTY CONTENT
+============================================ */
+
+.emptyContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+/* ============================================
+   EMPTY TITLE
+============================================ */
+
+.emptyTitle {
+  margin: 0 0 6px;
+
+  color: #111827;
+
+  font-size: 16px;
+  font-weight: 600;
+}
+
+
+/* ============================================
+   EMPTY TEXT
+============================================ */
+
+.emptyText {
+  max-width: 420px;
+
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 900px) {
+  .table {
+    min-width: 800px;
+  }
+
+  .headerCell {
+    padding: 13px 14px;
+  }
+}
+
+
+@media (max-width: 700px) {
+  .tableContainer {
+    border-radius: 8px;
+  }
+
+  .headerCell {
+    padding: 12px 10px;
+
+    font-size: 11px;
+  }
+
+  .emptyState {
+    min-height: 240px;
+    padding: 30px 18px;
+  }
+}

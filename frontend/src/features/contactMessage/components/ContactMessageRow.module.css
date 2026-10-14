@@ -1,0 +1,205 @@
+
+/* ============================================
+   ROW
+============================================ */
+
+.row {
+  border-bottom: 1px solid #e5e7eb;
+  transition: background-color 0.2s ease;
+}
+
+.row:hover {
+  background-color: #f9fafb;
+}
+
+
+/* ============================================
+   CELL
+============================================ */
+
+.cell {
+  padding: 16px 18px;
+  vertical-align: middle;
+  color: #374151;
+  font-size: 14px;
+}
+
+
+/* ============================================
+   CENTER CELL
+============================================ */
+
+.centerCell {
+  text-align: center;
+}
+
+
+/* ============================================
+   NAME
+============================================ */
+
+.name {
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   EMAIL
+============================================ */
+
+.email {
+  color: #4b5563;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   SUBJECT
+============================================ */
+
+.subject {
+  color: #374151;
+  font-weight: 500;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   STATUS SELECT
+============================================ */
+
+.statusSelect {
+  min-width: 130px;
+  padding: 7px 32px 7px 10px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+
+  background-color: #ffffff;
+  color: #374151;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.statusSelect:hover {
+  border-color: #9ca3af;
+}
+
+.statusSelect:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+
+/* ============================================
+   STATUS BADGE
+============================================ */
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 90px;
+  padding: 6px 12px;
+
+  border-radius: 999px;
+
+  background-color: #f3f4f6;
+  color: #374151;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* ============================================
+   VIEW BUTTON
+============================================ */
+
+.viewButton {
+  padding: 7px 14px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+
+  background-color: #ffffff;
+  color: #374151;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.viewButton:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.viewButton:active {
+  transform: translateY(1px);
+}
+
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 900px) {
+  .cell {
+    padding: 13px 12px;
+  }
+
+  .subject {
+    max-width: 180px;
+  }
+
+  .statusSelect {
+    min-width: 115px;
+  }
+}
+
+@media (max-width: 700px) {
+  .cell {
+    padding: 11px 10px;
+    font-size: 13px;
+  }
+
+  .email {
+    font-size: 13px;
+  }
+
+  .subject {
+    max-width: 140px;
+  }
+
+  .statusSelect {
+    min-width: 105px;
+    padding: 6px 8px;
+  }
+
+  .viewButton {
+    padding: 6px 10px;
+  }
+}

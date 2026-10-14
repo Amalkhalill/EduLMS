@@ -1,119 +1,424 @@
 import { useState, useRef, useEffect } from "react";
-import { MdAccountCircle } from "react-icons/md";
+
 import {
-    FaUser,
-    FaCog,
-    FaLock,
-    FaQuestionCircle,
-    FaSignOutAlt,
+  FaUser,
+  FaCog,
+  FaLock,
+  FaQuestionCircle,
+  FaSignOutAlt,
+  FaChevronDown,
 } from "react-icons/fa";
-import './ProfileDropdown.css'
+
+import styles from "./ProfileDropdown.module.css";
+
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/context/AuthContext";
-import { logoutUser } from "../../../../api/authApi";
-export default function TopbarUser() {
-    const [open, setOpen] = useState(false);
-    const dropdownRef = useRef(null);
-    const navigate = useNavigate();
-    const { logout, user } = useAuth();
-    const userInitial = user?.firstName?.charAt(0).toUpperCase() || "U";
 
-    console.log(user)
+export default function ProfileDropdown() {
+  const [open, setOpen] = useState(false);
 
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target)
-            ) {
-                setOpen(false);
-            }
-        };
+  const dropdownRef = useRef(null);
 
-        document.addEventListener("mousedown", handleClickOutside);
+  const navigate = useNavigate();
 
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
+  const { logout, user } = useAuth();
+
+  const userInitial =
+    user?.firstName?.charAt(0).toUpperCase() || "U";
 
 
+  /* ============================================
+     CLOSE WHEN CLICKING OUTSIDE
+  ============================================ */
 
-    const handleLogout = async () => {
-        try {
-            const refreshToken = localStorage.getItem("refreshToken");
-
-            if (refreshToken) {
-                await logoutUser(refreshToken);
-            }
-        } catch (error) {
-            console.error(error);
-        } finally {
-            logout();
-
-            localStorage.removeItem("accessToken");
-            localStorage.removeItem("refreshToken");
-
-            navigate("/login");
-        }
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+      }
     };
 
-    return (
-        <div className="topbar-user" ref={dropdownRef}>
-            <div
-                className="user-avatar"
-                onClick={() => setOpen(!open)}
-            >
-                {userInitial}
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
+  }, []);
+
+
+  /* ============================================
+     LOGOUT
+  ============================================ */
+
+  const handleLogout = async () => {
+    await logout();
+
+    navigate("/login");
+  };
+
+
+  /* ============================================
+     ROLE LABEL
+  ============================================ */
+
+  const roleLabel = user?.role
+    ?.replace(/_/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+
+
+  return (
+    <div
+      className={styles.userContainer}
+      ref={dropdownRef}
+    >
+
+      {/* ========================================
+          PROFILE BUTTON
+      ======================================== */}
+
+      <button
+        type="button"
+        className={styles.profileButton}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label="Open profile menu"
+        aria-expanded={open}
+      >
+
+        <span className={styles.avatar}>
+          {userInitial}
+        </span>
+
+        <span className={styles.userDetails}>
+
+          <span className={styles.userName}>
+            {user?.firstName || "User"}
+          </span>
+
+          <span className={styles.userRole}>
+            {roleLabel || "User"}
+          </span>
+
+        </span>
+
+        <FaChevronDown
+          className={`${styles.chevron} ${
+            open ? styles.chevronOpen : ""
+          }`}
+        />
+
+      </button>
+
+
+      {/* ========================================
+          DROPDOWN
+      ======================================== */}
+
+      {open && (
+        <div className={styles.dropdown}>
+
+          {/* PROFILE HEADER */}
+
+          <div className={styles.profileHeader}>
+
+            <div className={styles.profileAvatar}>
+              {userInitial}
             </div>
 
-            {open && (
-                <div className="profile-dropdown">
-                    <div className="profile-header">
-                        <h4>
-                            {user?.firstName} {user?.lastName}
-                        </h4>
+            <div className={styles.profileInfo}>
 
-                        <p>
-                            {user?.role
-                                ?.replace("_", " ")
-                                .replace(/\b\w/g, (char) => char.toUpperCase())}
-                        </p>
-                    </div>
+              <h4>
+                {user?.firstName} {user?.lastName}
+              </h4>
 
-                    <div className="dropdown-divider"></div>
+              <p>
+                {roleLabel || "User"}
+              </p>
 
-                    <button className="dropdown-item">
-                        <FaUser />
-                        <span>My Profile</span>
-                    </button>
+            </div>
 
-                    <button className="dropdown-item">
-                        <FaCog />
-                        <span>Account Settings</span>
-                    </button>
+          </div>
 
-                    <button className="dropdown-item">
-                        <FaLock />
-                        <span>Change Password</span>
-                    </button>
 
-                    <button className="dropdown-item">
-                        <FaQuestionCircle />
-                        <span>Help & Support</span>
-                    </button>
+          <div className={styles.divider}></div>
 
-                    <div className="dropdown-divider"></div>
 
-                    <button
-                        className="dropdown-item logout"
-                        onClick={handleLogout}
-                    >
-                        <FaSignOutAlt />
-                        <span>Logout</span>
-                    </button>
-                </div>
-            )}
+          {/* MENU ITEMS */}
+
+          <div className={styles.menu}>
+
+            <button
+              type="button"
+              className={styles.dropdownItem}
+              onClick={() => navigate('/profile-settings')}
+            >
+              <FaUser />
+
+              <span>
+                My Profile
+              </span>
+            </button>
+
+
+            <button
+              type="button"
+              className={styles.dropdownItem}
+            >
+              <FaCog />
+
+              <span>
+                Account Settings
+              </span>
+            </button>
+
+
+            <button
+              type="button"
+              className={styles.dropdownItem}
+            >
+              <FaLock />
+
+              <span>
+                Change Password
+              </span>
+            </button>
+
+
+            <button
+              type="button"
+              className={styles.dropdownItem}
+            >
+              <FaQuestionCircle />
+
+              <span>
+                Help & Support
+              </span>
+            </button>
+
+          </div>
+
+
+          <div className={styles.divider}></div>
+
+
+          {/* LOGOUT */}
+
+          <button
+            type="button"
+            className={`${styles.dropdownItem} ${styles.logout}`}
+            onClick={handleLogout}
+          >
+            <FaSignOutAlt />
+
+            <span>
+              Logout
+            </span>
+          </button>
+
         </div>
-    );
+      )}
+
+    </div>
+  );
 }
+// import { useState, useRef, useEffect } from "react";
+
+// import {
+//   FaUser,
+//   FaCog,
+//   FaLock,
+//   FaQuestionCircle,
+//   FaSignOutAlt,
+// } from "react-icons/fa";
+
+// import styles from "./ProfileDropdown.module.css";
+
+// import { useNavigate } from "react-router-dom";
+// import { useAuth } from "../../../auth/context/AuthContext";
+
+// export default function ProfileDropdown() {
+
+//   const [open, setOpen] = useState(false);
+
+//   const dropdownRef = useRef(null);
+
+//   const navigate = useNavigate();
+
+//   const { logout, user } = useAuth();
+
+//   const userInitial =
+//     user?.firstName?.charAt(0).toUpperCase() || "U";
+
+
+//   /* ============================================
+//      CLOSE WHEN CLICKING OUTSIDE
+//   ============================================ */
+
+//   useEffect(() => {
+
+//     const handleClickOutside = (event) => {
+
+//       if (
+//         dropdownRef.current &&
+//         !dropdownRef.current.contains(event.target)
+//       ) {
+//         setOpen(false);
+//       }
+
+//     };
+
+//     document.addEventListener(
+//       "mousedown",
+//       handleClickOutside
+//     );
+
+//     return () => {
+//       document.removeEventListener(
+//         "mousedown",
+//         handleClickOutside
+//       );
+//     };
+
+//   }, []);
+
+
+//   /* ============================================
+//      LOGOUT
+//   ============================================ */
+
+//   const handleLogout = async () => {
+
+//     await logout();
+
+//     navigate("/login");
+
+//   };
+
+
+//   return (
+//     <div
+//       className={styles.userContainer}
+//       ref={dropdownRef}
+//     >
+
+//       {/* USER AVATAR */}
+
+//       <button
+//         type="button"
+//         className={styles.avatar}
+//         onClick={() => setOpen(!open)}
+//         aria-label="Open profile menu"
+//       >
+//         {userInitial}
+//       </button>
+
+
+//       {/* DROPDOWN */}
+
+//       {open && (
+
+//         <div className={styles.dropdown}>
+
+//           {/* PROFILE HEADER */}
+
+//           <div className={styles.profileHeader}>
+
+//             <div className={styles.profileAvatar}>
+//               {userInitial}
+//             </div>
+
+//             <div className={styles.profileInfo}>
+
+//               <h4>
+//                 {user?.firstName} {user?.lastName}
+//               </h4>
+
+//               <p>
+//                 {user?.role
+//                   ?.replace("_", " ")
+//                   .replace(
+//                     /\b\w/g,
+//                     (char) => char.toUpperCase()
+//                   )}
+//               </p>
+
+//             </div>
+
+//           </div>
+
+
+//           <div className={styles.divider}></div>
+
+
+//           {/* PROFILE */}
+
+//           <button className={styles.dropdownItem}>
+//             <FaUser />
+
+//             <span>
+//               My Profile
+//             </span>
+//           </button>
+
+
+//           {/* SETTINGS */}
+
+//           <button className={styles.dropdownItem}>
+//             <FaCog />
+
+//             <span>
+//               Account Settings
+//             </span>
+//           </button>
+
+
+//           {/* PASSWORD */}
+
+//           <button className={styles.dropdownItem}>
+//             <FaLock />
+
+//             <span>
+//               Change Password
+//             </span>
+//           </button>
+
+
+//           {/* HELP */}
+
+//           <button className={styles.dropdownItem}>
+//             <FaQuestionCircle />
+
+//             <span>
+//               Help & Support
+//             </span>
+//           </button>
+
+
+//           <div className={styles.divider}></div>
+
+
+//           {/* LOGOUT */}
+
+//           <button
+//             className={`${styles.dropdownItem} ${styles.logout}`}
+//             onClick={handleLogout}
+//           >
+//             <FaSignOutAlt />
+
+//             <span>
+//               Logout
+//             </span>
+//           </button>
+
+//         </div>
+
+//       )}
+
+//     </div>
+//   );
+// }

@@ -61,11 +61,7 @@ function Navbar() {
               </button>
             </Link>
 
-            <Link to="/signup" onClick={closeMenu}>
-              <button className="primary-btn">
-                Get Started
-              </button>
-            </Link>
+            
 
           </div>
         </nav>

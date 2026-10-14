@@ -1,0 +1,479 @@
+
+.public-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  background: transparent;
+  border: none;
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    backdrop-filter 0.3s ease;
+}
+
+/* =========================================
+   SCROLLED NAVBAR
+========================================= */
+
+.public-navbar--scrolled {
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+/* =========================================
+   CONTAINER
+========================================= */
+
+.public-navbar__container {
+  width: min(100% - 48px, var(--public-container));
+  min-height: 82px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+
+  /* Needed for centered absolute navigation */
+  position: relative;
+}
+
+/* =========================================
+   LOGO - UPDATED
+========================================= */
+
+.public-navbar__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  flex-shrink: 0;
+  min-width: 0;
+
+  color: #ffffff;
+  text-decoration: none;
+  line-height: 0;
+
+  transition: opacity 0.3s ease;
+}
+
+.public-navbar__logo:hover {
+  opacity: 0.92;
+}
+
+.public-navbar__logo:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 5px;
+  border-radius: 5px;
+}
+
+/* Actual EduLMS transparent logo image */
+
+.public-navbar__logo-image {
+  display: block;
+
+  width: 155px;
+  height: 46px;
+  max-width: 100%;
+
+  object-fit: contain;
+  object-position: left center;
+
+  flex-shrink: 1;
+}
+
+/* =========================================
+   SCROLLED LOGO - UPDATED
+========================================= */
+
+.public-navbar--scrolled .public-navbar__logo {
+  opacity: 1;
+}
+
+.public-navbar--scrolled .public-navbar__logo-image {
+  width: 155px;
+  height: 42px;
+}
+
+/* =========================================
+   DESKTOP NAVIGATION
+========================================= */
+
+/*
+  Navigation is positioned in the exact
+  horizontal center of the navbar.
+*/
+
+.public-navbar__nav {
+  position: absolute;
+
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+
+  gap: 24px;
+
+  white-space: nowrap;
+}
+
+.public-navbar__link {
+  position: relative;
+
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition: color 0.3s ease;
+}
+
+.public-navbar__link::after {
+  content: "";
+
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+
+  width: 0;
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: #a5b4fc;
+
+  transition: width 0.3s ease;
+}
+
+.public-navbar__link:hover {
+  color: #ffffff;
+}
+
+.public-navbar__link:hover::after {
+  width: 100%;
+}
+
+/* =========================================
+   SCROLLED NAV LINKS
+========================================= */
+
+.public-navbar--scrolled .public-navbar__link {
+  color: #475569;
+}
+
+.public-navbar--scrolled .public-navbar__link:hover {
+  color: #4f46e5;
+}
+
+.public-navbar--scrolled .public-navbar__link::after {
+  background: #4f46e5;
+}
+
+/* =========================================
+   RIGHT ACTIONS
+========================================= */
+
+.public-navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.public-navbar__login {
+  color: #ffffff;
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  transition: color 0.3s ease;
+}
+
+.public-navbar__login:hover {
+  color: #c4b5fd;
+}
+
+/* =========================================
+   SCROLLED LOGIN
+========================================= */
+
+.public-navbar--scrolled .public-navbar__login {
+  color: #334155;
+}
+
+.public-navbar--scrolled .public-navbar__login:hover {
+  color: #4f46e5;
+}
+
+/* =========================================
+   DEMO BUTTON
+========================================= */
+
+.public-navbar__demo {
+  min-height: 44px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 20px;
+
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #6366f1,
+    #4f46e5
+  );
+
+  color: #ffffff;
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  box-shadow:
+    0 10px 25px rgba(37, 30, 110, 0.28);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+
+.public-navbar__demo:hover {
+  transform: translateY(-2px);
+
+  background: linear-gradient(
+    135deg,
+    #818cf8,
+    #6366f1
+  );
+
+  box-shadow:
+    0 14px 30px rgba(37, 30, 110, 0.38);
+}
+
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
+
+.public-navbar__menu-button {
+  display: none;
+
+  width: 42px;
+  height: 42px;
+
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+
+  background: rgba(15, 23, 42, 0.25);
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  backdrop-filter: blur(10px);
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* =========================================
+   SCROLLED MOBILE BUTTON
+========================================= */
+
+.public-navbar--scrolled .public-navbar__menu-button {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+.public-navbar__menu-button:hover {
+  background: rgba(99, 102, 241, 0.45);
+  color: #ffffff;
+}
+
+.public-navbar--scrolled .public-navbar__menu-button:hover {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #4f46e5;
+}
+
+/* =========================================
+   MOBILE MENU
+========================================= */
+
+.public-navbar__mobile {
+  display: none;
+}
+
+/* =========================================
+   TABLET / MOBILE
+========================================= */
+
+@media (max-width: 850px) {
+  .public-navbar__nav,
+  .public-navbar__actions {
+    display: none;
+  }
+
+  .public-navbar__menu-button {
+    display: inline-flex;
+  }
+
+  .public-navbar__mobile {
+    display: block;
+
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+
+    background: rgba(15, 23, 42, 0.97);
+
+    backdrop-filter: blur(18px);
+
+    transition:
+      max-height 0.4s ease,
+      opacity 0.3s ease;
+  }
+
+  .public-navbar__mobile--open {
+    max-height: 600px;
+    opacity: 1;
+  }
+
+  .public-navbar__mobile-nav {
+    width: min(
+      100% - 40px,
+      var(--public-container)
+    );
+
+    margin: 0 auto;
+
+    padding: 18px 0 25px;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .public-navbar__mobile-link {
+    padding: 14px 4px;
+
+    color: rgba(255, 255, 255, 0.88);
+
+    text-decoration: none;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    transition:
+      color 0.3s ease,
+      padding-left 0.3s ease;
+  }
+
+  .public-navbar__mobile-link:hover {
+    color: #ffffff;
+    padding-left: 10px;
+  }
+
+  /* =========================================
+     MOBILE ACTIONS
+  ========================================= */
+
+  .public-navbar__mobile-actions {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding-top: 20px;
+  }
+
+  .public-navbar__mobile-login,
+  .public-navbar__mobile-demo {
+    min-height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .public-navbar__mobile-login {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+
+    background: rgba(255, 255, 255, 0.08);
+
+    color: #ffffff;
+  }
+
+  .public-navbar__mobile-demo {
+    background: #6366f1;
+
+    color: #ffffff;
+
+    box-shadow:
+      0 10px 25px rgba(37, 30, 110, 0.3);
+  }
+}
+
+/* =========================================
+   SMALL MOBILE - UPDATED LOGO
+========================================= */
+
+@media (max-width: 480px) {
+  .public-navbar__container {
+    width: min(
+      100% - 28px,
+      var(--public-container)
+    );
+
+    min-height: 70px;
+  }
+
+  .public-navbar__logo-image {
+    width: 118px;
+    height: 36px;
+  }
+
+  .public-navbar--scrolled .public-navbar__logo-image {
+    width: 118px;
+    height: 34px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .public-navbar__logo-image {
+    width: 105px;
+    height: 33px;
+  }
+
+  .public-navbar--scrolled .public-navbar__logo-image {
+    width: 105px;
+    height: 32px;
+  }
+}

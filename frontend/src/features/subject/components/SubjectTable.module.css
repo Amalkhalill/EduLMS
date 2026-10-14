@@ -1,0 +1,60 @@
+.container {
+    width: 100%;
+}
+
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+}
+
+.header {
+    background: #f8fafc;
+}
+
+.headerCell {
+    padding: 15px 18px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.emptyState {
+    padding: 45px 20px;
+    text-align: center;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .tableWrapper {
+        border-radius: 10px;
+    }
+
+    .table {
+        min-width: 850px;
+    }
+
+    .headerCell {
+        padding: 12px 14px;
+    }
+}

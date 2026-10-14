@@ -1,3 +1,4 @@
+
 import {
   MdSchool,
   MdGroups,
@@ -6,7 +7,13 @@ import {
   MdPerson,
   MdFactCheck,
   MdPayments,
+  MdClass,
+  MdAssignment,
+  MdMenuBook,
+  MdGrade,
+  MdPeople,
 } from "react-icons/md";
+
 import "./StatsCard.css";
 
 const iconMap = {
@@ -18,23 +25,39 @@ const iconMap = {
   teachers: MdPerson,
   attendance: MdFactCheck,
   fees: MdPayments,
+
+  classes: MdClass,
+  assignments: MdAssignment,
+  courses: MdMenuBook,
+  grades: MdGrade,
+
+  users: MdPeople,
 };
 
 function StatsCard({ title, value, growth, icon }) {
- const Icon = iconMap[icon] || MdSchool;
-  const isPositive = growth.startsWith("+");
+  const Icon = iconMap[icon] || MdSchool;
+
+  const isPositive =
+    typeof growth === "string" &&
+    growth.startsWith("+");
 
   return (
     <div className="stats-card">
+
       <div className="stats-card-header">
+
         <Icon className="stats-card-icon" />
 
-        <span
-          className={`stats-card-growth ${isPositive ? "positive" : "negative"
+        {growth && (
+          <span
+            className={`stats-card-growth ${
+              isPositive ? "positive" : "negative"
             }`}
-        >
-          {growth}
-        </span>
+          >
+            {growth}
+          </span>
+        )}
+
       </div>
 
       <h3 className="stats-card-title">
@@ -44,6 +67,7 @@ function StatsCard({ title, value, growth, icon }) {
       <h2 className="stats-card-value">
         {value}
       </h2>
+
     </div>
   );
 }

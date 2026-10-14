@@ -1,0 +1,107 @@
+.row {
+    transition: background 0.2s ease;
+}
+
+.row:hover {
+    background: #f8fafc;
+}
+
+.cell {
+    padding: 16px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.name {
+    min-width: 180px;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.code {
+    min-width: 110px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.button {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.editButton {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4338ca;
+}
+
+.editButton:hover {
+    background: #e0e7ff;
+}
+
+.deactivateButton {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+}
+
+.deactivateButton:hover {
+    background: #ffe4e6;
+}
+
+.activateButton {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.activateButton:hover {
+    background: #d1fae5;
+}
+
+.button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .cell {
+        padding: 13px 14px;
+    }
+}

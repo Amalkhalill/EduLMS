@@ -1,0 +1,291 @@
+/* ============================================
+   DASHBOARD HEADER
+============================================ */
+
+.header {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  margin-bottom: 24px;
+
+  padding: 28px 30px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(37, 99, 235, 0.18);
+
+  border-radius: var(--radius-lg);
+
+  background:
+    linear-gradient(
+      135deg,
+      #1d4ed8 0%,
+      #2563eb 55%,
+      #3b82f6 100%
+    );
+
+  box-shadow:
+    0 10px 25px rgba(37, 99, 235, 0.16);
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   DECORATIVE SHAPE
+============================================ */
+
+.header::after {
+  content: "";
+
+  position: absolute;
+
+  width: 240px;
+  height: 240px;
+
+  right: -90px;
+  top: -130px;
+
+  border-radius: 50%;
+
+  background:
+    rgba(255, 255, 255, 0.08);
+
+  pointer-events: none;
+}
+
+
+/* ============================================
+   CONTENT
+============================================ */
+
+.content {
+  position: relative;
+
+  z-index: 1;
+
+  min-width: 0;
+}
+
+
+/* ============================================
+   TITLE
+============================================ */
+
+.title {
+  margin: 0;
+
+  color: var(--white);
+
+  font-family: var(--font-family);
+
+  font-size: 28px;
+
+  line-height: 1.2;
+
+  font-weight: var(--font-bold);
+
+  letter-spacing: -0.6px;
+}
+
+
+/* ============================================
+   SUBTITLE
+============================================ */
+
+.subtitle {
+  margin: 7px 0 0;
+
+  max-width: 650px;
+
+  color: rgba(255, 255, 255, 0.78);
+
+  font-family: var(--font-family);
+
+  font-size: var(--text-sm);
+
+  line-height: 1.5;
+
+  font-weight: var(--font-regular);
+}
+
+
+/* ============================================
+   ACTION BUTTON
+============================================ */
+
+.button {
+  position: relative;
+
+  z-index: 1;
+
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  flex-shrink: 0;
+
+  padding: 0 17px;
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+
+  border-radius: var(--radius-md);
+
+  background-color: rgba(255, 255, 255, 0.14);
+
+  color: var(--white);
+
+  font-family: var(--font-family);
+
+  font-size: 13px;
+
+  font-weight: var(--font-semibold);
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  backdrop-filter: blur(8px);
+
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    transform var(--transition),
+    box-shadow var(--transition);
+}
+
+
+/* ============================================
+   BUTTON ICON
+============================================ */
+
+.button svg {
+  width: 19px;
+  height: 19px;
+
+  flex-shrink: 0;
+}
+
+
+/* ============================================
+   BUTTON HOVER
+============================================ */
+
+.button:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+
+  border-color: rgba(255, 255, 255, 0.4);
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 5px 12px rgba(15, 23, 42, 0.12);
+}
+
+
+/* ============================================
+   BUTTON ACTIVE
+============================================ */
+
+.button:active {
+  transform: translateY(0);
+}
+
+
+/* ============================================
+   BUTTON FOCUS
+============================================ */
+
+.button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.28);
+}
+
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 700px) {
+
+  .header {
+    padding: 24px;
+
+    align-items: flex-start;
+  }
+
+
+  .title {
+    font-size: 24px;
+  }
+
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 520px) {
+
+  .header {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 16px;
+
+    padding: 22px 20px;
+
+    margin-bottom: 20px;
+
+    border-radius: var(--radius-md);
+  }
+
+
+  .title {
+    font-size: 22px;
+  }
+
+
+  .subtitle {
+    font-size: 13px;
+  }
+
+
+  .button {
+    width: 100%;
+
+    min-height: 44px;
+  }
+
+}
+
+
+/* ============================================
+   SMALL MOBILE
+============================================ */
+
+@media (max-width: 380px) {
+
+  .header {
+    padding: 20px 16px;
+  }
+
+
+  .title {
+    font-size: 21px;
+  }
+
+}

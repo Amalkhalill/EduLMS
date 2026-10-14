@@ -1,16 +1,9 @@
 import axiosInstance from "./axios";
 
-// Register
-export const registerUser = async (userData) => {
-  const { data } = await axiosInstance.post(
-    "/auth/register",
-    userData
-  );
+// =====================================================
+// LOGIN
+// =====================================================
 
-  return data;
-};
-
-// Login
 export const loginUser = async (credentials) => {
   const { data } = await axiosInstance.post(
     "/auth/login",
@@ -20,7 +13,50 @@ export const loginUser = async (credentials) => {
   return data;
 };
 
-// Forgot Password
+// =====================================================
+// GET PROFILE
+// =====================================================
+
+export const getProfile = async () => {
+  const { data } = await axiosInstance.get(
+    "/auth/profile"
+  );
+
+  return data;
+};
+
+// =====================================================
+// REFRESH ACCESS TOKEN
+// =====================================================
+// Refresh token is stored in an HTTP-only cookie.
+// Browser sends it automatically.
+
+export const refreshToken = async () => {
+  const { data } = await axiosInstance.post(
+    "/auth/refresh-token"
+  );
+
+  return data;
+};
+
+// =====================================================
+// LOGOUT
+// =====================================================
+// Refresh token is stored in an HTTP-only cookie.
+// Browser sends it automatically.
+
+export const logoutUser = async () => {
+  const { data } = await axiosInstance.post(
+    "/auth/logout"
+  );
+
+  return data;
+};
+
+// =====================================================
+// FORGOT PASSWORD
+// =====================================================
+
 export const forgotPassword = async (email) => {
   const { data } = await axiosInstance.post(
     "/auth/forgot-password",
@@ -30,8 +66,14 @@ export const forgotPassword = async (email) => {
   return data;
 };
 
-// Reset Password
-export const resetPassword = async (token, password) => {
+// =====================================================
+// RESET PASSWORD
+// =====================================================
+
+export const resetPassword = async (
+  token,
+  password
+) => {
   const { data } = await axiosInstance.post(
     `/auth/reset-password/${token}`,
     { password }
@@ -40,25 +82,57 @@ export const resetPassword = async (token, password) => {
   return data;
 };
 
-// Refresh Token
-export const refreshToken = async (refreshToken) => {
+// =====================================================
+// SET PASSWORD FOR NEWLY VERIFIED USER
+// =====================================================
+
+export const setPassword = async (
+  token,
+  password
+) => {
   const { data } = await axiosInstance.post(
-    "/auth/refresh-token",
-    {
-      refreshToken,
-    }
+    `/auth/set-password/${token}`,
+    { password }
   );
 
   return data;
 };
 
-// Logout
-export const logoutUser = async (refreshToken) => {
+// =====================================================
+// VERIFY EMAIL
+// =====================================================
+
+export const verifyEmail = async (token) => {
+  const { data } = await axiosInstance.get(
+    `/auth/verify-email/${token}`
+  );
+
+  return data;
+};
+
+
+// =====================================================
+// RESEND VERIFICATION EMAIL
+// =====================================================
+
+export const resendVerificationEmail = async (email) => {
   const { data } = await axiosInstance.post(
-    "/auth/logout",
-    {
-      refreshToken,
-    }
+    "/auth/resend-verification-email",
+    { email }
+  );
+
+  return data;
+};
+
+
+// =====================================================
+// RESEND PASSWORD SETUP EMAIL
+// =====================================================
+
+export const resendPasswordSetupEmail = async (email) => {
+  const { data } = await axiosInstance.post(
+    "/auth/resend-password-setup",
+    { email }
   );
 
   return data;

@@ -1,0 +1,140 @@
+.page {
+    min-height: 100%;
+    padding: 32px;
+    box-sizing: border-box;
+    background: #f8fafc;
+}
+
+.header {
+    margin-bottom: 24px;
+}
+
+.backButton {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #4f46e5;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.backButton:hover {
+    color: #4338ca;
+}
+
+.title {
+    margin: 14px 0 7px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.subtitle {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.subtitle strong {
+    color: #334155;
+}
+
+.formCard {
+    width: 100%;
+    max-width: 700px;
+    box-sizing: border-box;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.stateCard,
+.errorCard {
+    width: 100%;
+    max-width: 700px;
+    margin: 60px auto;
+    padding: 40px 32px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.stateCard p {
+    margin: 16px 0 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto;
+    border: 3px solid #e2e8f0;
+    border-top-color: #4f46e5;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.errorCard h2 {
+    margin: 0 0 10px;
+    color: #0f172a;
+    font-size: 20px;
+}
+
+.errorCard p {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .page {
+        padding: 20px;
+    }
+
+    .formCard {
+        padding: 24px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .stateCard,
+    .errorCard {
+        margin: 40px auto;
+        padding: 32px 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page {
+        padding: 14px;
+    }
+
+    .formCard {
+        padding: 20px 16px;
+    }
+
+    .title {
+        font-size: 21px;
+    }
+
+    .stateCard,
+    .errorCard {
+        padding: 28px 18px;
+    }
+}

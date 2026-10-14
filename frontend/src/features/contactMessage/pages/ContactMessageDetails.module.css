@@ -1,0 +1,486 @@
+/* ============================================
+   MAIN CONTAINER
+============================================ */
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+
+/* ============================================
+   HEADER
+============================================ */
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  margin: 0 0 6px;
+
+  color: #111827;
+
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.header p {
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+
+/* ============================================
+   BACK BUTTON
+============================================ */
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 13px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: #374151;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.backButton:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+
+/* ============================================
+   CARD
+============================================ */
+
+.card {
+  margin-bottom: 18px;
+  padding: 22px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+
+/* ============================================
+   PROFILE HEADER
+============================================ */
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+
+/* ============================================
+   AVATAR
+============================================ */
+
+.avatar {
+  width: 52px;
+  height: 52px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #f3f4f6;
+  color: #374151;
+
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+
+/* ============================================
+   PROFILE NAME / EMAIL
+============================================ */
+
+.profileHeader h2 {
+  margin: 0 0 4px;
+
+  color: #111827;
+
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.profileHeader p {
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 13px;
+}
+
+
+/* ============================================
+   STATUS BADGE
+============================================ */
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 100px;
+
+  margin-left: auto;
+  padding: 7px 13px;
+
+  border-radius: 999px;
+
+  background: #f3f4f6;
+  color: #374151;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   SECTION TITLE
+============================================ */
+
+.sectionTitle {
+  margin: 0 0 18px;
+
+  color: #111827;
+
+  font-size: 17px;
+  font-weight: 600;
+}
+
+
+/* ============================================
+   INFORMATION GRID
+============================================ */
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+
+/* ============================================
+   INFORMATION ITEM
+============================================ */
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 14px;
+
+  background: #f9fafb;
+
+  border: 1px solid #f0f1f3;
+  border-radius: 7px;
+}
+
+
+/* ============================================
+   LABEL
+============================================ */
+
+.label {
+  color: #6b7280;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+
+/* ============================================
+   VALUE
+============================================ */
+
+.value {
+  color: #111827;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  word-break: break-word;
+}
+
+
+/* ============================================
+   SUBJECT
+============================================ */
+
+.subject {
+  margin-bottom: 14px;
+
+  color: #111827;
+
+  font-size: 16px;
+  font-weight: 600;
+
+  word-break: break-word;
+}
+
+
+/* ============================================
+   MESSAGE
+============================================ */
+
+.message {
+  padding: 16px;
+
+  min-height: 120px;
+
+  background: #f9fafb;
+
+  border: 1px solid #f0f1f3;
+  border-radius: 7px;
+
+  color: #374151;
+
+  font-size: 14px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+
+/* ============================================
+   CURRENT STATUS
+============================================ */
+
+.currentStatus {
+  margin-bottom: 18px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+}
+
+.currentStatus strong {
+  color: #111827;
+  font-weight: 600;
+}
+
+
+/* ============================================
+   STATUS ACTIONS
+============================================ */
+
+.statusActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+
+/* ============================================
+   STATUS BUTTON
+============================================ */
+
+.statusButton {
+  padding: 9px 15px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: #374151;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.1s ease;
+}
+
+.statusButton:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+}
+
+.statusButton:active {
+  transform: translateY(1px);
+}
+
+
+/* ============================================
+   NO STATUS ACTIONS
+============================================ */
+
+.noActions {
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+
+/* ============================================
+   ERROR CONTAINER
+============================================ */
+
+.errorContainer {
+  width: 100%;
+  min-height: 300px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+}
+
+
+/* ============================================
+   ERROR
+============================================ */
+
+.error {
+  max-width: 500px;
+
+  padding: 16px 20px;
+
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  color: #b91c1c;
+
+  font-size: 14px;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 768px) {
+  .container {
+    padding: 18px;
+  }
+
+  .header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .profileHeader {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .statusBadge {
+    margin-left: 0;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ============================================
+   SMALL SCREENS
+============================================ */
+
+@media (max-width: 480px) {
+  .container {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: 8px;
+  }
+
+  .profileHeader {
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+
+    font-size: 17px;
+  }
+
+  .profileHeader h2 {
+    font-size: 16px;
+  }
+
+  .statusButton {
+    width: 100%;
+  }
+
+  .backButton {
+    width: 100%;
+  }
+}

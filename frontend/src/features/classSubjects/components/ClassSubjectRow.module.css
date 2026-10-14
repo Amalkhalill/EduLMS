@@ -1,0 +1,205 @@
+.classCell,
+.subjectCell,
+.teacherCell {
+    min-width: 160px;
+}
+
+/* =========================
+   TEXT
+========================= */
+
+.primaryText {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.5;
+}
+
+.secondaryText {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+.noTeacher {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* =========================
+   STATUS
+========================= */
+
+.activeBadge,
+.inactiveBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.activeBadge {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.inactiveBadge {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+/* =========================
+   ACTIONS
+========================= */
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 210px;
+}
+
+/* =========================
+   TEACHER SELECT
+========================= */
+
+.teacherSelect {
+    min-width: 150px;
+    height: 38px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    color: #0f172a;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.teacherSelect:hover {
+    border-color: #94a3b8;
+}
+
+.teacherSelect:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.changeButton,
+.removeButton,
+.activateButton {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.changeButton {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4338ca;
+}
+
+.changeButton:hover:not(:disabled) {
+    background: #e0e7ff;
+    border-color: #a5b4fc;
+}
+
+.removeButton {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+}
+
+.removeButton:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.activateButton {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+
+.activateButton:hover:not(:disabled) {
+    background: #d1fae5;
+    border-color: #6ee7b7;
+}
+
+/* =========================
+   DISABLED
+========================= */
+
+.changeButton:disabled,
+.removeButton:disabled,
+.activateButton:disabled,
+.teacherSelect:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+    .actions {
+        min-width: 180px;
+        flex-wrap: wrap;
+    }
+
+    .teacherSelect {
+        width: 100%;
+        min-width: 140px;
+    }
+}
+
+@media (max-width: 600px) {
+    .primaryText {
+        font-size: 13px;
+    }
+
+    .secondaryText {
+        font-size: 11px;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+        min-width: 130px;
+    }
+
+    .changeButton,
+    .removeButton,
+    .activateButton,
+    .teacherSelect {
+        width: 100%;
+    }
+}

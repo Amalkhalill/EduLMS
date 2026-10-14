@@ -1,70 +1,43 @@
+
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+
 const {
   generateAccessToken,
   generateRefreshToken,
 } = require("../utils/generateToken");
-const crypto = require("crypto");
+
 const sanitizeUser = require("../utils/sanitizeUser");
 const sendEmail = require("../utils/sendEmail");
-const verificationEmail = require(
-  "../utils/verificationEmail"
-);
+const verificationEmail = require("../utils/verificationEmail");
+const passwordSetupEmail = require("../utils/passwordSetupEmail");
+const AppError = require("../utils/AppError");
 
-const registerUser = async (userData) => {
-  const {
-    schoolId,
-    firstName,
-    lastName,
-    email,
-    password,
-    role,
-  } = userData;
+// =====================================================
+// CONSTANTS
+// =====================================================
 
-  const existingUser = await User.findOne({
-    where: { email },
-  });
+const BCRYPT_SALT_ROUNDS = 10;
+const RESET_PASSWORD_TOKEN_EXPIRY = 10 * 60 * 1000;
+const EMAIL_TOKEN_EXPIRY = 24 * 60 * 60 * 1000;
+const VERIFICATION_EMAIL_RATE_LIMIT = 60 * 1000;
 
-  if (existingUser) {
-    throw new Error("User already exists.");
-  }
+// =====================================================
+// PASSWORD SETUP TOKEN HELPER
+// =====================================================
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+const generatePasswordSetupToken = () => ({
+  passwordSetupToken: crypto.randomBytes(32).toString("hex"),
+  passwordSetupExpiry: new Date(
+    Date.now() + EMAIL_TOKEN_EXPIRY
+  ),
+});
 
-  const verificationToken = crypto.randomBytes(32).toString("hex");
-
-  const verificationExpiry =
-  new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-  const user = await User.create({
-    schoolId,
-    firstName,
-    lastName,
-    email,
-    password: hashedPassword,
-    role,
-    isVerified: false,
-    emailVerificationToken: verificationToken,
-    emailVerificationExpiry: verificationExpiry,
-  });
-
-    const verificationLink =
-    `${process.env.CLIENT_URL}/verify-email/${verificationToken}`;
-
-    const emailBody = verificationEmail(
-    user.firstName,
-    verificationLink
-   );
-
-  await sendEmail(
-    user.email,
-    "Verify your email",
-    emailBody
-  );
-
-  return sanitizeUser(user);
-};
+// =====================================================
+// LOGIN USER
+// =====================================================
 
 const loginUser = async (userData) => {
   const { email, password } = userData;
@@ -74,7 +47,35 @@ const loginUser = async (userData) => {
   });
 
   if (!user) {
-    throw new Error("User not found.");
+    throw new AppError(
+      "User not found.",
+      404,
+      "USER_NOT_FOUND"
+    );
+  }
+
+  if (!user.isActive) {
+    throw new AppError(
+      "Your account is inactive. Please contact the administrator.",
+      403,
+      "ACCOUNT_INACTIVE"
+    );
+  }
+
+  if (!user.isVerified) {
+    throw new AppError(
+      "Please verify your email before logging in.",
+      403,
+      "ACCOUNT_NOT_VERIFIED"
+    );
+  }
+
+  if (!user.password) {
+    throw new AppError(
+      "Please create your password before logging in.",
+      400,
+      "PASSWORD_NOT_SET"
+    );
   }
 
   const isMatch = await bcrypt.compare(
@@ -83,81 +84,109 @@ const loginUser = async (userData) => {
   );
 
   if (!isMatch) {
-    throw new Error("Invalid credentials.");
-  }
-
-  if(!user.isVerified) {
-    throw new Error("Email not verified. Please verify your email before logging in.");
+    throw new AppError(
+      "Invalid credentials.",
+      401,
+      "INVALID_CREDENTIALS"
+    );
   }
 
   const accessToken = generateAccessToken(user);
+  const refreshToken = generateRefreshToken(user);
 
-const refreshToken = generateRefreshToken(user);
-
-await user.update({
-  refreshToken,
-});
-
-return {
-  ...sanitizeUser(user),
-  accessToken,
-  refreshToken,
-};
-};
-
-const refreshAccessToken = async (token) => {
-  if (!token) {
-    throw new Error("Refresh token required.");
-  }
-
-  const user = await User.findOne({
-    where: {
-      refreshToken: token,
-    },
-  });
-
-  if (!user) {
-    throw new Error("Invalid refresh token.");
-  }
-
-  jwt.verify(
-    token,
-    process.env.JWT_REFRESH_SECRET,
-    (error) => {
-      if (error) {
-        throw new Error("Refresh token expired.");
-      }
-    }
-  );
-
-  const accessToken = generateAccessToken(user);
+  await user.update({ refreshToken });
 
   return {
+    ...sanitizeUser(user),
     accessToken,
+    refreshToken,
   };
 };
 
-const logoutUser = async (token) => {
+// =====================================================
+// REFRESH ACCESS TOKEN
+// =====================================================
+
+const refreshAccessToken = async (token) => {
   if (!token) {
-    throw new Error("Refresh token required.");
+    throw new AppError(
+      "Refresh token required.",
+      401,
+      "REFRESH_TOKEN_REQUIRED"
+    );
   }
 
   const user = await User.findOne({
-    where: {
-      refreshToken: token,
-    },
+    where: { refreshToken: token },
   });
 
   if (!user) {
-    throw new Error("Invalid refresh token.");
+    throw new AppError(
+      "Invalid refresh token.",
+      401,
+      "INVALID_REFRESH_TOKEN"
+    );
   }
 
-  await user.update({
-    refreshToken: null,
+  if (!user.isActive) {
+    throw new AppError(
+      "User account is inactive.",
+      403,
+      "ACCOUNT_INACTIVE"
+    );
+  }
+
+  try {
+    jwt.verify(
+      token,
+      process.env.JWT_REFRESH_SECRET
+    );
+  } catch (error) {
+    throw new AppError(
+      "Refresh token expired.",
+      401,
+      "REFRESH_TOKEN_EXPIRED"
+    );
+  }
+
+  const accessToken = generateAccessToken(user);
+
+  return { accessToken };
+};
+
+// =====================================================
+// LOGOUT USER
+// =====================================================
+
+const logoutUser = async (token) => {
+  if (!token) {
+    throw new AppError(
+      "Refresh token required.",
+      401,
+      "REFRESH_TOKEN_REQUIRED"
+    );
+  }
+
+  const user = await User.findOne({
+    where: { refreshToken: token },
   });
+
+  if (!user) {
+    throw new AppError(
+      "Invalid refresh token.",
+      401,
+      "INVALID_REFRESH_TOKEN"
+    );
+  }
+
+  await user.update({ refreshToken: null });
 
   return true;
 };
+
+// =====================================================
+// FORGOT PASSWORD
+// =====================================================
 
 const forgotPasswordService = async (email) => {
   const user = await User.findOne({
@@ -165,15 +194,17 @@ const forgotPasswordService = async (email) => {
   });
 
   if (!user) {
-    throw new Error("User not found.");
+    throw new AppError(
+      "User not found.",
+      404,
+      "USER_NOT_FOUND"
+    );
   }
 
-  const resetToken = crypto.randomBytes(32).toString(
-    "hex"
-  );
+  const resetToken = crypto.randomBytes(32).toString("hex");
 
   const resetTokenExpiry = new Date(
-    Date.now() + 10 * 60 * 1000
+    Date.now() + RESET_PASSWORD_TOKEN_EXPIRY
   );
 
   await user.update({
@@ -181,15 +212,24 @@ const forgotPasswordService = async (email) => {
     resetPasswordExpiry: resetTokenExpiry,
   });
 
-  const resetLink = `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
+  const resetLink =
+    `${process.env.CLIENT_URL}/reset-password/${resetToken}`;
 
   const message = `
-Click the link below to reset your password:
+    <p>
+      Click the link below to reset your password:
+    </p>
 
-${resetLink}
+    <p>
+      <a href="${resetLink}">
+        Reset Password
+      </a>
+    </p>
 
-This link will expire in 10 minutes.
-`;
+    <p>
+      This link will expire in 10 minutes.
+    </p>
+  `;
 
   await sendEmail(
     user.email,
@@ -200,24 +240,40 @@ This link will expire in 10 minutes.
   return "Password reset email sent successfully.";
 };
 
-const resetPasswordService = async (token, newPassword) => {
+// =====================================================
+// RESET PASSWORD
+// =====================================================
+
+const resetPasswordService = async (
+  token,
+  newPassword
+) => {
   const user = await User.findOne({
-    where: {
-      resetPasswordToken: token,
-    },
+    where: { resetPasswordToken: token },
   });
 
   if (!user) {
-    throw new Error("Invalid reset token.");
+    throw new AppError(
+      "Invalid reset token.",
+      400,
+      "INVALID_RESET_TOKEN"
+    );
   }
 
-  if (user.resetPasswordExpiry < new Date()) {
-    throw new Error("Reset token expired.");
+  if (
+    !user.resetPasswordExpiry ||
+    user.resetPasswordExpiry < new Date()
+  ) {
+    throw new AppError(
+      "Reset token expired.",
+      400,
+      "RESET_TOKEN_EXPIRED"
+    );
   }
 
   const hashedPassword = await bcrypt.hash(
     newPassword,
-    10
+    BCRYPT_SALT_ROUNDS
   );
 
   await user.update({
@@ -229,38 +285,75 @@ const resetPasswordService = async (token, newPassword) => {
   return "Password reset successfully.";
 };
 
-const verifyEmailService = async (token) => {
+// =====================================================
+// VERIFY EMAIL
+// =====================================================
 
+const verifyEmailService = async (token) => {
   const user = await User.findOne({
-    where: {
-      emailVerificationToken: token,
-    },
+    where: { emailVerificationToken: token },
   });
 
   if (!user) {
-    throw new Error("Invalid verification token.");
+    throw new AppError(
+      "Invalid verification token.",
+      400,
+      "INVALID_VERIFICATION_TOKEN"
+    );
   }
 
-
-  if (user.emailVerificationExpiry < new Date()) {
-    throw new Error("Verification token has expired.");
+  if (
+    !user.emailVerificationExpiry ||
+    user.emailVerificationExpiry < new Date()
+  ) {
+    throw new AppError(
+      "Verification token has expired.",
+      400,
+      "VERIFICATION_TOKEN_EXPIRED"
+    );
   }
 
+  const {
+    passwordSetupToken,
+    passwordSetupExpiry,
+  } = generatePasswordSetupToken();
 
+  // Preserve the existing verification update behavior.
   user.isVerified = true;
-
   user.emailVerificationToken = null;
-
   user.emailVerificationExpiry = null;
-
 
   await user.save();
 
+  await user.update({
+    passwordSetupToken,
+    passwordSetupExpiry,
+  });
+
+  const passwordSetupLink =
+    `${process.env.CLIENT_URL}/set-password/${passwordSetupToken}`;
+
+  const emailBody = passwordSetupEmail(
+    user.firstName,
+    passwordSetupLink
+  );
+
+  await sendEmail(
+    user.email,
+    "Create your LMS password",
+    emailBody
+  );
 
   return {
-    message: "Email verified successfully.",
+    message:
+      "Email verified successfully. A password setup email has been sent.",
   };
 };
+
+// =====================================================
+// RESEND VERIFICATION EMAIL
+// =====================================================
+
 const resendVerificationEmailService = async (
   email
 ) => {
@@ -269,12 +362,18 @@ const resendVerificationEmailService = async (
   });
 
   if (!user) {
-    throw new Error("User not found.");
+    throw new AppError(
+      "User not found.",
+      404,
+      "USER_NOT_FOUND"
+    );
   }
 
   if (user.isVerified) {
-    throw new Error(
-      "Email is already verified."
+    throw new AppError(
+      "Email is already verified.",
+      400,
+      "EMAIL_ALREADY_VERIFIED"
     );
   }
 
@@ -283,30 +382,29 @@ const resendVerificationEmailService = async (
   if (
     user.lastVerificationEmailSent &&
     now - user.lastVerificationEmailSent <
-      60000
+      VERIFICATION_EMAIL_RATE_LIMIT
   ) {
-    throw new Error(
-      "Please wait before requesting another verification email."
+    throw new AppError(
+      "Please wait before requesting another verification email.",
+      429,
+      "VERIFICATION_EMAIL_RATE_LIMIT"
     );
   }
 
-  const verificationToken = crypto
-    .randomBytes(32)
-    .toString("hex");
+  const verificationToken = crypto.randomBytes(32).toString("hex");
 
   const verificationExpiry = new Date(
-    Date.now() + 24 * 60 * 60 * 1000
+    Date.now() + EMAIL_TOKEN_EXPIRY
   );
 
   await user.update({
-    emailVerificationToken:
-      verificationToken,
-
-    emailVerificationExpiry:
-      verificationExpiry,
+    emailVerificationToken: verificationToken,
+    emailVerificationExpiry: verificationExpiry,
+    lastVerificationEmailSent: new Date(),
   });
 
-  const verificationLink = `${process.env.CLIENT_URL}/verify-email/${verificationToken}`;
+  const verificationLink =
+    `${process.env.CLIENT_URL}/verify-email/${verificationToken}`;
 
   const emailBody = verificationEmail(
     user.firstName,
@@ -319,23 +417,168 @@ const resendVerificationEmailService = async (
     emailBody
   );
 
+  return {
+    message: "Verification email sent successfully.",
+  };
+};
+
+// =====================================================
+// SET PASSWORD FOR NEWLY VERIFIED USER
+// =====================================================
+
+const setPasswordService = async (
+  token,
+  newPassword
+) => {
+  const user = await User.findOne({
+    where: { passwordSetupToken: token },
+  });
+
+  if (!user) {
+    throw new AppError(
+      "Invalid or expired password setup link.",
+      400,
+      "INVALID_PASSWORD_SETUP_TOKEN"
+    );
+  }
+
+  if (
+    !user.passwordSetupExpiry ||
+    user.passwordSetupExpiry < new Date()
+  ) {
+    throw new AppError(
+      "Password setup link has expired.",
+      400,
+      "PASSWORD_SETUP_TOKEN_EXPIRED"
+    );
+  }
+
+  if (!user.isVerified) {
+    throw new AppError(
+      "Please verify your email before creating a password.",
+      403,
+      "EMAIL_NOT_VERIFIED"
+    );
+  }
+
+  if (user.password) {
+    throw new AppError(
+      "Password has already been created.",
+      400,
+      "PASSWORD_ALREADY_CREATED"
+    );
+  }
+
+  const hashedPassword = await bcrypt.hash(
+    newPassword,
+    BCRYPT_SALT_ROUNDS
+  );
+
   await user.update({
-    lastVerificationEmailSent:
-      new Date(),
+    password: hashedPassword,
+    passwordSetupToken: null,
+    passwordSetupExpiry: null,
   });
 
   return {
     message:
-      "Verification email sent successfully.",
+      "Password created successfully. You can now log in.",
   };
 };
+
+// =====================================================
+// RESEND PASSWORD SETUP EMAIL
+// =====================================================
+
+const resendPasswordSetupEmailService = async (email) => {
+  const user = await User.findOne({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new AppError(
+      "User not found.",
+      404,
+      "USER_NOT_FOUND"
+    );
+  }
+
+  if (!user.isVerified) {
+    throw new AppError(
+      "Please verify your email before requesting a password setup link.",
+      403,
+      "EMAIL_NOT_VERIFIED"
+    );
+  }
+
+  if (user.password) {
+    throw new AppError(
+      "Password has already been created.",
+      400,
+      "PASSWORD_ALREADY_CREATED"
+    );
+  }
+
+  const {
+    passwordSetupToken,
+    passwordSetupExpiry,
+  } = generatePasswordSetupToken();
+
+  await user.update({
+    passwordSetupToken,
+    passwordSetupExpiry,
+  });
+
+  const passwordSetupLink =
+    `${process.env.CLIENT_URL}/set-password/${passwordSetupToken}`;
+
+  const emailBody = passwordSetupEmail(
+    user.firstName,
+    passwordSetupLink
+  );
+
+  await sendEmail(
+    user.email,
+    "Create your LMS password",
+    emailBody
+  );
+
+  return {
+    message: "A new password setup email has been sent.",
+  };
+};
+
+// =====================================================
+// GET PROFILE
+// =====================================================
+
+const getProfileService = async (userId) => {
+  const user = await User.findByPk(userId);
+
+  if (!user) {
+    throw new AppError(
+      "User not found.",
+      404,
+      "USER_NOT_FOUND"
+    );
+  }
+
+  return sanitizeUser(user);
+};
+
+// =====================================================
+// EXPORT
+// =====================================================
+
 module.exports = {
-  registerUser,
   loginUser,
   refreshAccessToken,
   logoutUser,
   forgotPasswordService,
   resetPasswordService,
   verifyEmailService,
-  resendVerificationEmailService
+  setPasswordService,
+  resendPasswordSetupEmailService,
+  resendVerificationEmailService,
+  getProfileService,
 };

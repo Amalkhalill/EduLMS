@@ -1,0 +1,212 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.notification {
+  width: 100%;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  padding: 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.notification:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+/* ============================================
+   UNREAD
+============================================ */
+
+.unread {
+  background: #f8faff;
+  border-color: #c7d2fe;
+}
+
+/* ============================================
+   ICON
+============================================ */
+
+.iconWrapper {
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.iconWrapper svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ============================================
+   CONTENT
+============================================ */
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.titleRow h3 {
+  margin: 0;
+
+  color: #0f172a;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.content p {
+  margin: 6px 0 8px;
+
+  color: #64748b;
+
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ============================================
+   UNREAD DOT
+============================================ */
+
+.unreadDot {
+  width: 8px;
+  height: 8px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #4f46e5;
+}
+
+/* ============================================
+   DATE
+============================================ */
+
+.date {
+  display: block;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+}
+
+/* ============================================
+   EMPTY STATE
+============================================ */
+
+.empty {
+  min-height: 280px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px;
+
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 48px;
+  height: 48px;
+
+  margin-bottom: 12px;
+
+  color: #94a3b8;
+}
+
+.empty h3 {
+  margin: 0 0 6px;
+
+  color: #334155;
+
+  font-size: 16px;
+}
+
+.empty p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 14px;
+}
+
+/* ============================================
+   LOADING
+============================================ */
+
+.message {
+  padding: 40px;
+
+  color: #64748b;
+
+  text-align: center;
+
+  font-size: 14px;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 600px) {
+  .notification {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .iconWrapper {
+    width: 38px;
+    height: 38px;
+  }
+
+  .titleRow h3 {
+    font-size: 14px;
+  }
+
+  .content p {
+    font-size: 13px;
+  }
+}

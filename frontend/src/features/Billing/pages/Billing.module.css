@@ -1,0 +1,659 @@
+.page {
+  width: 100%;
+  min-height: 100%;
+  padding: 28px 32px 40px;
+  background: #f7f8fa;
+}
+
+
+/* =====================================================
+   PAGE HEADER
+===================================================== */
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #172033;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #737b8c;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.primaryButton,
+.secondaryButton,
+.downloadButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primaryButton {
+  border: 1px solid #273449;
+  background: #273449;
+  color: #ffffff;
+}
+
+.primaryButton:hover {
+  background: #1d2738;
+}
+
+.secondaryButton {
+  border: 1px solid #d9dee7;
+  background: #ffffff;
+  color: #354052;
+}
+
+.secondaryButton:hover {
+  background: #f2f4f7;
+}
+
+.primaryButton svg,
+.secondaryButton svg,
+.downloadButton svg {
+  font-size: 18px;
+}
+
+
+/* =====================================================
+   SUMMARY CARDS
+===================================================== */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.summaryCard {
+  min-height: 145px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e8ee;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(20, 31, 52, 0.03);
+}
+
+.summaryTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summaryTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: #737b8c;
+}
+
+.summaryIcon {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #f1f3f6;
+}
+
+.summaryIcon svg {
+  font-size: 20px;
+}
+
+.revenue {
+  background: #eef4ff;
+}
+
+.monthly {
+  background: #edf8f2;
+}
+
+.pending {
+  background: #fff7e8;
+}
+
+.refunded {
+  background: #f5efff;
+}
+
+.summaryValue {
+  margin-top: 17px;
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 700;
+  color: #172033;
+}
+
+.summaryChange {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.positive {
+  color: #16805b;
+}
+
+.negative {
+  color: #c45656;
+}
+
+
+/* =====================================================
+   TRANSACTIONS CARD
+===================================================== */
+
+.transactionsCard {
+  overflow: visible;
+  background: #ffffff;
+  border: 1px solid #e5e8ee;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(20, 31, 52, 0.03);
+}
+
+.tableHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.tableTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: #172033;
+}
+
+.tableSubtitle {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #8a91a0;
+}
+
+.downloadButton {
+  border: 1px solid #d9dee7;
+  background: #ffffff;
+  color: #354052;
+}
+
+.downloadButton:hover {
+  background: #f5f6f8;
+}
+
+
+/* =====================================================
+   FILTER BAR
+===================================================== */
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.searchWrapper {
+  position: relative;
+  flex: 1;
+  max-width: 390px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  font-size: 19px;
+  color: #9299a8;
+}
+
+.searchInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 40px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  color: #273449;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.searchInput::placeholder {
+  color: #9ba2af;
+}
+
+.searchInput:focus {
+  border-color: #8c97a8;
+}
+
+.selectWrapper {
+  position: relative;
+  min-width: 145px;
+}
+
+.select {
+  width: 100%;
+  height: 40px;
+  appearance: none;
+  padding: 0 36px 0 13px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #465063;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.selectIcon {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #7d8594;
+  font-size: 20px;
+}
+
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table thead {
+  background: #fafbfc;
+}
+
+.table th {
+  height: 46px;
+  padding: 0 18px;
+  border-bottom: 1px solid #e9edf2;
+  color: #7b8392;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.table td {
+  height: 62px;
+  padding: 0 18px;
+  border-bottom: 1px solid #edf0f4;
+  color: #4b5567;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tableRow {
+  transition: background 0.15s ease;
+}
+
+.tableRow:hover {
+  background: #fafbfd;
+}
+
+.transactionId {
+  font-weight: 650;
+  color: #394456;
+}
+
+.schoolName {
+  font-weight: 550;
+  color: #263246;
+}
+
+.amount {
+  color: #1d2738;
+}
+
+.method {
+  color: #697283;
+}
+
+.plan {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: #f1f3f6;
+  color: #515b6b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.date {
+  color: #737b8a;
+}
+
+.createdAt {
+  color: #737b8a;
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statusCompleted {
+  background: #eaf7f1;
+  color: #16805b;
+}
+
+.statusPending {
+  background: #fff5df;
+  color: #ad7616;
+}
+
+.statusFailed {
+  background: #fdecec;
+  color: #c34d4d;
+}
+
+.statusRefunded {
+  background: #f0ebfb;
+  color: #7653a9;
+}
+
+
+/* =====================================================
+   INVOICE
+===================================================== */
+
+.invoiceButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #405875;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invoiceButton:hover {
+  text-decoration: underline;
+}
+
+
+/* =====================================================
+   ACTIONS
+===================================================== */
+
+.actionWrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.actionButton {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #737b8b;
+  cursor: pointer;
+}
+
+.actionButton:hover {
+  border-color: #e0e4ea;
+  background: #f4f6f8;
+}
+
+.actionButton svg {
+  font-size: 20px;
+}
+
+.actionMenu {
+  position: absolute;
+  top: 36px;
+  right: 0;
+  z-index: 20;
+  width: 170px;
+  padding: 6px;
+  border: 1px solid #e1e5eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 8px 25px rgba(20, 31, 52, 0.12);
+}
+
+.actionMenu button {
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #465063;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.actionMenu button:hover {
+  background: #f4f6f8;
+}
+
+
+/* =====================================================
+   EMPTY STATE
+===================================================== */
+
+.emptyState {
+  height: 180px !important;
+  text-align: center !important;
+  color: #8a91a0 !important;
+}
+
+
+/* =====================================================
+   PAGINATION
+===================================================== */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 24px;
+}
+
+.paginationText {
+  color: #858d9b;
+  font-size: 12px;
+}
+
+.paginationText strong {
+  color: #465063;
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pageButton,
+.pageNumber {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dfe3e9;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #5f6878;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pageButton svg {
+  font-size: 19px;
+}
+
+.pageButton:hover:not(:disabled),
+.pageNumber:hover {
+  background: #f4f6f8;
+}
+
+.pageButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.activePage {
+  border-color: #273449;
+  background: #273449;
+  color: #ffffff;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+
+@media (max-width: 800px) {
+
+  .page {
+    padding: 20px 16px 30px;
+  }
+
+  .pageHeader {
+    flex-direction: column;
+  }
+
+  .headerActions {
+    width: 100%;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    flex: 1;
+  }
+
+  .filterBar {
+    flex-wrap: wrap;
+  }
+
+  .searchWrapper {
+    max-width: none;
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .selectWrapper {
+    flex: 1;
+  }
+
+  .tableHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+}
+
+
+@media (max-width: 560px) {
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .headerActions {
+    flex-direction: column;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: 100%;
+  }
+
+  .filterBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .selectWrapper {
+    width: 100%;
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+}

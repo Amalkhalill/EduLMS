@@ -24,11 +24,7 @@ function Hero() {
           </p>
 
           <div className="hero-buttons">
-            <Link to="/signup">
-              <button className="primary-btn">
-                Get Started
-              </button>
-            </Link>
+            
 
             <button className="secondary-btn">
               Book a Demo

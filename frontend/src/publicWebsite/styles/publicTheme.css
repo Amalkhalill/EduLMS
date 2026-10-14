@@ -1,0 +1,29 @@
+:root {
+  --public-primary: #4F46E5;
+  --public-primary-dark: #3730A3;
+  --public-accent: #06B6D4;
+
+  --public-dark: #0F172A;
+  --public-text: #111827;
+  --public-text-muted: #64748B;
+
+  --public-bg: #F8FAFC;
+  --public-white: #FFFFFF;
+  --public-border: #E2E8F0;
+
+  --public-radius-sm: 8px;
+  --public-radius-md: 12px;
+  --public-radius-lg: 16px;
+  --public-radius-xl: 24px;
+
+  --public-container: 1200px;
+
+  --public-shadow-sm:
+    0 4px 12px rgba(15, 23, 42, 0.06);
+
+  --public-shadow-md:
+    0 12px 30px rgba(15, 23, 42, 0.08);
+
+  --public-transition:
+    0.3s ease;
+}

@@ -1,0 +1,280 @@
+/* =====================================================
+   ADD MEMBER PAGE
+===================================================== */
+
+.addMemberPage {
+  width: 100%;
+
+  min-height: calc(100vh - 80px);
+
+  background: #f7f8fc;
+
+  padding: 40px;
+
+  box-sizing: border-box;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: flex-start;
+
+  overflow-x: hidden;
+}
+
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.addMemberCard {
+  width: 100%;
+
+  max-width: 700px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 14px;
+
+  padding: 35px;
+
+  box-sizing: border-box;
+
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.addMemberCard h1 {
+  margin: 0 0 8px;
+
+  color: #111827;
+
+  font-size: 28px;
+
+  font-weight: 700;
+
+  letter-spacing: -0.4px;
+}
+
+.addMemberCard > p {
+  margin: 0 0 30px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+
+  line-height: 1.6;
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.addMemberForm {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+
+/* =====================================================
+   FORM GROUP
+===================================================== */
+
+.formGroup {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+.formGroup label {
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+.formGroup input,
+.formGroup select {
+  width: 100%;
+
+  height: 44px;
+
+  padding: 0 13px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #d1d5db;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #111827;
+
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.formGroup input::placeholder {
+  color: #9ca3af;
+}
+
+.formGroup input:hover,
+.formGroup select:hover {
+  border-color: #9ca3af;
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+  border-color: #4f46e5;
+
+  box-shadow:
+    0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+
+/* =====================================================
+   SUBMIT BUTTON
+===================================================== */
+
+.submitButton {
+  width: 100%;
+
+  height: 46px;
+
+  margin-top: 4px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: #4f46e5;
+
+  color: #ffffff;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.submitButton:hover {
+  background: #4338ca;
+
+  box-shadow:
+    0 5px 14px rgba(79, 70, 229, 0.2);
+}
+
+.submitButton:active {
+  transform: translateY(1px);
+}
+
+.submitButton:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 768px) {
+  .addMemberPage {
+    padding: 25px 16px;
+  }
+
+  .addMemberCard {
+    padding: 28px 24px;
+  }
+
+  .addMemberCard h1 {
+    font-size: 25px;
+  }
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 520px) {
+  .addMemberPage {
+    min-height: calc(100vh - 60px);
+
+    padding: 16px 12px;
+  }
+
+  .addMemberCard {
+    padding: 22px 18px;
+
+    border-radius: 12px;
+  }
+
+  .addMemberCard h1 {
+    font-size: 23px;
+  }
+
+  .addMemberCard > p {
+    font-size: 13px;
+
+    margin-bottom: 24px;
+  }
+
+  .addMemberForm {
+    gap: 16px;
+  }
+
+  .formGroup input,
+  .formGroup select {
+    height: 42px;
+  }
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+  .addMemberPage {
+    padding: 12px 8px;
+  }
+
+  .addMemberCard {
+    padding: 20px 15px;
+  }
+
+  .addMemberCard h1 {
+    font-size: 21px;
+  }
+}

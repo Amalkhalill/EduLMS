@@ -1,33 +1,96 @@
 const { DataTypes } = require("sequelize");
 const { sequelize } = require("../config/database");
 
-const School = sequelize.define("School", {
-  id: {
-    type: DataTypes.UUID,
-    defaultValue: DataTypes.UUIDV4,
-    primaryKey: true,
-  },
+const School = sequelize.define(
+  "School",
+  {
+    // =========================
+    // SCHOOL ID
+    // =========================
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
 
-  name: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
+    // =========================
+    // SCHOOL NAME
+    // =========================
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: true,
+      },
+    },
 
-  email: {
-    type: DataTypes.STRING,
-    allowNull: false,
-    unique: true,
-  },
+    // =========================
+    // SCHOOL CODE
+    // =========================
+    // Example: SCHOOL-LHR-001
+    code: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: {
+        notEmpty: true,
+      },
+    },
 
-  phone: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
+    // =========================
+    // SCHOOL EMAIL
+    // =========================
+    email: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+      validate: {
+        isEmail: true,
+      },
+    },
 
-  address: {
-    type: DataTypes.STRING,
-    allowNull: false,
+    // =========================
+    // PHONE
+    // =========================
+    phone: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    // =========================
+    // ADDRESS
+    // =========================
+    address: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    // =========================
+    // SCHOOL STATUS
+    // =========================
+    status: {
+      type: DataTypes.ENUM(
+        "pending",
+        "active",
+        "inactive"
+      ),
+      allowNull: false,
+      defaultValue: "pending",
+    },
+
+    // =========================
+    // CREATED BY
+    // =========================
+    // User ID of the Super Admin
+    // who created this school.
+    createdBy: {
+      type: DataTypes.UUID,
+      allowNull: false,
+    },
   },
-});
+  {
+    timestamps: true,
+  }
+);
 
 module.exports = School;

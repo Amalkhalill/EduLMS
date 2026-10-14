@@ -1,0 +1,731 @@
+/* ============================================
+   TABLE ROW
+============================================ */
+
+.row {
+  border-bottom: 1px solid #f1f5f9;
+
+  transition: background-color 0.2s ease;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background-color: #f8fafc;
+}
+
+
+/* ============================================
+   TABLE CELLS
+============================================ */
+
+.cell {
+  padding: 15px 14px;
+
+  vertical-align: middle;
+
+  text-align: left;
+
+  font-size: 13px;
+  line-height: 1.5;
+
+  color: #475569;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+
+/* ============================================
+   SCHOOL NAME
+============================================ */
+
+.schoolName {
+  text-align: left;
+}
+
+.schoolInfo {
+  display: flex;
+
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+}
+
+.schoolTitle {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+
+  font-size: 14px;
+  font-weight: 650;
+
+  line-height: 1.4;
+
+  color: #0f172a;
+}
+
+
+/* ============================================
+   CODE
+============================================ */
+
+.codeCell {
+  text-align: center;
+}
+
+.code {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  max-width: 100%;
+
+  min-height: 26px;
+
+  padding: 3px 8px;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 6px;
+
+  background: #f8fafc;
+
+  font-family: monospace;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  color: #475569;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   EMAIL
+============================================ */
+
+.email {
+  text-align: left;
+
+  color: #475569;
+}
+
+.emailText {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   PHONE
+============================================ */
+
+.phoneCell {
+  text-align: center;
+}
+
+.phone {
+  color: #475569;
+}
+
+.emptyValue {
+  color: #94a3b8;
+}
+
+
+/* ============================================
+   STATUS
+============================================ */
+
+.statusCell {
+  text-align: center;
+}
+
+.status {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 26px;
+
+  padding: 5px 10px;
+
+  box-sizing: border-box;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+
+  font-weight: 650;
+
+  line-height: 1;
+
+  text-transform: capitalize;
+
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+
+/* ============================================
+   ACTIVE
+============================================ */
+
+.statusActive {
+  background: #ecfdf3;
+
+  color: #15803d;
+}
+
+.statusActive .statusDot {
+  background: #22c55e;
+}
+
+
+/* ============================================
+   INACTIVE
+============================================ */
+
+.statusInactive {
+  background: #fef2f2;
+
+  color: #b91c1c;
+}
+
+.statusInactive .statusDot {
+  background: #ef4444;
+}
+
+
+/* ============================================
+   PENDING
+============================================ */
+
+.statusPending {
+  background: #fffbeb;
+
+  color: #b45309;
+}
+
+.statusPending .statusDot {
+  background: #f59e0b;
+}
+
+
+/* ============================================
+   CREATED DATE
+============================================ */
+
+.createdCell {
+  text-align: center;
+}
+
+.date {
+  display: inline-block;
+
+  color: #64748b;
+
+  font-size: 12px;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   ACTION CELL
+============================================ */
+
+.actionsCell {
+  text-align: center;
+
+  overflow: visible;
+}
+
+.actionMenu {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 100%;
+
+  min-width: 40px;
+}
+
+
+/* ============================================
+   THREE DOT BUTTON
+============================================ */
+
+.menuButton {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 34px;
+
+  height: 34px;
+
+  padding: 0;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.menuButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+.menuButton:hover {
+  background: #f8fafc;
+
+  border-color: #cbd5e1;
+
+  color: #0f172a;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.06);
+}
+
+.menuButton:active {
+  transform: translateY(0);
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid #4f46e5;
+
+  outline-offset: 2px;
+}
+
+
+/* ============================================
+   DROPDOWN
+============================================ */
+
+.dropdown {
+  position: absolute;
+
+  top: calc(100% + 7px);
+
+  right: 0;
+
+  z-index: 1000;
+
+  width: 190px;
+
+  padding: 6px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.10),
+    0 4px 10px rgba(15, 23, 42, 0.05);
+
+  animation: menuAppear 0.15s ease-out;
+}
+
+@keyframes menuAppear {
+  from {
+    opacity: 0;
+
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+
+/* ============================================
+   DROPDOWN ITEM
+============================================ */
+
+.dropdownItem {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+
+  min-height: 38px;
+
+  padding: 0 10px;
+
+  border: none;
+
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: #334155;
+
+  font-family: inherit;
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.dropdownItem:hover {
+  background: #f8fafc;
+
+  color: #0f172a;
+}
+
+.dropdownItem:focus-visible {
+  outline: 2px solid #4f46e5;
+
+  outline-offset: -2px;
+}
+
+
+/* ============================================
+   DROPDOWN ICON
+============================================ */
+
+.itemIcon {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  color: #64748b;
+}
+
+.dropdownItem:hover .itemIcon {
+  color: #475569;
+}
+
+
+/* ============================================
+   DANGER ACTION
+============================================ */
+
+.dangerItem {
+  color: #b91c1c;
+}
+
+.dangerItem .itemIcon {
+  color: #ef4444;
+}
+
+.dangerItem:hover {
+  background: #fef2f2;
+
+  color: #b91c1c;
+}
+
+.dangerItem:hover .itemIcon {
+  color: #dc2626;
+}
+
+
+/* ============================================
+   SUCCESS ACTION
+============================================ */
+
+.successItem {
+  color: #15803d;
+}
+
+.successItem .itemIcon {
+  color: #22c55e;
+}
+
+.successItem:hover {
+  background: #f0fdf4;
+
+  color: #15803d;
+}
+
+.successItem:hover .itemIcon {
+  color: #16a34a;
+}
+
+
+/* ============================================
+   TABLET
+============================================ */
+
+@media (max-width: 1100px) {
+
+  .cell {
+    padding: 14px 11px;
+
+    font-size: 12px;
+  }
+
+  .schoolTitle {
+    font-size: 13px;
+  }
+
+  .code {
+    font-size: 10px;
+  }
+
+  .date {
+    font-size: 11px;
+  }
+
+  .status {
+    padding: 5px 8px;
+
+    font-size: 10px;
+  }
+}
+
+
+/* ============================================
+   TABLET / SMALL LAPTOP
+============================================ */
+
+@media (max-width: 900px) {
+
+  /*
+    Phone and Created are hidden
+    on tablet/small laptop.
+  */
+
+  .phoneCell,
+  .createdCell {
+    display: none;
+  }
+
+  .cell {
+    padding: 14px 10px;
+  }
+
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 700px) {
+
+  /*
+    Code, Phone and Created are hidden.
+  */
+
+  .codeCell,
+  .phoneCell,
+  .createdCell {
+    display: none;
+  }
+
+  .cell {
+    padding: 13px 10px;
+
+    font-size: 12px;
+  }
+
+  .schoolTitle {
+    font-size: 13px;
+  }
+
+
+  /* ==========================================
+     STATUS
+  ========================================== */
+
+  .status {
+    gap: 5px;
+
+    min-height: 24px;
+
+    padding: 5px 8px;
+
+    font-size: 10px;
+  }
+
+  .statusDot {
+    width: 5px;
+
+    height: 5px;
+  }
+
+
+  /* ==========================================
+     ACTION BUTTON
+  ========================================== */
+
+  .menuButton {
+    width: 34px;
+
+    height: 34px;
+  }
+
+  .menuButton svg {
+    width: 19px;
+
+    height: 19px;
+  }
+
+
+  /* ==========================================
+     DROPDOWN
+  ========================================== */
+
+  .dropdown {
+    width: 180px;
+  }
+
+}
+
+
+/* ============================================
+   SMALL MOBILE
+============================================ */
+
+@media (max-width: 480px) {
+
+  .cell {
+    padding: 12px 8px;
+  }
+
+  .schoolTitle {
+    font-size: 12px;
+  }
+
+
+  /* ==========================================
+     STATUS
+  ========================================== */
+
+  .status {
+    padding: 5px 7px;
+
+    font-size: 9px;
+  }
+
+  .statusDot {
+    display: none;
+  }
+
+
+  /* ==========================================
+     ACTION BUTTON
+  ========================================== */
+
+  .menuButton {
+    width: 32px;
+
+    height: 32px;
+  }
+
+  .menuButton svg {
+    width: 18px;
+
+    height: 18px;
+  }
+
+
+  /* ==========================================
+     DROPDOWN
+  ========================================== */
+
+  .dropdown {
+    width: 170px;
+
+    right: 0;
+  }
+
+  .dropdownItem {
+    min-height: 40px;
+
+    font-size: 12px;
+  }
+
+}

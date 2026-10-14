@@ -1,0 +1,611 @@
+/* ============================================
+PAGE
+============================================ */
+
+.page {
+width: 100%;
+min-height: 100%;
+
+padding: 32px;
+
+box-sizing: border-box;
+
+background:
+linear-gradient(
+180deg,
+#f8fafc 0%,
+#f1f5f9 100%
+);
+
+display: flex;
+flex-direction: column;
+}
+
+/* ============================================
+HEADER
+============================================ */
+
+.header {
+width: 100%;
+max-width: 720px;
+
+margin:
+0 auto
+24px;
+}
+
+.backButton {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+
+padding: 6px 0;
+
+border: none;
+border-radius: 6px;
+
+background: transparent;
+
+color: #64748b;
+
+font-size: 14px;
+font-weight: 600;
+
+cursor: pointer;
+
+transition:
+color 0.2s ease,
+transform 0.2s ease;
+}
+
+.backButton:hover {
+color: #2563eb;
+
+transform: translateX(-3px);
+}
+
+.backButton:focus-visible {
+outline: 2px solid #2563eb;
+outline-offset: 4px;
+}
+
+.title {
+margin: 16px 0 0;
+
+font-size: 30px;
+font-weight: 750;
+line-height: 1.2;
+
+letter-spacing: -0.025em;
+
+color: #0f172a;
+}
+
+.subtitle {
+max-width: 520px;
+
+margin: 9px 0 0;
+
+font-size: 14px;
+line-height: 1.65;
+
+color: #64748b;
+}
+
+/* ============================================
+CARD
+============================================ */
+
+.card {
+width: 100%;
+max-width: 720px;
+
+margin: 0 auto;
+
+padding: 32px;
+
+box-sizing: border-box;
+
+background: #ffffff;
+
+border: 1px solid #e2e8f0;
+border-radius: 18px;
+
+box-shadow:
+0 1px 2px rgba(15, 23, 42, 0.03),
+0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+/* ============================================
+CLASS INFORMATION
+============================================ */
+
+.classInfo {
+position: relative;
+
+padding:
+4px 0
+26px;
+
+margin-bottom: 28px;
+
+border-bottom: 1px solid #e2e8f0;
+}
+
+.infoLabel {
+display: flex;
+align-items: center;
+
+width: fit-content;
+
+margin-bottom: 9px;
+
+padding:
+5px 9px;
+
+border-radius: 999px;
+
+background: #eff6ff;
+
+color: #2563eb;
+
+font-size: 11px;
+font-weight: 700;
+
+text-transform: uppercase;
+letter-spacing: 0.06em;
+}
+
+.className {
+margin: 0;
+
+font-size: 24px;
+font-weight: 750;
+line-height: 1.3;
+
+letter-spacing: -0.02em;
+
+color: #0f172a;
+}
+
+.classCode {
+display: inline-flex;
+align-items: center;
+
+margin-top: 10px;
+
+padding:
+5px 9px;
+
+border: 1px solid #e2e8f0;
+border-radius: 6px;
+
+background: #f8fafc;
+
+font-family:
+"SFMono-Regular",
+Consolas,
+"Liberation Mono",
+monospace;
+
+font-size: 12px;
+font-weight: 600;
+
+color: #64748b;
+}
+
+/* ============================================
+FORM
+============================================ */
+
+.form {
+width: 100%;
+}
+
+.field {
+display: flex;
+flex-direction: column;
+
+gap: 9px;
+}
+
+.label {
+color: #334155;
+
+font-size: 13px;
+font-weight: 650;
+}
+
+/* ============================================
+SELECT
+============================================ */
+
+.select {
+width: 100%;
+min-height: 48px;
+
+padding:
+0 14px;
+
+box-sizing: border-box;
+
+border: 1px solid #cbd5e1;
+border-radius: 10px;
+
+background: #ffffff;
+
+color: #0f172a;
+
+font-size: 14px;
+font-weight: 500;
+
+outline: none;
+cursor: pointer;
+
+transition:
+border-color 0.2s ease,
+box-shadow 0.2s ease,
+background-color 0.2s ease;
+}
+
+.select:hover:not(:disabled) {
+border-color: #94a3b8;
+
+background: #f8fafc;
+}
+
+.select:focus {
+border-color: #2563eb;
+
+box-shadow:
+0 0 0 4px
+rgba(37, 99, 235, 0.1);
+
+background: #ffffff;
+}
+
+.select:disabled {
+background: #f1f5f9;
+
+color: #94a3b8;
+
+cursor: not-allowed;
+}
+
+/* ============================================
+HELPER TEXT
+============================================ */
+
+.helperText {
+margin: 2px 0 0;
+
+padding:
+10px 12px;
+
+border:
+1px solid #fde68a;
+
+border-radius: 8px;
+
+background: #fffbeb;
+
+color: #92400e;
+
+font-size: 12px;
+line-height: 1.5;
+}
+
+/* ============================================
+ACTIONS
+============================================ */
+
+.actions {
+display: flex;
+align-items: center;
+
+gap: 12px;
+
+margin-top: 28px;
+
+padding-top: 24px;
+
+border-top: 1px solid #e2e8f0;
+}
+
+/* ============================================
+BUTTONS
+============================================ */
+
+.primaryButton,
+.secondaryButton {
+min-height: 44px;
+
+padding:
+0 20px;
+
+border-radius: 9px;
+
+font-size: 14px;
+font-weight: 650;
+
+cursor: pointer;
+
+transition:
+transform 0.15s ease,
+background-color 0.2s ease,
+border-color 0.2s ease,
+box-shadow 0.2s ease,
+opacity 0.2s ease;
+}
+
+/* PRIMARY */
+
+.primaryButton {
+border: 1px solid transparent;
+
+background: #2563eb;
+
+color: #ffffff;
+
+box-shadow:
+0 2px 5px
+rgba(37, 99, 235, 0.2);
+}
+
+.primaryButton:hover:not(:disabled) {
+background: #1d4ed8;
+
+transform: translateY(-1px);
+
+box-shadow:
+0 5px 12px
+rgba(37, 99, 235, 0.22);
+}
+
+.primaryButton:active:not(:disabled) {
+transform: translateY(0);
+}
+
+/* SECONDARY */
+
+.secondaryButton {
+border: 1px solid #cbd5e1;
+
+background: #ffffff;
+
+color: #475569;
+}
+
+.secondaryButton:hover:not(:disabled) {
+border-color: #94a3b8;
+
+background: #f8fafc;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible {
+outline: 3px solid
+rgba(37, 99, 235, 0.2);
+
+outline-offset: 2px;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+opacity: 0.55;
+
+cursor: not-allowed;
+
+transform: none;
+
+box-shadow: none;
+}
+
+/* ============================================
+STATE CARD
+============================================ */
+
+.stateCard {
+width: 100%;
+max-width: 720px;
+
+min-height: 240px;
+
+margin: auto;
+
+display: flex;
+flex-direction: column;
+
+align-items: center;
+justify-content: center;
+
+gap: 16px;
+
+padding: 32px;
+
+box-sizing: border-box;
+
+background: #ffffff;
+
+border: 1px solid #e2e8f0;
+border-radius: 18px;
+
+box-shadow:
+0 1px 2px rgba(15, 23, 42, 0.03),
+0 8px 24px rgba(15, 23, 42, 0.05);
+
+color: #64748b;
+
+font-size: 14px;
+}
+
+/* ============================================
+SPINNER
+============================================ */
+
+.spinner {
+width: 30px;
+height: 30px;
+
+border: 3px solid #dbeafe;
+border-top-color: #2563eb;
+
+border-radius: 50%;
+
+animation:
+spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+to {
+transform: rotate(360deg);
+}
+}
+
+/* ============================================
+ERROR CARD
+============================================ */
+
+.errorCard {
+width: 100%;
+max-width: 720px;
+
+margin: auto;
+
+padding: 32px;
+
+box-sizing: border-box;
+
+background: #ffffff;
+
+border: 1px solid #fecaca;
+border-radius: 18px;
+
+box-shadow:
+0 1px 2px rgba(15, 23, 42, 0.03),
+0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.errorCard h2 {
+margin: 0;
+
+font-size: 20px;
+font-weight: 700;
+
+letter-spacing: -0.01em;
+
+color: #991b1b;
+}
+
+.errorCard p {
+max-width: 500px;
+
+margin:
+10px 0
+22px;
+
+font-size: 14px;
+line-height: 1.65;
+
+color: #64748b;
+}
+
+/* ============================================
+RESPONSIVE
+============================================ */
+
+@media (max-width: 900px) {
+.page {
+padding: 24px;
+}
+
+.title {
+font-size: 28px;
+}
+
+.card,
+.stateCard,
+.errorCard {
+padding: 28px;
+}
+}
+
+@media (max-width: 700px) {
+.page {
+padding: 18px;
+}
+
+.header {
+margin-bottom: 20px;
+}
+
+.title {
+font-size: 25px;
+}
+
+.subtitle {
+font-size: 13px;
+}
+
+.card,
+.stateCard,
+.errorCard {
+padding: 22px;
+
+
+border-radius: 14px;
+
+
+}
+
+.classInfo {
+padding-bottom: 22px;
+
+
+margin-bottom: 24px;
+
+
+}
+
+.className {
+font-size: 21px;
+}
+
+.actions {
+flex-direction: column;
+
+
+align-items: stretch;
+
+
+}
+
+.primaryButton,
+.secondaryButton {
+width: 100%;
+}
+}
+
+@media (max-width: 480px) {
+.page {
+padding: 14px;
+}
+
+.title {
+font-size: 23px;
+}
+
+.card,
+.stateCard,
+.errorCard {
+padding: 18px;
+}
+
+.className {
+font-size: 19px;
+}
+
+.select {
+min-height: 46px;
+}
+}

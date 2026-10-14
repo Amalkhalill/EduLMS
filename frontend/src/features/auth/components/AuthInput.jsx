@@ -1,4 +1,7 @@
-import "./AuthInput.css"
+
+import { useState } from "react";
+import "./AuthInput.css";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 function AuthInput({
   type = "text",
@@ -7,14 +10,32 @@ function AuthInput({
   value,
   onChange,
   error,
-  icon
+  icon,
 }) {
+
+  // Password show/hide state
+  const [showPassword, setShowPassword] = useState(true);
+
+  // Agar password field hai to type change hoga
+  const inputType =
+    type === "password"
+      ? showPassword
+        ? "password"
+        : "text"
+      : type;
+
   return (
     <div className="input-group">
-      {icon && <span className="input-icon">{icon}</span>}
+
+      {/* Left Icon */}
+      {icon && (
+        <span className="input-icon">
+          {icon}
+        </span>
+      )}
 
       <input
-        type={type}
+        type={inputType}
         name={name}
         placeholder={placeholder}
         value={value}
@@ -22,7 +43,24 @@ function AuthInput({
         className={error ? "input-error" : ""}
       />
 
-      {error && <p className="error-text">{error}</p>}
+      {/* Password Eye Button */}
+      {type === "password" && (
+        <button
+          type="button"
+          className="password-toggle"
+          onClick={() => setShowPassword((prev) => !prev)}
+        >
+          {showPassword ? <FaEyeSlash /> : <FaEye />}
+        </button>
+      )}
+
+      {/* Error */}
+      {error && (
+        <p className="error-text">
+          {error}
+        </p>
+      )}
+
     </div>
   );
 }

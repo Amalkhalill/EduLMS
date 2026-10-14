@@ -1,21 +1,210 @@
+/* ============================================
+   AUTH INPUT
+============================================ */
+
 .input-group {
   position: relative;
+
   width: 100%;
+
+  display: flex;
+  flex-direction: column;
 }
+
+
+/* ============================================
+   INPUT ICON
+============================================ */
 
 .input-icon {
   position: absolute;
+
   left: 15px;
-  top: 43%;
+  top: 23px;
+
   transform: translateY(-50%);
+
   z-index: 2;
-  color: #aaa;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--text-muted);
+
+  font-size: 17px;
+
+  pointer-events: none;
+
+  transition:
+    color var(--transition);
 }
+
+
+/* ============================================
+   INPUT
+============================================ */
 
 .input-group input {
   width: 100%;
-  height: 45px;
-  padding-left: 40px !important;
+
+  height: 48px;
+
+  padding: 0 15px 0 43px;
+
+  border: 1px solid var(--border-color);
+
+  border-radius: var(--radius-md);
+
+  background-color: var(--surface);
+
+  color: var(--text-dark);
+
+  font-family: var(--font-family);
+
+  font-size: var(--text-sm);
+
+  font-weight: var(--font-regular);
+
+  line-height: 1;
+
   box-sizing: border-box;
+
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition),
+    background-color var(--transition);
 }
 
+
+/* ============================================
+   PLACEHOLDER
+============================================ */
+
+.input-group input::placeholder {
+  color: var(--text-muted);
+
+  opacity: 1;
+}
+
+
+/* ============================================
+   HOVER
+============================================ */
+
+.input-group input:hover {
+  border-color: #cbd5e1;
+}
+
+
+/* ============================================
+   FOCUS
+============================================ */
+
+.input-group input:focus {
+  border-color: var(--primary-color);
+
+  background-color: var(--surface);
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+
+/* Change icon when input is focused */
+
+.input-group:focus-within .input-icon {
+  color: var(--primary-color);
+}
+
+
+/* ============================================
+   ERROR INPUT
+============================================ */
+
+.input-group input.input-error {
+  border-color: var(--danger);
+
+  background-color: #fffafa;
+}
+
+
+.input-group input.input-error:focus {
+  border-color: var(--danger);
+
+  box-shadow:
+    0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+
+
+/* ============================================
+   ERROR ICON
+============================================ */
+
+.input-group:has(.input-error) .input-icon {
+  color: var(--danger);
+}
+
+
+/* ============================================
+   ERROR MESSAGE
+============================================ */
+
+.error-text {
+  margin: 6px 2px 0;
+
+  color: var(--danger);
+
+  font-family: var(--font-family);
+
+  font-size: 12px;
+
+  line-height: 1.4;
+
+  font-weight: var(--font-medium);
+}
+
+
+/* ============================================
+   AUTOFILL
+============================================ */
+
+.input-group input:-webkit-autofill,
+.input-group input:-webkit-autofill:hover,
+.input-group input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-dark);
+
+  box-shadow: 0 0 0 1000px var(--surface) inset;
+
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 520px) {
+
+  .input-group input {
+    height: 46px;
+
+    padding-left: 42px;
+
+    font-size: 13px;
+  }
+
+
+  .input-icon {
+    left: 14px;
+
+    font-size: 16px;
+  }
+
+}
+
+.password-toggle {
+    position: absolute;
+    top: 17px;
+    right: 24px;
+}
