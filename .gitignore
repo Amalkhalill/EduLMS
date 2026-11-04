@@ -35,3 +35,15 @@ Thumbs.db
 # Uploaded files — review before committing
 backend/src/uploads/*
 !backend/src/uploads/.gitkeep
+
+# Private user uploads
+backend/src/private_uploads/
+
+# Database backups
+*.dump
+
+# Old migration archive
+backend/migrations-archive/
+backend/migrations-single-run/
+backend/temp-platform-migration/
+backend/before-assessment-cleanup.backup

@@ -7,8 +7,10 @@
   max-width: 520px;
   margin: 0 auto;
   padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  /* background: #ffffff;
+  border: 1px solid #e5e7eb; this chnage  */
+  background: var(--surface, #ffffff);
+border-color: var(--border-color, #e5e7eb);
   border-radius: 12px;
   box-sizing: border-box;
 }
@@ -21,7 +23,8 @@
   margin: 0 0 24px;
   font-size: 22px;
   font-weight: 600;
-  color: #111827;
+  /* color: #111827;  this chnage */
+  color: var(--text-dark, #111827);
 }
 
 /* ============================================
@@ -37,19 +40,24 @@
   margin-bottom: 7px;
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  /* color: #374151; this chnage  */
+  color: var(--text-primary, #374151);
+
 }
 
 .input {
   width: 100%;
   height: 42px;
   padding: 0 12px;
-  border: 1px solid #d1d5db;
+  /* border: 1px solid #d1d5db; this chnage  */
   border-radius: 8px;
   outline: none;
   font-size: 14px;
-  color: #111827;
-  background: #ffffff;
+  /* color: #111827;
+  background: #ffffff;  this chnage */
+  border: 1px solid var(--border-color, #d1d5db);
+color: var(--text-dark, #111827);
+background: var(--surface, #ffffff);
   box-sizing: border-box;
   transition:
     border-color 0.2s ease,
@@ -57,15 +65,26 @@
 }
 
 .input:focus {
-  border-color: #2563eb;
+  /* border-color: #2563eb;
   box-shadow:
-    0 0 0 3px rgba(37, 99, 235, 0.1);
+    0 0 0 3px rgba(37, 99, 235, 0.1); this chnage */
+
+
+    /* border-color: var(--primary-color, #2563eb);
+  box-shadow: 0 0 0 3px
+    var(--primary-light, #eff6ff); */
+      border-color: var(--primary-color, #2563eb);
+  box-shadow: 0 0 0 3px var(--primary-light, #eff6ff);
 }
 
 .input:disabled {
-  background: #f3f4f6;
+  /* background: #f3f4f6; */
+  /* background: var(--background, #f3f4f6); */
+  background: var(--background, #f3f4f6);
+  color: var(--text-secondary, #64748b);
   cursor: not-allowed;
 }
+
 
 /* ============================================
    ACTIONS
@@ -91,21 +110,23 @@
 }
 
 .submitButton {
-  background: #2563eb;
+  /* background: #2563eb; this chnage */
+   background: var(--primary-color, #2563eb);
   color: #ffffff;
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #1d4ed8;
+  background: var(--primary-hover, #1d4ed8);
 }
 
 .cancelButton {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--background, #f3f4f6);
+  color: var(--text-primary, #374151);
+  border: 1px solid var(--border-color, #e5e7eb);
 }
 
 .cancelButton:hover:not(:disabled) {
-  background: #e5e7eb;
+  background: var(--primary-light, #e5e7eb);
 }
 
 .button:disabled {

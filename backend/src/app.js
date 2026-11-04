@@ -12,11 +12,13 @@ const classRoutes = require("./routes/classRoutes");
 const subjectRoutes = require("./routes/subjectRoutes");
 const studentSubjectRoutes = require("./routes/studentSubjectRoutes");
 const classSubjectRoutes = require("./routes/classSubjectRoutes");
-const assignmentRoutes = require("./routes/assignmentRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
-const submissionRoutes = require("./routes/submissionRoutes");
 const demoRequestRoutes=require("./routes/demoRequestRoutes")
 const contactMessageRoutes =require("./routes/ContactMessageRoutes")
+// Assessment module
+const assessmentRoutes = require("./routes/assessmentRoutes");
+const projectGroupRoutes = require("./routes/projectGroupRoutes");
+const { startAssessmentJobs } = require("./jobs/assessmentJobs");
 
 const { connectDB } = require("./config/database");
 const { initializeSocket } = require("./config/socket");
@@ -28,9 +30,11 @@ require("./models");
 const app = express();
 const errorHandler = require("./middleware/errorHandler");
 
+
 // =====================================================
 // CORS
 // =====================================================
+
 
 app.use(
   cors({
@@ -43,7 +47,8 @@ app.use(
 // BODY PARSER
 // =====================================================
 
-app.use(express.json());
+// app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 // =====================================================
 // COOKIE PARSER
@@ -61,6 +66,7 @@ app.use(
     path.join(__dirname, "uploads")
   )
 );
+
 
 // =====================================================
 // ROUTES
@@ -87,6 +93,10 @@ app.use(
   announcementRoutes);
 
 app.use(
+  "/api/branding",
+   require("./routes/brandingRoutes"));
+
+app.use(
   "/api/schools",
   schoolRoutes
 );
@@ -111,11 +121,6 @@ app.use(
   studentSubjectRoutes
 );
 
-app.use(
-  "/api/assignments",
-  assignmentRoutes
-);
-app.use("/api/assignments", submissionRoutes);
 
 app.use(
   "/api/notifications",
@@ -130,6 +135,19 @@ app.use(
   "/api/contact-message",
   contactMessageRoutes
 )
+// ===============================
+// ASSESSMENT MODULE ROUTES
+// =====================================================
+
+app.use(
+  "/api/assessments",
+  assessmentRoutes
+);
+
+app.use(
+  "/api/project-groups",
+  projectGroupRoutes
+);
 
 // =====================================================
 // ROOT ROUTE
@@ -168,6 +186,11 @@ const startServer = async () => {
       console.log(
         `Server running on port ${PORT}`
       );
+    // Assessment background jobs: publish scheduled assessments,
+      // submit attempts whose time is over, close assessments whose
+      // deadline passed. Set ASSESSMENT_JOBS_ENABLED=false to turn
+      // them off on a server.
+      startAssessmentJobs();
     });
   } catch (error) {
     console.error(

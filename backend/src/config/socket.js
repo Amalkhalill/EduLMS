@@ -1,3 +1,5 @@
+const User = require("../models/User");
+const School = require("../models/School");
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 
@@ -15,7 +17,7 @@ const initializeSocket = (server) => {
   // SOCKET AUTHENTICATION
   // =====================================================
 
-  io.use((socket, next) => {
+   io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
 
@@ -23,12 +25,31 @@ const initializeSocket = (server) => {
         return next(new Error("Authentication token required"));
       }
 
-      const decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET
-      );
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      socket.user = decoded;
+      const user = await User.findByPk(decoded.id, {
+        attributes: ["id", "role", "schoolId", "isActive"],
+      });
+
+      if (!user || !user.isActive) {
+        return next(new Error("Account not available"));
+      }
+
+      if (user.role !== "super_admin" && user.schoolId) {
+        const school = await School.findByPk(user.schoolId, {
+          attributes: ["id", "status"],
+        });
+
+        if (!school || school.status !== "active") {
+          return next(new Error("School not available"));
+        }
+      }
+
+      socket.user = {
+        id: user.id,
+        role: user.role,
+        schoolId: user.schoolId,
+      };
 
       next();
     } catch (error) {

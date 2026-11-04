@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link,NavLink } from "react-router-dom";
 
 import "./PublicNavbar.css";
 import logo from "../../../assets/logo.png"
@@ -33,7 +33,7 @@ function PublicNavbar() {
         }`}
     >
       <div className="public-navbar__container">
-        <Link
+        <NavLink
           to="/"
           className="public-navbar__logo"
           onClick={closeMenu}
@@ -44,35 +44,35 @@ function PublicNavbar() {
             alt="EduLMS"
             className="public-navbar__logo-image"
           />
-        </Link>
+        </NavLink>
 
         <nav className="public-navbar__nav">
-          <Link to="/" className="public-navbar__link">
+          <NavLink to="/" end className="public-navbar__link">
             Home
-          </Link>
+          </NavLink>
 
-          <Link to="/features" className="public-navbar__link">
+          <NavLink to="/features" className="public-navbar__link">
             Features
-          </Link>
+          </NavLink>
 
-          <Link to="/how-it-works" className="public-navbar__link">
+          <NavLink to="/how-it-works" className="public-navbar__link">
             How It Works
-          </Link>
+          </NavLink>
 
-          <Link to="/about" className="public-navbar__link">
+          <NavLink to="/about" className="public-navbar__link">
             About
-          </Link>
+          </NavLink>
 
-          <Link to="/pricing" className="public-navbar__link">
+          <NavLink to="/pricing" className="public-navbar__link">
             Pricing
-          </Link>
+          </NavLink>
 
-          <Link to="/contact" className="public-navbar__link">
+          <NavLink to="/contact" className="public-navbar__link">
             Contact
-          </Link>
-          <Link to="/faq" className="public-navbar__link">
+          </NavLink>
+          <NavLink to="/faq" className="public-navbar__link">
             FAQ
-          </Link>
+          </NavLink>
 
         </nav>
 
@@ -102,60 +102,60 @@ function PublicNavbar() {
           }`}
       >
         <nav className="public-navbar__mobile-nav">
-          <Link
+          <NavLink
             to="/"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             Home
-          </Link>
+          </NavLink>
 
-          <Link
+          <NavLink
             to="/features"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             Features
-          </Link>
+          </NavLink>
 
-          <Link
+          <NavLink
             to="/how-it-works"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             How It Works
-          </Link>
+          </NavLink>
 
-          <Link
+          <NavLink
             to="/about"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             About
-          </Link>
+          </NavLink>
 
-          <Link
+          <NavLink
             to="/pricing"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             Pricing
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/contact"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             Contact
-          </Link>
+          </NavLink>
 
-          <Link
+          <NavLink
             to="/faq"
             className="public-navbar__mobile-link"
             onClick={closeMenu}
           >
             FAQ
-          </Link>
+          </NavLink>
 
           <div className="public-navbar__mobile-actions">
             <Link

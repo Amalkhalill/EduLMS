@@ -7,7 +7,8 @@
   min-height: 100%;
   padding: 28px 32px;
   box-sizing: border-box;
-  background: #f7f8fc;
+  /* background: #f7f8fc; */
+    background: var(--background, #f7f8fc);
   overflow-x: hidden;
 }
 
@@ -32,13 +33,13 @@
   margin: 0;
   font-size: 28px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--text-dark, #1f2937);
   letter-spacing: -0.4px;
 }
 
 .headerContent p {
   margin: 7px 0 0;
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -51,7 +52,8 @@
 .addUserButton {
   border: none;
   outline: none;
-  background: #4f46e5;
+  /* background: #4f46e5; */
+    background: var(--primary-color, #4f46e5);
   color: #ffffff;
 
   padding: 11px 18px;
@@ -72,7 +74,8 @@
 }
 
 .addUserButton:hover {
-  background: #4338ca;
+  /* background: #4338ca; */
+  background: var(--primary-hover, #4338ca);
 
   box-shadow:
     0 4px 12px rgba(79, 70, 229, 0.2);
@@ -104,9 +107,12 @@
 }
 
 .statCard {
-  background: #ffffff;
+  /* background: #ffffff;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e5e7eb; this chnage  */
+   background: var(--surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+
 
   border-radius: 12px;
 
@@ -134,7 +140,7 @@
 .statCard h3 {
   margin: 0 0 12px;
 
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
 
   font-size: 13px;
   font-weight: 600;
@@ -143,7 +149,7 @@
 .statCard strong {
   display: block;
 
-  color: #111827;
+   color: var(--text-dark, #111827);
 
   font-size: 28px;
   line-height: 1;
@@ -162,9 +168,8 @@
 
   gap: 12px;
 
-  background: #ffffff;
-
-  border: 1px solid #e5e7eb;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb); 
 
   border-radius: 12px;
 
@@ -179,13 +184,11 @@
 .roleSelect {
   height: 42px;
 
-  border: 1px solid #d1d5db;
-
   border-radius: 8px;
 
-  background: #ffffff;
-
-  color: #1f2937;
+  border: 1px solid var(--border-color, #d1d5db);
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #1f2937);
 
   font-size: 14px;
 
@@ -215,15 +218,14 @@
 }
 
 .searchInput::placeholder {
-  color: #9ca3af;
+  color: var(--text-muted, #94a3b8);
+  opacity: 1
 }
 
 .searchInput:focus,
 .roleSelect:focus {
-  border-color: #4f46e5;
-
-  box-shadow:
-    0 0 0 3px rgba(79, 70, 229, 0.1);
+  border-color: var(--primary-color, #4f46e5);
+  box-shadow: 0 0 0 3px var(--primary-light, #eef2ff);
 }
 
 
@@ -236,9 +238,8 @@
 
   width: 100%;
 
-  background: #ffffff;
-
-  border: 1px solid #e5e7eb;
+background: var(--surface, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
 
   border-radius: 12px;
 
@@ -257,13 +258,13 @@
 
   padding: 18px 20px;
 
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
 
 .tableHeader h2 {
   margin: 0;
 
-  color: #111827;
+  color: var(--text-dark, #111827);
 
   font-size: 16px;
   font-weight: 650;
@@ -292,13 +293,13 @@
 }
 
 .usersTable thead {
-  background: #f9fafb;
+ background: var(--background, #f9fafb);
 }
 
 .usersTable th {
   padding: 13px 20px;
 
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
 
   font-size: 11px;
 
@@ -312,7 +313,7 @@
 
   white-space: nowrap;
 
-  border-bottom: 1px solid #e5e7eb;
+ border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
 
 .usersTable td {
@@ -320,11 +321,11 @@
 
   padding: 15px 20px;
 
-  color: #374151;
+   color: var(--text-primary, #374151);
 
   font-size: 13px;
 
-  border-bottom: 1px solid #f0f1f3;
+  border-bottom: 1px solid var(--border-color, #f0f1f3);
 
   vertical-align: middle;
 }
@@ -334,7 +335,7 @@
 }
 
 .usersTable tbody tr:hover {
-  background: #f9fafb;
+  background: var(--background, #f9fafb);
 }
 
 .usersTable tbody tr:last-child td {
@@ -389,7 +390,7 @@
 }
 
 .userFullName {
-  color: #111827;
+  color: var(--text-dark, #111827);
 
   font-weight: 600;
 
@@ -519,7 +520,8 @@
 
   background: transparent;
 
-  color: #6b7280;
+  /* color: #6b7280;  this is the chnage */
+   color: var(--text-secondary, #6b7280);
 
   font-size: 21px;
 
@@ -533,9 +535,11 @@
 }
 
 .actionButton:hover {
-  background: #f3f4f6;
+  /* background: #f3f4f6;
 
-  color: #111827;
+  color: #111827;  this is the chnage */
+   background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
 }
 
 .actionMenu {
@@ -543,9 +547,9 @@
 
   width: 175px;
 
-  background: #ffffff;
-
-  border: 1px solid #e5e7eb;
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #374151);
+  border: 1px solid var(--border-color, #e5e7eb);
 
   border-radius: 9px;
 
@@ -594,9 +598,11 @@
 
   border: none;
 
-  background: #ffffff;
+  /* background: #ffffff;
 
-  color: #374151;
+  color: #374151;  this is the chnage */
+    background: var(--surface, #ffffff);
+  color: var(--text-primary, #374151);
 
   text-align: left;
 
@@ -610,7 +616,8 @@
 }
 
 .actionMenu button:hover {
-  background: #f8fafc;
+  /* background: #f8fafc; */
+    background: var(--primary-color, #4f46e5);
 
   color: #111827;
 }
@@ -618,7 +625,7 @@
 .actionMenu .deleteAction {
   color: #dc2626;
 
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--border-color, #e5e7eb);
 }
 
 .actionMenu .deleteAction:hover {
@@ -641,7 +648,7 @@
 .emptyStateTitle {
   margin: 0 0 6px;
 
-  color: #374151;
+  color: var(--text-primary, #374151);
 
   font-size: 15px;
 
@@ -651,7 +658,7 @@
 .emptyStateText {
   margin: 0;
 
-  color: #9ca3af;
+  color: var(--text-secondary, #9ca3af);
 
   font-size: 13px;
 }
@@ -723,7 +730,8 @@
 
   overflow-y: auto;
 
-  background: #ffffff;
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #1f2937);
 
   border-radius: 14px;
 
@@ -776,7 +784,7 @@
 
   background: transparent;
 
-  color: #64748b;
+ color: var(--text-secondary, #64748b);
 
   font-size: 25px;
 
@@ -788,9 +796,11 @@
 }
 
 .closeButton:hover {
-  background: #f1f5f9;
+  /* background: #f1f5f9;
 
-  color: #111827;
+  color: #111827;  this is the chnage */
+  background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
 }
 
 
@@ -815,9 +825,10 @@
 
   font-weight: 700;
 
-  background: #eef2ff;
+   background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
 
-  color: #4f46e5;
+  /* color: #4f46e5; */
 }
 
 .profileModal h2 {
@@ -825,7 +836,7 @@
 
   margin: 0 0 5px;
 
-  color: #111827;
+  color: var(--text-dark, #111827);
 
   font-size: 21px;
 }
@@ -861,11 +872,11 @@
 
   padding-bottom: 10px;
 
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
 
 .profileDetails strong {
-  color: #475569;
+  color: var(--text-secondary, #475569);
 
   font-size: 13px;
 
@@ -873,7 +884,7 @@
 }
 
 .profileDetails span {
-  color: #111827;
+   color: var(--text-primary, #111827);
 
   font-size: 13px;
 
@@ -898,7 +909,7 @@
 }
 
 .formGroup label {
-  color: #374151;
+ color: var(--text-primary, #374151);
 
   font-size: 13px;
 
@@ -915,13 +926,10 @@
 
   box-sizing: border-box;
 
-  border: 1px solid #d1d5db;
-
+    border: 1px solid var(--border-color, #d1d5db);
   border-radius: 8px;
-
-  background: #ffffff;
-
-  color: #111827;
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #111827);
 
   font-size: 14px;
 
@@ -934,10 +942,8 @@
 
 .formGroup input:focus,
 .formGroup select:focus {
-  border-color: #4f46e5;
-
-  box-shadow:
-    0 0 0 3px rgba(79, 70, 229, 0.1);
+  border-color: var(--primary-color, #4f46e5);
+  box-shadow: 0 0 0 3px var(--primary-light, #eef2ff);
 }
 
 
@@ -975,25 +981,26 @@
     opacity 0.2s ease;
 }
 
-.modalActions button[type="button"] {
-  background: #f1f5f9;
 
-  color: #475569;
+.modalActions button[type="button"] {
+  background: var(--background, #f1f5f9);
+  color: var(--text-primary, #475569);
 }
 
 .modalActions button[type="button"]:hover {
-  background: #e2e8f0;
+  background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
 }
 
 .modalActions button[type="submit"] {
-  background: #4f46e5;
-
+  background: var(--primary-color, #4f46e5);
   color: #ffffff;
 }
 
 .modalActions button[type="submit"]:hover {
-  background: #4338ca;
+  background: var(--primary-hover, #4338ca);
 }
+
 
 .modalActions button:disabled {
   opacity: 0.6;
@@ -1019,7 +1026,7 @@
 
   cursor: pointer;
 
-  background: #4f46e5;
+   background: var(--primary-color, #4f46e5);
 
   color: #ffffff;
 
@@ -1031,7 +1038,7 @@
 }
 
 .closeModalButton:hover {
-  background: #4338ca;
+  background: var(--primary-hover, #4338ca);
 }
 
 

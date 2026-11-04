@@ -1,374 +1,328 @@
-/* ============================================
+
+/* =========================================
    TOPBAR
-============================================ */
+========================================= */
 
 .topbar {
   width: 100%;
-
-  height: var(--topbar-height);
+  min-width: 0;
+  height: var(--topbar-height, 72px);
 
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 
   padding: 0 32px;
-
-  background-color: white;
-
-  border-bottom: 1px solid var(--border-color);
-
   box-sizing: border-box;
+
+  background-color: var(--surface, #ffffff);
+  color: var(--text-dark, #172033);
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
 
   position: sticky;
   top: 0;
-
   z-index: 100;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
-
-/* ============================================
+/* =========================================
    MOBILE MENU BUTTON
-============================================ */
+========================================= */
 
 .menuButton {
   display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 
   width: 40px;
   height: 40px;
 
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
   border: 1px solid transparent;
-
+  border-radius: var(--radius-md, 10px);
   background-color: transparent;
-
-  color: var(--text-secondary);
-
-  border-radius: var(--radius-md);
+  color: var(--text-secondary, #64748b);
 
   cursor: pointer;
 
   transition:
-    background-color var(--transition),
-    color var(--transition),
-    border-color var(--transition);
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
-
 
 .menuButton:hover {
-  background-color: var(--primary-light);
-
-  color: var(--primary-color);
-
-  border-color: #dbeafe;
+  background-color: var(--primary-light, #eff6ff);
+  color: var(--primary-color, #2563eb);
+  border-color: var(--border-color, #e2e8f0);
 }
 
-
-.menuButton:focus-visible {
-  outline: none;
-
-  box-shadow:
-    0 0 0 3px rgba(37, 99, 235, 0.12);
+.menuButton:focus-visible,
+.notificationButton:focus-visible {
+  outline: 2px solid var(--primary-color, #2563eb);
+  outline-offset: 3px;
 }
-
 
 .menuButton svg {
   width: 22px;
   height: 22px;
 }
 
-
-/* ============================================
+/* =========================================
    PAGE CONTEXT / BREADCRUMB
-============================================ */
+========================================= */
 
 .pageContext {
   min-width: 0;
+  flex: 1;
 
   display: flex;
   align-items: center;
-
   gap: 9px;
 
-  color: var(--text-secondary);
-
-  font-size: var(--text-sm);
-
+  color: var(--text-secondary, #64748b);
+  font-size: var(--text-sm, 14px);
   line-height: 1.4;
 }
 
-
-/* ============================================
-   HOME / DASHBOARD
-============================================ */
-
 .breadcrumbHome {
-  color: var(--text-muted);
-
+  color: var(--text-secondary, #64748b);
   font-size: 13px;
-
-  font-weight: var(--font-medium);
-
+  font-weight: var(--font-medium, 500);
   white-space: nowrap;
 }
 
-
-/* ============================================
-   SEPARATOR
-============================================ */
-
 .separator {
-  color: #cbd5e1;
-
+  flex-shrink: 0;
+  color: var(--text-secondary, #94a3b8);
   font-size: 15px;
-
   line-height: 1;
 }
 
-
-/* ============================================
-   CURRENT PAGE
-============================================ */
-
 .currentPage {
   min-width: 0;
-
   max-width: 300px;
 
-  color: var(--text-dark);
-
+  color: var(--text-dark, #172033);
   font-size: 14px;
-
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-semibold, 600);
 
   white-space: nowrap;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
 }
 
-
-/* ============================================
+/* =========================================
    ACTIONS
-============================================ */
+========================================= */
 
 .actions {
   display: flex;
-
   align-items: center;
-
   gap: 10px;
-
   flex-shrink: 0;
 }
 
-
-/* ============================================
+/* =========================================
    NOTIFICATION BUTTON
-============================================ */
+========================================= */
 
 .notificationButton {
   width: 40px;
   height: 40px;
-
   position: relative;
 
   display: flex;
   align-items: center;
   justify-content: center;
-
   flex-shrink: 0;
 
   border: 1px solid transparent;
+  border-radius: var(--radius-md, 10px);
 
   background-color: transparent;
-
-  color: var(--text-secondary);
-
-  border-radius: var(--radius-md);
+  /* color: var(--text-secondary, #64748b);
+  background-color: var(--primary-light, #eff6ff); */
+  /* color: var(--primary-color, #2563eb);
+  border-color: var(--border-color, #e2e8f0); */
+  background-color: var(--primary-light, #26364d);
+  color: var(--primary-color, #60a5fa);
+  border-color: var(--border-color, #334155);
 
   cursor: pointer;
 
   transition:
-    background-color var(--transition),
-    color var(--transition),
-    border-color var(--transition),
-    box-shadow var(--transition);
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-
 
 .notificationButton:hover {
-  background-color: var(--primary-light);
-
-  color: var(--primary-color);
-
-  border-color: #dbeafe;
+  background-color: var(--primary-light, #eff6ff);
+  color: var(--primary-color, #2563eb);
+  border-color: var(--border-color, #e2e8f0);
 }
-
-
-.notificationButton:focus-visible {
-  outline: none;
-
-  box-shadow:
-    0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
 
 .notificationButton:active {
   transform: scale(0.97);
 }
 
-
 .notificationButton svg {
   width: 21px;
   height: 21px;
+  flex-shrink: 0;
 }
 
-
-/* ============================================
-   NOTIFICATION BADGE
-============================================ */
+/* =========================================
+   UNREAD NOTIFICATION BADGE
+========================================= */
 
 .notificationBadge {
   position: absolute;
+  top: 1px;
+  right: 0;
 
-  top: 2px;
-  right: 1px;
-
-  min-width: 17px;
-  height: 17px;
-
+  min-width: 18px;
+  height: 18px;
   padding: 0 4px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border: 2px solid #ffffff;
+  box-sizing: border-box;
+  border: 2px solid var(--surface, #ffffff);
+  border-radius: 999px;
 
-  border-radius:  999px;
-
-  background-color: red;
-
-  color: white;
+  background-color: #dc2626;
+  color: #ffffff;
 
   font-size: 9px;
-
   font-weight: 700;
-
   line-height: 1;
-
-  box-sizing: border-box;
 }
 
+/* =========================================
+   DARK THEME
+========================================= */
 
-/* ============================================
+:global([data-theme="dark"]) .topbar {
+  background-color: var(--surface, #1e293b);
+  color: var(--text-dark, #f8fafc);
+  border-bottom-color: var(--border-color, #334155);
+}
+
+:global([data-theme="dark"]) .breadcrumbHome,
+:global([data-theme="dark"]) .pageContext {
+  color: var(--text-secondary, #94a3b8);
+}
+
+:global([data-theme="dark"]) .currentPage {
+  color: var(--text-dark, #f8fafc);
+}
+
+:global([data-theme="dark"]) .separator {
+  color: var(--text-secondary, #94a3b8);
+}
+
+:global([data-theme="dark"]) .menuButton,
+:global([data-theme="dark"]) .notificationButton {
+  color: var(--text-secondary, #cbd5e1);
+}
+
+:global([data-theme="dark"]) .menuButton:hover,
+:global([data-theme="dark"]) .notificationButton:hover {
+  background-color: var(--primary-light, #26364d);
+  color: var(--primary-color, #60a5fa);
+  border-color: var(--border-color, #334155);
+}
+
+:global([data-theme="dark"]) .notificationBadge {
+  border-color: var(--surface, #1e293b);
+}
+
+/* =========================================
    TABLET
-============================================ */
+========================================= */
 
 @media (max-width: 900px) {
-
   .topbar {
     padding: 0 20px;
+    gap: 10px;
   }
-
 
   .menuButton {
     display: flex;
   }
 
-
   .pageContext {
     margin-right: auto;
-
-    margin-left: 10px;
+    margin-left: 0;
   }
-
 }
 
-
-/* ============================================
+/* =========================================
    MOBILE
-============================================ */
+========================================= */
 
 @media (max-width: 600px) {
-
   .topbar {
     height: 64px;
-
     padding: 0 12px;
+    gap: 8px;
   }
 
-
-  .menuButton {
+  .menuButton,
+  .notificationButton {
     width: 38px;
     height: 38px;
   }
 
-
   .pageContext {
-    margin-left: 8px;
-
     gap: 6px;
-
     font-size: 12px;
   }
-
 
   .breadcrumbHome,
   .separator {
     display: none;
   }
 
-
   .currentPage {
     max-width: 150px;
-
     font-size: 14px;
   }
-
 
   .actions {
     gap: 6px;
   }
 
-
-  .notificationButton {
-    width: 38px;
-    height: 38px;
-  }
-
-
   .notificationButton svg {
     width: 20px;
     height: 20px;
   }
-
 }
 
-
-/* ============================================
+/* =========================================
    VERY SMALL MOBILE
-============================================ */
+========================================= */
 
 @media (max-width: 420px) {
-
   .topbar {
     padding: 0 9px;
   }
 
-
   .pageContext {
-    margin-left: 5px;
+    margin-left: 0;
   }
-
 
   .currentPage {
     max-width: 105px;
   }
-
 }

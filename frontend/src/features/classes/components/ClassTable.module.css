@@ -1,7 +1,7 @@
 .container {
   width: 100%;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border-color, #e5e7eb);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -23,16 +23,17 @@
 ========================= */
 
 .header {
-  background-color: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
-}
+  /* background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb; */
+  background-color: var(--background, #f9fafb); 
+ border-bottom: 1px solid var(--border-color, #e5e7eb);}
 
 .headerCell {
   padding: 14px 16px;
   text-align: left;
   font-size: 12px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -46,10 +47,10 @@
   width: 100%;
   padding: 40px 20px;
   text-align: center;
-  color: #6b7280;
   font-size: 14px;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
+ color: var(--text-secondary, #6b7280);
+  background-color: var(--surface, #fff);
+   border: 1px solid var(--border-color, #e5e7eb);
   border-radius: 12px;
   box-sizing: border-box;
 }

@@ -1,0 +1,40 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Assessment status */
+.draft { background: #e2e8f0; color: #475569; }
+.scheduled { background: #fef3c7; color: #b45309; }
+.published { background: #dcfce7; color: #15803d; }
+.closed { background: #fee2e2; color: #b91c1c; }
+.archived { background: #f1f5f9; color: #64748b; }
+
+/* Window state */
+.not_published { background: #e2e8f0; color: #475569; }
+.not_started { background: #fef3c7; color: #b45309; }
+.open { background: #dcfce7; color: #15803d; }
+.late { background: #ffedd5; color: #c2410c; }
+
+/* Grading status */
+.pending { background: #fef3c7; color: #b45309; }
+.partially_graded { background: #dbeafe; color: #1d4ed8; }
+.graded { background: #dcfce7; color: #15803d; }
+
+.neutral { background: #e2e8f0; color: #334155; }

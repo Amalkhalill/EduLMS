@@ -1,12 +1,15 @@
+
 .container {
     width: 100%;
+    min-width: 0;
 }
 
 .tableWrapper {
     width: 100%;
     overflow-x: auto;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--surface, #ffffff);
+    color: var(--text-primary, #1e293b);
+    border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 14px;
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
 }
@@ -15,10 +18,11 @@
     width: 100%;
     min-width: 950px;
     border-collapse: collapse;
+    background: var(--surface, #ffffff);
 }
 
 .header {
-    background: #f8fafc;
+    background: var(--background, #f8fafc);
 }
 
 .headerCell {
@@ -26,8 +30,8 @@
     text-align: left;
     font-size: 13px;
     font-weight: 700;
-    color: #475569;
-    border-bottom: 1px solid #e2e8f0;
+    color: var(--text-secondary, #475569);
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
     white-space: nowrap;
 }
 
@@ -38,10 +42,10 @@
 .emptyState {
     padding: 45px 20px;
     text-align: center;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
     border-radius: 12px;
-    color: #64748b;
+    color: var(--text-secondary, #64748b);
     font-size: 14px;
 }
 

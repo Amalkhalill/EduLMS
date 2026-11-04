@@ -1,14 +1,11 @@
+
 import { MdNotifications, MdMenu } from "react-icons/md";
-import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import styles from "./Topbar.module.css";
 import ProfileDropdown from "./ProfileDropdown";
 
 import { useAuth } from "../../../auth/context/AuthContext";
-
 import useSchools from "../../../school/hooks/useSchools";
 import useNotifications from "../../../notifications/hook/useNotifications";
 
@@ -16,77 +13,37 @@ function Topbar({ onMenuOpen }) {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // =====================================================
-  // AUTH USER
-  // =====================================================
-
   const { user } = useAuth();
 
-  const isSuperAdmin =
-    user?.role === "super_admin";
+  const isSuperAdmin = user?.role === "super_admin";
 
-  // =====================================================
-  // SCHOOLS
-  // =====================================================
   // Only Super Admin needs the complete schools list.
-  // Admin, Teacher and Student already have their
-  // school information inside the authenticated user.
-
   const { schools } = useSchools({
     enabled: isSuperAdmin,
   });
 
-  const { unreadCount } =
-    useNotifications();
+  const { unreadCount } = useNotifications();
 
+  // Get current URL path.
+  const path = location.pathname.split("/").filter(Boolean);
 
-console.log(
- "TOPBAR COUNT",
- unreadCount
-);
-
-  // ============================================
-  // GET CURRENT PATH
-  // ============================================
-
-  const path = location.pathname
-    .split("/")
-    .filter(Boolean);
-
-  // ============================================
-  // FIND SCHOOL FROM URL
-  // ============================================
-
+  // Find the school from the URL.
   const isSchoolRoute =
-    path[0] === "dashboard" &&
-    path[1] === "schools";
+    path[0] === "dashboard" && path[1] === "schools";
 
-  const schoolId = isSchoolRoute
-    ? path[2]
-    : null;
+  const schoolId = isSchoolRoute ? path[2] : null;
 
   const currentSchool =
     isSuperAdmin && schoolId
-      ? schools.find(
-          (school) =>
-            school.id === schoolId
-        )
+      ? schools.find((school) => school.id === schoolId)
       : null;
 
-  // ============================================
-  // GET PAGE TITLE
-  // ============================================
-
+  // Generate the current page title.
   const getPageTitle = () => {
-    // Dashboard
-    if (
-      path.length === 1 &&
-      path[0] === "dashboard"
-    ) {
+    if (path.length === 1 && path[0] === "dashboard") {
       return "Dashboard";
     }
 
-    // Schools list
     if (
       path.length === 2 &&
       path[0] === "dashboard" &&
@@ -95,18 +52,10 @@ console.log(
       return "Schools";
     }
 
-    // School details
-    if (
-      path.length === 3 &&
-      isSchoolRoute
-    ) {
-      return (
-        currentSchool?.name ||
-        "School"
-      );
+    if (path.length === 3 && isSchoolRoute) {
+      return currentSchool?.name || "School";
     }
 
-    // School edit
     if (
       path.length === 4 &&
       isSchoolRoute &&
@@ -115,96 +64,44 @@ console.log(
       return "Edit";
     }
 
-    // Default behavior for other routes
-    const lastPart =
-      path[path.length - 1];
+    const lastPart = path[path.length - 1];
 
     return lastPart
       ? lastPart
           .replace(/-/g, " ")
-          .replace(
-            /\b\w/g,
-            (char) =>
-              char.toUpperCase()
-          )
+          .replace(/\b\w/g, (char) => char.toUpperCase())
       : "Dashboard";
   };
 
   const pageTitle = getPageTitle();
 
-  // ============================================
-  // RENDER BREADCRUMB
-  // ============================================
-
+  // Render breadcrumb based on the current route.
   const renderBreadcrumb = () => {
-    // Dashboard
-    if (
-      path.length === 1 &&
-      path[0] === "dashboard"
-    ) {
+    if (path.length === 1 && path[0] === "dashboard") {
       return (
-        <span
-          className={
-            styles.currentPage
-          }
-        >
-          Dashboard
-        </span>
+        <span className={styles.currentPage}>Dashboard</span>
       );
     }
 
-    // Schools list
     if (
       path.length === 2 &&
       path[1] === "schools"
     ) {
-      return (
-        <span
-          className={
-            styles.currentPage
-          }
-        >
-          Schools
-        </span>
-      );
+      return <span className={styles.currentPage}>Schools</span>;
     }
 
-    // School details
-    if (
-      isSchoolRoute &&
-      path.length === 3
-    ) {
+    if (isSchoolRoute && path.length === 3) {
       return (
         <>
-          <span
-            className={
-              styles.currentPage
-            }
-          >
-            Schools
-          </span>
-
-          <span
-            className={
-              styles.separator
-            }
-          >
-            /
-          </span>
-
-          <span
-            className={
-              styles.currentPage
-            }
-          >
-            {currentSchool?.name ||
-              "School"}
+          <span className={styles.currentPage}>Schools</span>
+          <span className={styles.separator}>/</span>
+          <span className={styles.currentPage}>
+            {currentSchool?.name || "School"}
           </span>
         </>
       );
     }
 
-    // School edit
     if (
       isSchoolRoute &&
       path.length === 4 &&
@@ -212,148 +109,62 @@ console.log(
     ) {
       return (
         <>
-          <span
-            className={
-              styles.currentPage
-            }
-          >
-            Schools
+          <span className={styles.currentPage}>Schools</span>
+          <span className={styles.separator}>/</span>
+          <span className={styles.currentPage}>
+            {currentSchool?.name || "School"}
           </span>
-
-          <span
-            className={
-              styles.separator
-            }
-          >
-            /
-          </span>
-
-          <span
-            className={
-              styles.currentPage
-            }
-          >
-            {currentSchool?.name ||
-              "School"}
-          </span>
-
-          <span
-            className={
-              styles.separator
-            }
-          >
-            /
-          </span>
-
-          <span
-            className={
-              styles.currentPage
-            }
-          >
-            Edit
-          </span>
+          <span className={styles.separator}>/</span>
+          <span className={styles.currentPage}>Edit</span>
         </>
       );
     }
 
-    // Default breadcrumb
-    return (
-      <span
-        className={
-          styles.currentPage
-        }
-      >
-        {pageTitle}
-      </span>
-    );
+    return <span className={styles.currentPage}>{pageTitle}</span>;
   };
 
-  // ============================================
-  // OPEN NOTIFICATIONS
-  // ============================================
-
-  const handleNotificationClick =
-    () => {
-      navigate(
-        "/dashboard/notifications"
-      );
-    };
+  const handleNotificationClick = () => {
+    navigate("/dashboard/notifications");
+  };
 
   return (
-    <header
-      className={styles.topbar}
-    >
-      {/* ========================================
-          MOBILE MENU
-      ======================================== */}
-
+    <header className={styles.topbar}>
+      {/* Mobile navigation */}
       <button
         type="button"
-        className={
-          styles.menuButton
-        }
+        className={styles.menuButton}
         onClick={onMenuOpen}
         aria-label="Open navigation"
       >
         <MdMenu />
       </button>
 
-      {/* ========================================
-          PAGE CONTEXT
-      ======================================== */}
+      {/* Current page breadcrumb */}
+      <div className={styles.pageContext}>
+        <span className={styles.breadcrumbHome}>Dashboard</span>
 
-      <div
-        className={
-          styles.pageContext
-        }
-      >
-        <span
-          className={
-            styles.breadcrumbHome
-          }
-        >
-          Dashboard
-        </span>
-
-        <span
-          className={
-            styles.separator
-          }
-        >
-          /
-        </span>
+        <span className={styles.separator}>/</span>
 
         {renderBreadcrumb()}
       </div>
 
-      {/* ========================================
-          ACTIONS
-      ======================================== */}
-
-      <div
-        className={styles.actions}
-      >
+      {/* Notifications and profile */}
+      <div className={styles.actions}>
         <button
-          className={
-            styles.notificationButton
-          }
+          className={styles.notificationButton}
           type="button"
-          aria-label="Notifications"
-          onClick={
-            handleNotificationClick
+          aria-label={
+            unreadCount > 0
+              ? `Notifications, ${unreadCount} unread`
+              : "Notifications"
           }
+          onClick={handleNotificationClick}
         >
           <MdNotifications />
 
           {unreadCount > 0 && (
-            <span
-              className={
-                styles.notificationBadge
-              }
-            >
-              {unreadCount > 9
-                ? "9+"
-                : unreadCount}
+            <span className={styles.notificationBadge}>
+              {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
         </button>
@@ -365,3 +176,372 @@ console.log(
 }
 
 export default Topbar;
+
+// import { MdNotifications, MdMenu } from "react-icons/md";
+// import {
+//   useLocation,
+//   useNavigate,
+// } from "react-router-dom";
+
+// import styles from "./Topbar.module.css";
+// import ProfileDropdown from "./ProfileDropdown";
+
+// import { useAuth } from "../../../auth/context/AuthContext";
+
+// import useSchools from "../../../school/hooks/useSchools";
+// import useNotifications from "../../../notifications/hook/useNotifications";
+
+// function Topbar({ onMenuOpen }) {
+//   const location = useLocation();
+//   const navigate = useNavigate();
+
+//   // =====================================================
+//   // AUTH USER
+//   // =====================================================
+
+//   const { user } = useAuth();
+
+//   const isSuperAdmin =
+//     user?.role === "super_admin";
+
+//   // =====================================================
+//   // SCHOOLS
+//   // =====================================================
+//   // Only Super Admin needs the complete schools list.
+//   // Admin, Teacher and Student already have their
+//   // school information inside the authenticated user.
+
+//   const { schools } = useSchools({
+//     enabled: isSuperAdmin,
+//   });
+
+//   const { unreadCount } =
+//     useNotifications();
+
+
+// console.log(
+//  "TOPBAR COUNT",
+//  unreadCount
+// );
+
+//   // ============================================
+//   // GET CURRENT PATH
+//   // ============================================
+
+//   const path = location.pathname
+//     .split("/")
+//     .filter(Boolean);
+
+//   // ============================================
+//   // FIND SCHOOL FROM URL
+//   // ============================================
+
+//   const isSchoolRoute =
+//     path[0] === "dashboard" &&
+//     path[1] === "schools";
+
+//   const schoolId = isSchoolRoute
+//     ? path[2]
+//     : null;
+
+//   const currentSchool =
+//     isSuperAdmin && schoolId
+//       ? schools.find(
+//           (school) =>
+//             school.id === schoolId
+//         )
+//       : null;
+
+//   // ============================================
+//   // GET PAGE TITLE
+//   // ============================================
+
+//   const getPageTitle = () => {
+//     // Dashboard
+//     if (
+//       path.length === 1 &&
+//       path[0] === "dashboard"
+//     ) {
+//       return "Dashboard";
+//     }
+
+//     // Schools list
+//     if (
+//       path.length === 2 &&
+//       path[0] === "dashboard" &&
+//       path[1] === "schools"
+//     ) {
+//       return "Schools";
+//     }
+
+//     // School details
+//     if (
+//       path.length === 3 &&
+//       isSchoolRoute
+//     ) {
+//       return (
+//         currentSchool?.name ||
+//         "School"
+//       );
+//     }
+
+//     // School edit
+//     if (
+//       path.length === 4 &&
+//       isSchoolRoute &&
+//       path[3] === "edit"
+//     ) {
+//       return "Edit";
+//     }
+
+//     // Default behavior for other routes
+//     const lastPart =
+//       path[path.length - 1];
+
+//     return lastPart
+//       ? lastPart
+//           .replace(/-/g, " ")
+//           .replace(
+//             /\b\w/g,
+//             (char) =>
+//               char.toUpperCase()
+//           )
+//       : "Dashboard";
+//   };
+
+//   const pageTitle = getPageTitle();
+
+//   // ============================================
+//   // RENDER BREADCRUMB
+//   // ============================================
+
+//   const renderBreadcrumb = () => {
+//     // Dashboard
+//     if (
+//       path.length === 1 &&
+//       path[0] === "dashboard"
+//     ) {
+//       return (
+//         <span
+//           className={
+//             styles.currentPage
+//           }
+//         >
+//           Dashboard
+//         </span>
+//       );
+//     }
+
+//     // Schools list
+//     if (
+//       path.length === 2 &&
+//       path[1] === "schools"
+//     ) {
+//       return (
+//         <span
+//           className={
+//             styles.currentPage
+//           }
+//         >
+//           Schools
+//         </span>
+//       );
+//     }
+
+//     // School details
+//     if (
+//       isSchoolRoute &&
+//       path.length === 3
+//     ) {
+//       return (
+//         <>
+//           <span
+//             className={
+//               styles.currentPage
+//             }
+//           >
+//             Schools
+//           </span>
+
+//           <span
+//             className={
+//               styles.separator
+//             }
+//           >
+//             /
+//           </span>
+
+//           <span
+//             className={
+//               styles.currentPage
+//             }
+//           >
+//             {currentSchool?.name ||
+//               "School"}
+//           </span>
+//         </>
+//       );
+//     }
+
+//     // School edit
+//     if (
+//       isSchoolRoute &&
+//       path.length === 4 &&
+//       path[3] === "edit"
+//     ) {
+//       return (
+//         <>
+//           <span
+//             className={
+//               styles.currentPage
+//             }
+//           >
+//             Schools
+//           </span>
+
+//           <span
+//             className={
+//               styles.separator
+//             }
+//           >
+//             /
+//           </span>
+
+//           <span
+//             className={
+//               styles.currentPage
+//             }
+//           >
+//             {currentSchool?.name ||
+//               "School"}
+//           </span>
+
+//           <span
+//             className={
+//               styles.separator
+//             }
+//           >
+//             /
+//           </span>
+
+//           <span
+//             className={
+//               styles.currentPage
+//             }
+//           >
+//             Edit
+//           </span>
+//         </>
+//       );
+//     }
+
+//     // Default breadcrumb
+//     return (
+//       <span
+//         className={
+//           styles.currentPage
+//         }
+//       >
+//         {pageTitle}
+//       </span>
+//     );
+//   };
+
+//   // ============================================
+//   // OPEN NOTIFICATIONS
+//   // ============================================
+
+//   const handleNotificationClick =
+//     () => {
+//       navigate(
+//         "/dashboard/notifications"
+//       );
+//     };
+
+//   return (
+//     <header
+//       className={styles.topbar}
+//     >
+//       {/* ========================================
+//           MOBILE MENU
+//       ======================================== */}
+
+//       <button
+//         type="button"
+//         className={
+//           styles.menuButton
+//         }
+//         onClick={onMenuOpen}
+//         aria-label="Open navigation"
+//       >
+//         <MdMenu />
+//       </button>
+
+//       {/* ========================================
+//           PAGE CONTEXT
+//       ======================================== */}
+
+//       <div
+//         className={
+//           styles.pageContext
+//         }
+//       >
+//         <span
+//           className={
+//             styles.breadcrumbHome
+//           }
+//         >
+//           Dashboard
+//         </span>
+
+//         <span
+//           className={
+//             styles.separator
+//           }
+//         >
+//           /
+//         </span>
+
+//         {renderBreadcrumb()}
+//       </div>
+
+//       {/* ========================================
+//           ACTIONS
+//       ======================================== */}
+
+//       <div
+//         className={styles.actions}
+//       >
+//         <button
+//           className={
+//             styles.notificationButton
+//           }
+//           type="button"
+//           aria-label="Notifications"
+//           onClick={
+//             handleNotificationClick
+//           }
+//         >
+//           <MdNotifications />
+
+//           {unreadCount > 0 && (
+//             <span
+//               className={
+//                 styles.notificationBadge
+//               }
+//             >
+//               {unreadCount > 9
+//                 ? "9+"
+//                 : unreadCount}
+//             </span>
+//           )}
+//         </button>
+
+//         <ProfileDropdown />
+//       </div>
+//     </header>
+
+//   );
+// }
+
+// export default Topbar;

@@ -1,154 +1,147 @@
-/* ============================================
+
+/* =========================================
    USER CONTAINER
-============================================ */
+========================================= */
 
 .userContainer {
   position: relative;
-
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
-
-/* ============================================
+/* =========================================
    PROFILE BUTTON
-============================================ */
+========================================= */
 
 .profileButton {
   display: flex;
   align-items: center;
-
   gap: 10px;
 
   padding: 4px 6px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
 
   background: transparent;
-
-  border: none;
-
-  border-radius: 12px;
+  color: var(--text-dark, #172033);
 
   cursor: pointer;
 
-  transition: background-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
-
 
 .profileButton:hover {
-  background-color: #f8fafc;
+  background-color: var(--primary-light, #eff6ff);
+  border-color: var(--border-color, #e2e8f0);
 }
 
+.profileButton:focus-visible,
+.dropdownItem:focus-visible {
+  outline: 2px solid var(--primary-color, #2563eb);
+  outline-offset: 2px;
+}
 
-/* ============================================
+/* =========================================
    AVATAR
-============================================ */
+========================================= */
 
 .avatar {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
+  box-sizing: border-box;
   border-radius: 50%;
 
-  background: var(--primary-color);
-
-  color: var(--white);
+  background: var(--primary-color, #2563eb);
+  color: var(--primary-contrast, #ffffff);
 
   font-size: 14px;
-
   font-weight: 700;
-
-  flex-shrink: 0;
-
   user-select: none;
 }
 
-
-/* ============================================
+/* =========================================
    USER DETAILS
-============================================ */
+========================================= */
 
 .userDetails {
+  min-width: 70px;
+
   display: flex;
   flex-direction: column;
-
   align-items: flex-start;
-
-  min-width: 70px;
 
   line-height: 1.2;
 }
 
-
 .userName {
-  color: var(--text-dark);
+  max-width: 100px;
 
+  color: var(--text-dark, #172033);
   font-size: 13px;
-
   font-weight: 600;
 
   white-space: nowrap;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
-
-  max-width: 100px;
 }
-
 
 .userRole {
   margin-top: 3px;
 
-  color: var(--text-light);
-
+  color: var(--text-secondary, #64748b);
   font-size: 11px;
-
   font-weight: 500;
 
   white-space: nowrap;
 }
 
-
-/* ============================================
+/* =========================================
    CHEVRON
-============================================ */
+========================================= */
 
 .chevron {
   width: 10px;
   height: 10px;
+  flex-shrink: 0;
 
-  color: #94a3b8;
+  color: var(--text-secondary, #94a3b8);
 
-  transition: transform 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 }
-
 
 .chevronOpen {
   transform: rotate(180deg);
 }
 
-
-/* ============================================
-   DROPDOWN
-============================================ */
+/* =========================================
+   DROPDOWN PANEL
+========================================= */
 
 .dropdown {
   position: absolute;
-
   top: calc(100% + 10px);
-
   right: 0;
 
   width: 280px;
+  max-width: calc(100vw - 20px);
+  box-sizing: border-box;
 
-  background: var(--white);
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #1e293b);
 
-  border: 1px solid var(--border-color);
-
+  border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 14px;
 
   box-shadow:
@@ -156,51 +149,39 @@
     0 4px 10px rgba(15, 23, 42, 0.05);
 
   overflow: hidden;
-
   z-index: 1000;
 
   animation: dropdownAppear 0.18s ease-out;
 }
 
-
-/* ============================================
-   DROPDOWN ANIMATION
-============================================ */
-
 @keyframes dropdownAppear {
-
   from {
     opacity: 0;
-
     transform: translateY(-6px) scale(0.98);
   }
 
   to {
     opacity: 1;
-
     transform: translateY(0) scale(1);
   }
-
 }
 
-
-/* ============================================
+/* =========================================
    PROFILE HEADER
-============================================ */
+========================================= */
 
 .profileHeader {
   display: flex;
   align-items: center;
-
   gap: 12px;
 
   padding: 18px;
 }
 
-
 .profileAvatar {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
 
   display: flex;
   align-items: center;
@@ -208,103 +189,78 @@
 
   border-radius: 50%;
 
-  background: #eef2ff;
-
-  color: var(--primary-color);
+  background: var(--primary-light, #eff6ff);
+  color: var(--primary-color, #2563eb);
 
   font-size: 16px;
-
   font-weight: 700;
-
-  flex-shrink: 0;
 }
-
 
 .profileInfo {
   min-width: 0;
 }
 
-
 .profileInfo h4 {
   margin: 0;
 
-  color: var(--text-dark);
-
+  color: var(--text-dark, #172033);
   font-size: 14px;
-
   font-weight: 600;
 
   white-space: nowrap;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
 }
-
 
 .profileInfo p {
   margin: 4px 0 0;
 
-  color: var(--text-light);
-
+  color: var(--text-secondary, #64748b);
   font-size: 12px;
-
   font-weight: 500;
 }
 
-
-/* ============================================
+/* =========================================
    DIVIDER
-============================================ */
+========================================= */
 
 .divider {
   width: 100%;
-
   height: 1px;
 
-  background: var(--border-color);
+  background: var(--border-color, #e2e8f0);
 }
 
-
-/* ============================================
+/* =========================================
    MENU
-============================================ */
+========================================= */
 
 .menu {
   padding: 7px;
 }
 
-
-/* ============================================
-   DROPDOWN ITEM
-============================================ */
+/* =========================================
+   DROPDOWN ITEMS
+========================================= */
 
 .dropdownItem {
   width: 100%;
-
   min-height: 42px;
 
   display: flex;
   align-items: center;
-
   gap: 12px;
 
   padding: 0 11px;
-
   border: none;
-
-  background: transparent;
-
   border-radius: 9px;
 
-  color: #475569;
+  background: transparent;
+  color: var(--text-primary, #334155);
 
   font-family: inherit;
-
   font-size: 13px;
-
   font-weight: 500;
-
   text-align: left;
 
   cursor: pointer;
@@ -314,117 +270,165 @@
     color 0.2s ease;
 }
 
-
 .dropdownItem svg {
   width: 16px;
   height: 16px;
-
-  color: #64748b;
-
   flex-shrink: 0;
+
+  color: var(--text-secondary, #64748b);
 
   transition: color 0.2s ease;
 }
 
-
 .dropdownItem:hover {
-  background-color: #f5f7ff;
-
-  color: var(--primary-color);
+  background-color: var(--primary-light, #eff6ff);
+  color: var(--primary-color, #2563eb);
 }
-
 
 .dropdownItem:hover svg {
-  color: var(--primary-color);
+  color: var(--primary-color, #2563eb);
 }
 
-
-/* ============================================
+/* =========================================
    LOGOUT
-============================================ */
+========================================= */
 
 .logout {
-  margin: 7px;
-
   width: calc(100% - 14px);
+  margin: 7px;
 
   color: #dc2626;
 }
-
 
 .logout svg {
   color: #dc2626;
 }
 
-
 .logout:hover {
   background-color: #fef2f2;
-
-  color: #dc2626;
+  color: #b91c1c;
 }
-
 
 .logout:hover svg {
-  color: #dc2626;
+  color: #b91c1c;
 }
 
+/* =========================================
+   DARK THEME
+========================================= */
 
-/* ============================================
+:global([data-theme="dark"]) .profileButton {
+  color: var(--text-dark, #f8fafc);
+}
+
+:global([data-theme="dark"]) .profileButton:hover {
+  background-color: var(--primary-light, #26364d);
+  border-color: var(--border-color, #334155);
+}
+
+:global([data-theme="dark"]) .userName,
+:global([data-theme="dark"]) .profileInfo h4 {
+  color: var(--text-dark, #f8fafc);
+}
+
+:global([data-theme="dark"]) .userRole,
+:global([data-theme="dark"]) .profileInfo p,
+:global([data-theme="dark"]) .chevron {
+  color: var(--text-secondary, #94a3b8);
+}
+
+:global([data-theme="dark"]) .dropdown {
+  background: var(--surface, #1e293b);
+  color: var(--text-primary, #e2e8f0);
+  border-color: var(--border-color, #334155);
+
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+:global([data-theme="dark"]) .profileAvatar {
+  background: var(--primary-light, #26364d);
+  color: var(--primary-color, #60a5fa);
+}
+
+:global([data-theme="dark"]) .divider {
+  background: var(--border-color, #334155);
+}
+
+:global([data-theme="dark"]) .dropdownItem {
+  color: var(--text-primary, #e2e8f0);
+}
+
+:global([data-theme="dark"]) .dropdownItem svg {
+  color: var(--text-secondary, #94a3b8);
+}
+
+:global([data-theme="dark"]) .dropdownItem:hover {
+  background-color: var(--primary-light, #26364d);
+  color: var(--primary-color, #60a5fa);
+}
+
+:global([data-theme="dark"]) .dropdownItem:hover svg {
+  color: var(--primary-color, #60a5fa);
+}
+
+:global([data-theme="dark"]) .logout,
+:global([data-theme="dark"]) .logout svg {
+  color: #fca5a5;
+}
+
+:global([data-theme="dark"]) .logout:hover {
+  background-color: #421f28;
+  color: #fecaca;
+}
+
+:global([data-theme="dark"]) .logout:hover svg {
+  color: #fecaca;
+}
+
+/* =========================================
    TABLET
-============================================ */
+========================================= */
 
 @media (max-width: 900px) {
-
   .userDetails {
     display: none;
   }
-
 
   .chevron {
     display: none;
   }
 
-
   .profileButton {
     padding: 2px;
   }
-
 }
 
-
-/* ============================================
+/* =========================================
    MOBILE
-============================================ */
+========================================= */
 
 @media (max-width: 600px) {
-
   .avatar {
     width: 36px;
     height: 36px;
-
     font-size: 13px;
   }
 
-
   .dropdown {
     width: 260px;
-
     right: -4px;
   }
-
 }
 
-
-/* ============================================
+/* =========================================
    VERY SMALL MOBILE
-============================================ */
+========================================= */
 
 @media (max-width: 420px) {
-
   .dropdown {
     width: min(260px, calc(100vw - 20px));
-
     right: -4px;
   }
-
 }

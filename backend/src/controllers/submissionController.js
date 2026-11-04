@@ -1,67 +1,209 @@
 const asyncHandler = require("../middleware/asyncHandler");
+
 const {
-  createSubmissionService,
+  startAttemptService,
+  getAttemptService,
+  saveAnswersService,
+  submitAttemptService,
   getMySubmissionService,
-  getAssignmentSubmissionsService,
-  gradeSubmissionService,
 } = require("../services/submissionService");
 
-const createSubmission = asyncHandler(async (req, res) => {
-  const submission = await createSubmissionService(
-    req.params.assignmentId,
-    req.body,
-    req.user,
-    req.files
-  );
+const {
+  uploadSubmissionFilesService,
+  deleteSubmissionFileService,
+  getSubmissionFileService,
+  saveContributionsService,
+} = require("../services/submissionFileService");
 
-  res.status(201).json({
+const { getMyResultsService } = require("../services/resultService");
+
+// =====================================================
+// START (or resume) AN ATTEMPT
+// =====================================================
+// Returns the questions WITHOUT the answer key, the answers
+// saved so far, and the timer from the server.
+
+const startAttempt = asyncHandler(async (req, res) => {
+  const attempt = await startAttemptService(req.user, req.params.id);
+
+  return res.status(200).json({
     success: true,
-    message: "Assignment submitted successfully",
-    data: submission,
+    data: attempt,
   });
 });
+
+// =====================================================
+// RELOAD THE RUNNING ATTEMPT (after a page refresh)
+// =====================================================
+
+const getAttempt = asyncHandler(async (req, res) => {
+  const attempt = await getAttemptService(req.user, req.params.id);
+
+  return res.status(200).json({
+    success: true,
+    data: attempt,
+  });
+});
+
+// =====================================================
+// SAVE ANSWERS (can be called many times)
+// =====================================================
+
+const saveAnswers = asyncHandler(async (req, res) => {
+  const result = await saveAnswersService(
+    req.user,
+    req.params.id,
+    req.body
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Answers saved.",
+    data: result,
+  });
+});
+
+// =====================================================
+// SUBMIT
+// =====================================================
+// If the time was already over, the server has submitted the
+// saved work. That is not an error, so the answer is 200 and
+// data.autoSubmitted tells the browser what happened.
+
+const submitAttempt = asyncHandler(async (req, res) => {
+  const result = await submitAttemptService(
+    req.user,
+    req.params.id,
+    req.body
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: result.message,
+    data: {
+      autoSubmitted: result.autoSubmitted,
+      submission: result.submission,
+    },
+  });
+});
+
+// =====================================================
+// MY SUBMITTED WORK (latest, or one attempt by id)
+// =====================================================
+// Marks and feedback appear only after the result is released.
 
 const getMySubmission = asyncHandler(async (req, res) => {
   const submission = await getMySubmissionService(
-    req.params.assignmentId,
-    req.user
+    req.user,
+    req.params.id,
+    req.params.submissionId || null
   );
 
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     data: submission,
   });
 });
 
-const getAssignmentSubmissions = asyncHandler(async (req, res) => {
-  const submissions = await getAssignmentSubmissionsService(
-    req.params.assignmentId,
-    req.user
+// =====================================================
+// MY RELEASED RESULTS (all assessments)
+// =====================================================
+
+const getMyResults = asyncHandler(async (req, res) => {
+  const result = await getMyResultsService(
+    req.user,
+    req.validated?.query || {}
   );
 
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
-    data: submissions,
+    data: result.items,
+    pagination: result.pagination,
   });
 });
 
-const gradeSubmission = asyncHandler(async (req, res) => {
-  const submission = await gradeSubmissionService(
-    req.params.assignmentId,
-    req.params.submissionId,
+// =====================================================
+// SUBMISSION FILES
+// =====================================================
+// The route runs the upload middleware first (files are in
+// req.files, the optional questionId is in req.body).
+
+const uploadSubmissionFiles = asyncHandler(async (req, res) => {
+  const files = await uploadSubmissionFilesService(
+    req.user,
+    req.params.id,
     req.body,
-    req.user
+    req.files
   );
 
-  res.status(200).json({
+  return res.status(201).json({
     success: true,
-    message: "Submission graded successfully",
-    data: submission,
+    message: "Files uploaded successfully.",
+    data: files,
   });
 });
+
+const deleteSubmissionFile = asyncHandler(async (req, res) => {
+  const result = await deleteSubmissionFileService(
+    req.user,
+    req.params.fileId
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: result.message,
+  });
+});
+
+// Students download their own files, teachers download the
+// files of the assessments they manage.
+const downloadSubmissionFile = asyncHandler(async (req, res, next) => {
+  const file = await getSubmissionFileService(
+    req.user,
+    req.params.fileId
+  );
+
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "private, no-store");
+
+  return res.download(file.filePath, file.fileName, (error) => {
+    if (error && !res.headersSent) {
+      next(error);
+    }
+  });
+});
+
+// =====================================================
+// GROUP CONTRIBUTIONS
+// =====================================================
+
+const saveContributions = asyncHandler(async (req, res) => {
+  const contributions = await saveContributionsService(
+    req.user,
+    req.params.id,
+    req.body
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: "Contributions saved.",
+    data: contributions,
+  });
+});
+
+// =====================================================
+// EXPORT
+// =====================================================
+
 module.exports = {
-  createSubmission,
+  startAttempt,
+  getAttempt,
+  saveAnswers,
+  submitAttempt,
   getMySubmission,
-  getAssignmentSubmissions,
-  gradeSubmission,
+  getMyResults,
+  uploadSubmissionFiles,
+  deleteSubmissionFile,
+  downloadSubmissionFile,
+  saveContributions,
 };

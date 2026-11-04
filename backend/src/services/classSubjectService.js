@@ -251,52 +251,6 @@ const getClassSubjectsService = async (currentUser) => {
     order: [["createdAt", "DESC"]],
   });
 };
-// const getClassSubjectsService = async (currentUser) => {
-//   const where = {};
-
-//   if (currentUser.role === "super_admin") {
-//     // Super Admin → all schools
-//   } else if (
-//     ["admin", "teacher", "student"].includes(currentUser.role)
-//   ) {
-//     where["$class.schoolId$"] = currentUser.schoolId;
-//   } else {
-//     throw new AppError(
-//       "You are not allowed to view class subjects",
-//       403
-//     );
-//   }
-
-//   return await ClassSubject.findAll({
-//     where,
-
-//     include: [
-//       {
-//         model: Class,
-//         as: "class",
-//         attributes: ["id", "name", "code", "schoolId"],
-//       },
-//       {
-//         model: Subject,
-//         as: "subject",
-//         attributes: ["id", "name", "code", "schoolId"],
-//       },
-//       {
-//         model: User,
-//         as: "teacher",
-//         attributes: [
-//           "id",
-//           "firstName",
-//           "lastName",
-//           "email",
-//           "schoolId",
-//         ],
-//       },
-//     ],
-
-//     order: [["createdAt", "DESC"]],
-//   });
-// };
 
 
 // =====================================================
@@ -401,58 +355,6 @@ const getClassSubjectByIdService = async (
     403
   );
 };
-// const getClassSubjectByIdService = async (
-//   classSubjectId,
-//   currentUser
-// ) => {
-//   const classSubject = await ClassSubject.findByPk(
-//     classSubjectId,
-//     {
-//       include: [
-//         {
-//           model: Class,
-//           as: "class",
-//         },
-//         {
-//           model: Subject,
-//           as: "subject",
-//         },
-//         {
-//           model: User,
-//           as: "teacher",
-//           attributes: [
-//             "id",
-//             "firstName",
-//             "lastName",
-//             "email",
-//             "schoolId",
-//           ],
-//         },
-//       ],
-//     }
-//   );
-
-//   if (!classSubject) {
-//     throw new AppError("Class subject not found", 404);
-//   }
-
-//   // Super Admin → any school
-//   if (currentUser.role === "super_admin") {
-//     return classSubject;
-//   }
-
-//   // Other roles → own school
-//   if (
-//     classSubject.class.schoolId !== currentUser.schoolId
-//   ) {
-//     throw new AppError(
-//       "You are not allowed to access this class subject",
-//       403
-//     );
-//   }
-
-//   return classSubject;
-// };
 
 
 // =====================================================
@@ -573,76 +475,6 @@ const changeTeacherService = async (
 };   
 
 
-
-// const changeTeacherService = async (
-//   classSubjectId,
-//   teacherId,
-//   currentUser
-// ) => {
-//   if (!["super_admin", "admin"].includes(currentUser.role)) {
-//     throw new AppError(
-//       "You are not allowed to change the teacher",
-//       403
-//     );
-//   }
-
-//   const classSubject = await ClassSubject.findByPk(
-//     classSubjectId
-//   );
-
-//   if (!classSubject) {
-//     throw new AppError("Class subject not found", 404);
-//   }
-
-//   const teacher = await User.findByPk(teacherId);
-
-//   if (!teacher) {
-//     throw new AppError("Teacher not found", 404);
-//   }
-
-//   if (teacher.role !== "teacher") {
-//     throw new AppError(
-//       "Selected user is not a teacher",
-//       400
-//     );
-//   }
-
-//   if (!teacher.isActive || !teacher.isVerified) {
-//     throw new AppError(
-//       "Teacher must be active and verified",
-//       400
-//     );
-//   }
-
-//   const classRecord = await Class.findByPk(
-//     classSubject.classId
-//   );
-
-//   // Admin → own school only
-//   if (
-//     currentUser.role === "admin" &&
-//     classRecord.schoolId !== currentUser.schoolId
-//   ) {
-//     throw new AppError(
-//       "You are not allowed to modify this class subject",
-//       403
-//     );
-//   }
-
-//   // Teacher must belong to same school
-//   if (teacher.schoolId !== classRecord.schoolId) {
-//     throw new AppError(
-//       "Teacher does not belong to the class school",
-//       400
-//     );
-//   }
-
-//   await classSubject.update({
-//     teacherId,
-//   });
-
-//   return classSubject;
-// };
 
 
 // =====================================================
@@ -805,46 +637,6 @@ const activateClassSubjectService = async (
 
   return classSubject;
 };
-
-// const activateClassSubjectService = async (
-//   classSubjectId,
-//   currentUser
-// ) => {
-//   if (!["super_admin", "admin"].includes(currentUser.role)) {
-//     throw new AppError(
-//       "You are not allowed to activate class subjects",
-//       403
-//     );
-//   }
-
-//   const classSubject = await ClassSubject.findByPk(
-//     classSubjectId
-//   );
-
-//   if (!classSubject) {
-//     throw new AppError("Class subject not found", 404);
-//   }
-
-//   const classRecord = await Class.findByPk(
-//     classSubject.classId
-//   );
-
-//   if (
-//     currentUser.role === "admin" &&
-//     classRecord.schoolId !== currentUser.schoolId
-//   ) {
-//     throw new AppError(
-//       "You are not allowed to activate this class subject",
-//       403
-//     );
-//   }
-
-//   await classSubject.update({
-//     status: "active",
-//   });
-
-//   return classSubject;
-// };
 
 
 // =====================================================

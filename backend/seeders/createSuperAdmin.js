@@ -30,7 +30,7 @@ const createSuperAdmin = async () => {
     const admin = await User.create({
       firstName: "Super",
       lastName: "Admin",
-      email: "ammalkhaalil@gmail.com",
+      email: "amaaalkhali@gmail.com",
       password: hashedPassword,
       role: "super_admin",
       isVerified: true,

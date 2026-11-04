@@ -1,4 +1,6 @@
+
 const { Sequelize } = require("sequelize");
+
 require("dotenv").config();
 
 const sequelize = new Sequelize(
@@ -10,8 +12,28 @@ const sequelize = new Sequelize(
     port: process.env.DB_PORT,
     dialect: "postgres",
     logging: false,
+
+    // Database connection pool configuration
+    pool: {
+      max: 10,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
   }
 );
+
+
+const logPoolStatus = () => {
+  const pool = sequelize.connectionManager.pool;
+
+  console.log("[DB POOL]", {
+    size: pool?.size,
+    available: pool?.available,
+    using: pool?.using,
+    waiting: pool?.waiting,
+  });
+};
 
 const connectDB = async () => {
   try {
@@ -29,13 +51,7 @@ const connectDB = async () => {
 
     require("../models");
 
-    // =========================
-    // SYNC DATABASE
-    // =========================
-
-    await sequelize.sync({ alter: true });  //Mere models aur database tables ko sync karo
-
-    console.log("Database synchronized successfully");
+    console.log("Models and associations loaded successfully");
   } catch (error) {
     console.error("Database connection failed:", error.message);
 

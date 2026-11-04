@@ -41,17 +41,7 @@ const Class = sequelize.define(
     // =========================
     // TEACHER
     // =========================
-    // Temporary class-level teacher relation.
-    //
-    // IMPORTANT:
-    // This is NOT unique anymore.
-    //
-    // Therefore:
-    // One teacher → many classes
-    //
-    // Later, when Subjects API is implemented,
-    // teacher assignment will move to a proper
-    // Class + Subject + Teacher junction model.
+    
     teacherId: {
       type: DataTypes.UUID,
       allowNull: true,

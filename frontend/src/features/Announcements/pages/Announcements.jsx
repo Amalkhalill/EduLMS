@@ -941,19 +941,38 @@ function Announcement() {
                   (_, index) => index + 1
                 ).map((page) => (
 
+                  // <button
+                  //   key={page}
+                  //   className={
+                  //     currentPage === page
+                  //       ? "active-page"
+                  //       : ""
+                  //   }
+                  //   onClick={() =>
+                  //     setCurrentPage(page)
+                  //   }
+                  // >
+                  //   {page}
+                  // </button>
+
                   <button
                     key={page}
+                    type="button"
                     className={
                       currentPage === page
                         ? "active-page"
                         : ""
                     }
-                    onClick={() =>
-                      setCurrentPage(page)
+                    aria-current={
+                      currentPage === page
+                        ? "page"
+                        : undefined
                     }
+                    onClick={() => setCurrentPage(page)}
                   >
                     {page}
                   </button>
+
 
                 ))}
 

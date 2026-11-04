@@ -1,7 +1,14 @@
+
+/* =========================
+   PAGE
+========================= */
+
 .page {
     width: 100%;
     padding: 32px;
     box-sizing: border-box;
+    background: var(--background, #f8fafc);
+    min-height: 100%;
 }
 
 /* =========================
@@ -20,13 +27,15 @@
     margin: 0 0 6px;
     font-size: 26px;
     font-weight: 700;
-    color: #0f172a;
+    line-height: 1.3;
+    color: var(--text-dark, #0f172a);
 }
 
 .header p {
     margin: 0;
     font-size: 14px;
-    color: #64748b;
+    line-height: 1.6;
+    color: var(--text-secondary, #64748b);
 }
 
 /* =========================
@@ -37,26 +46,47 @@
     min-height: 42px;
     padding: 0 18px;
 
-    background: #4f46e5;
-    border: 1px solid #4f46e5;
+    background: var(--primary-color, #4f46e5);
+    border: 1px solid var(--primary-color, #4f46e5);
     border-radius: 8px;
 
     color: #ffffff;
+    font-family: inherit;
     font-size: 14px;
     font-weight: 600;
 
     cursor: pointer;
+    white-space: nowrap;
 
     transition:
         background 0.2s ease,
         border-color 0.2s ease,
-        transform 0.2s ease;
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.createButton:hover {
-    background: #4338ca;
-    border-color: #4338ca;
+.createButton:hover:not(:disabled) {
+    background: var(--primary-hover, #4338ca);
+    border-color: var(--primary-hover, #4338ca);
     transform: translateY(-1px);
+    box-shadow: 0 4px 10px
+        color-mix(
+            in srgb,
+            var(--primary-color, #4f46e5) 20%,
+            transparent
+        );
+}
+
+.createButton:focus-visible {
+    outline: 2px solid var(--primary-color, #4f46e5);
+    outline-offset: 3px;
+}
+
+.createButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 /* =========================
@@ -71,7 +101,8 @@
     justify-content: center;
 
     font-size: 15px;
-    color: #64748b;
+    color: var(--text-secondary, #64748b);
+    text-align: center;
 }
 
 /* =========================
@@ -88,10 +119,35 @@
 
     color: #b91c1c;
     font-size: 14px;
+    line-height: 1.6;
 }
 
 /* =========================
-   RESPONSIVE
+   DARK THEME
+========================= */
+
+:global([data-theme="dark"]) .errorState {
+    background: #451a1a;
+    border-color: #7f1d1d;
+    color: #fecaca;
+}
+
+/* =========================
+   REDUCED MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .createButton {
+        transition: none;
+    }
+
+    .createButton:hover:not(:disabled) {
+        transform: none;
+    }
+}
+
+/* =========================
+   TABLET
 ========================= */
 
 @media (max-width: 768px) {
@@ -111,7 +167,15 @@
     .header h1 {
         font-size: 22px;
     }
+
+    .errorState {
+        margin: 20px;
+    }
 }
+
+/* =========================
+   MOBILE
+========================= */
 
 @media (max-width: 480px) {
     .page {
@@ -124,5 +188,20 @@
 
     .header h1 {
         font-size: 20px;
+    }
+
+    .header p {
+        font-size: 13px;
+    }
+
+    .loadingState {
+        min-height: 220px;
+        font-size: 14px;
+    }
+
+    .errorState {
+        margin: 12px 0;
+        padding: 14px;
+        font-size: 13px;
     }
 }

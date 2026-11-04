@@ -1,0 +1,33 @@
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+  color: var(--text-dark, #0f172a);
+  font-size: 14px;
+}
+
+.timer strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  color: var(--text-secondary, #64748b);
+  font-size: 12px;
+}
+
+.warning {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.danger {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}

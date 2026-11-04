@@ -1,3 +1,4 @@
+
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const School = require("../models/School");
@@ -42,18 +43,9 @@ const protect = async (req, res, next) => {
 
     req.user = user;
 
-    // ===============================================
-    // 3. CHECK SCHOOL STATUS
-    // ===============================================
-
     // Super Admin does not belong to a school
-    if (
-      user.role !== "super_admin" &&
-      user.schoolId
-    ) {
-      const school = await School.findByPk(
-        user.schoolId
-      );
+    if (user.role !== "super_admin" && user.schoolId) {
+      const school = await School.findByPk(user.schoolId);
 
       if (!school) {
         throw new AppError(
@@ -74,8 +66,6 @@ const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
-    // JWT errors should keep the existing
-    // "Invalid or expired token." behavior
     if (
       error.name === "JsonWebTokenError" ||
       error.name === "TokenExpiredError"

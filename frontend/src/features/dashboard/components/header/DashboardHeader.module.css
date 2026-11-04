@@ -21,16 +21,20 @@
 
   border-radius: var(--radius-lg);
 
-  background:
+  /* background:
     linear-gradient(
       135deg,
       #1d4ed8 0%,
       #2563eb 55%,
       #3b82f6 100%
-    );
+    this change ); */
+background: var(--primary-color);
+border-color: var(--primary-soft);
 
-  box-shadow:
-    0 10px 25px rgba(37, 99, 235, 0.16);
+  /* box-shadow:
+    0 10px 25px rgba(37, 99, 235, 0.16);  this change */
+    box-shadow: 0 10px 25px
+  color-mix(in srgb, var(--primary-color) 16%, transparent);
 
   box-sizing: border-box;
 }

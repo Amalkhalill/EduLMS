@@ -3,64 +3,54 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
+  min-width: 0;
 }
 
 .notification {
-  width: 100%;
-
   display: flex;
   align-items: flex-start;
   gap: 14px;
-
+  width: 100%;
+  box-sizing: border-box;
   padding: 18px;
-
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color, #e2e8f0);
   border-radius: 12px;
-
-  background: #ffffff;
-
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #1e293b);
   text-align: left;
-
   cursor: pointer;
-
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .notification:hover {
-  border-color: #cbd5e1;
+  border-color: var(--primary-color, #4f46e5);
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-/* ============================================
-   UNREAD
-============================================ */
-
-.unread {
-  background: #f8faff;
-  border-color: #c7d2fe;
+.notification:focus-visible {
+  outline: 2px solid var(--primary-color, #4f46e5);
+  outline-offset: 3px;
 }
 
-/* ============================================
-   ICON
-============================================ */
+/* UNREAD */
+
+.unread {
+  background: var(--primary-light, #f8faff);
+  border-color: var(--primary-soft, #c7d2fe);
+}
+
+/* ICON */
 
 .iconWrapper {
-  flex-shrink: 0;
-
-  width: 42px;
-  height: 42px;
-
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
-
-  background: #eef2ff;
-  color: #4f46e5;
+  background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
 }
 
 .iconWrapper svg {
@@ -68,9 +58,7 @@
   height: 22px;
 }
 
-/* ============================================
-   CONTENT
-============================================ */
+/* CONTENT */
 
 .content {
   flex: 1;
@@ -85,116 +73,103 @@
 
 .titleRow h3 {
   margin: 0;
-
-  color: #0f172a;
-
+  color: var(--text-dark, #0f172a);
   font-size: 15px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .content p {
   margin: 6px 0 8px;
-
-  color: #64748b;
-
+  color: var(--text-secondary, #64748b);
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-/* ============================================
-   UNREAD DOT
-============================================ */
+/* UNREAD DOT */
 
 .unreadDot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
-
-  flex-shrink: 0;
-
   border-radius: 50%;
-
-  background: #4f46e5;
+  background: var(--primary-color, #4f46e5);
 }
 
-/* ============================================
-   DATE
-============================================ */
+/* DATE */
 
 .date {
   display: block;
-
-  color: #94a3b8;
-
+  color: var(--text-muted, #94a3b8);
   font-size: 12px;
 }
 
-/* ============================================
-   EMPTY STATE
-============================================ */
+/* EMPTY STATE */
 
 .empty {
-  min-height: 280px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
-  padding: 40px;
-
-  border: 1px dashed #cbd5e1;
+  min-height: 280px;
+  padding: 40px 20px;
+  border: 1px dashed var(--border-color, #cbd5e1);
   border-radius: 12px;
-
+  background: var(--surface, #ffffff);
   text-align: center;
 }
 
 .emptyIcon {
   width: 48px;
   height: 48px;
-
   margin-bottom: 12px;
-
-  color: #94a3b8;
+  color: var(--text-muted, #94a3b8);
 }
 
 .empty h3 {
   margin: 0 0 6px;
-
-  color: #334155;
-
+  color: var(--text-dark, #334155);
   font-size: 16px;
 }
 
 .empty p {
   margin: 0;
-
-  color: #64748b;
-
+  color: var(--text-secondary, #64748b);
   font-size: 14px;
+  line-height: 1.5;
 }
 
-/* ============================================
-   LOADING
-============================================ */
+/* LOADING */
 
 .message {
-  padding: 40px;
-
-  color: #64748b;
-
+  padding: 40px 20px;
+  color: var(--text-secondary, #64748b);
   text-align: center;
-
   font-size: 14px;
 }
 
-/* ============================================
-   RESPONSIVE
-============================================ */
+/* DARK THEME */
+
+:global([data-theme="dark"]) .notification {
+  box-shadow: none;
+}
+
+:global([data-theme="dark"]) .notification:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+:global([data-theme="dark"]) .unread {
+  background: var(--primary-light, #26364d);
+  border-color: var(--primary-soft, #334155);
+}
+
+/* RESPONSIVE */
 
 @media (max-width: 600px) {
   .notification {
-    padding: 14px;
     gap: 10px;
+    padding: 14px;
   }
 
   .iconWrapper {
@@ -208,5 +183,10 @@
 
   .content p {
     font-size: 13px;
+  }
+
+  .empty {
+    min-height: 240px;
+    padding: 28px 16px;
   }
 }

@@ -4,14 +4,27 @@ const Class = require("./Class");
 const Subject = require("./Subject");
 const ClassSubject = require("./ClassSubject");
 const StudentSubject = require("./StudentSubject");
-const Assignment = require("./Assignment")
-const AssignmentAttachment = require("./AssignmentAttachment");
 const Notification = require("./Notification");
-const Announcement= require("./Announcement");
-const Submission =require("./submission")
+const Announcement = require("./Announcement");
 const DemoRequest = require("./DemoRequest");
-const SubmissionAttachment = require("./SubmissionAttachment");
 const ContactMessage = require("./ContactMessage");
+const PlatformBranding = require("./PlatformBranding");
+
+//assesment imports 
+const Assessment = require("./Assessment");
+const AssessmentTarget = require("./AssessmentTarget");
+const AssessmentQuestion = require("./AssessmentQuestion");
+const AssessmentQuestionOption = require("./AssessmentQuestionOption");
+const AssessmentAttachment = require("./AssessmentAttachment");
+const ProjectGroup = require("./ProjectGroup");
+const ProjectGroupMember = require("./ProjectGroupMember");
+const AssessmentSubmission = require("./AssessmentSubmission");
+const AssessmentAnswer = require("./AssessmentAnswer");
+const SubmissionFile = require("./SubmissionFile");
+const SubmissionContribution = require("./SubmissionContribution");
+const AssessmentResult = require("./AssessmentResult");
+
+
 
 // =====================================================
 // SCHOOL → USERS
@@ -54,6 +67,8 @@ School.belongsTo(User, {
   foreignKey: "createdBy",
   as: "creator",
 });
+
+
 
 // =====================================================
 // TEACHER → MANY CLASSES
@@ -175,36 +190,6 @@ StudentSubject.belongsTo(ClassSubject, {
 
 
 
-// =====================================================
-// CLASS SUBJECT → ASSIGNMENTS
-// =====================================================
-
-ClassSubject.hasMany(Assignment, {
-  foreignKey: "classSubjectId",
-  as: "assignments",
-});
-
-Assignment.belongsTo(ClassSubject, {
-  foreignKey: "classSubjectId",
-  as: "classSubject",
-});
-
-// =====================================================
-// ASSIGNMENT → ATTACHMENTS
-// =====================================================
-
-Assignment.hasMany(AssignmentAttachment, {
-  foreignKey: "assignmentId",
-  as: "attachments",
-});
-
-AssignmentAttachment.belongsTo(Assignment, {
-  foreignKey: "assignmentId",
-  as: "assignment",
-});
-
-
-
 
 // =====================================================
 //      User → Notifications
@@ -266,47 +251,474 @@ Announcement.belongsTo(Class, {
 
 
 
+
+
+   //      ASSESSMENT MODULE ASSOCIATIONS
+
+
 // =====================================================
-// ASSIGNMENT → SUBMISSIONS
+// SCHOOL → ASSESSMENTS
 // =====================================================
 
-Assignment.hasMany(Submission, {
-  foreignKey: "assignmentId",
-  as: "submissions",
+School.hasMany(Assessment, {
+  foreignKey: "schoolId",
+  as: "assessments",
+  onDelete: "RESTRICT",
 });
 
-Submission.belongsTo(Assignment, {
-  foreignKey: "assignmentId",
-  as: "assignment",
+Assessment.belongsTo(School, {
+  foreignKey: "schoolId",
+  as: "school",
 });
 
 // =====================================================
-// USER → SUBMISSIONS
+// CLASS SUBJECT → ASSESSMENTS
+// =====================================================
+//
+// ClassSubject already links class + subject + teacher,
+// so an assessment only needs classSubjectId.
+//
+
+ClassSubject.hasMany(Assessment, {
+  foreignKey: "classSubjectId",
+  as: "assessments",
+  onDelete: "RESTRICT",
+});
+
+Assessment.belongsTo(ClassSubject, {
+  foreignKey: "classSubjectId",
+  as: "classSubject",
+});
+
+// =====================================================
+// USER → CREATED ASSESSMENTS
 // =====================================================
 
-User.hasMany(Submission, {
+User.hasMany(Assessment, {
+  foreignKey: "createdBy",
+  as: "createdAssessments",
+  onDelete: "RESTRICT",
+});
+
+Assessment.belongsTo(User, {
+  foreignKey: "createdBy",
+  as: "creator",
+});
+
+// =====================================================
+// ASSESSMENT → TARGETS (students / groups)
+// =====================================================
+
+Assessment.hasMany(AssessmentTarget, {
+  foreignKey: "assessmentId",
+  as: "targets",
+  onDelete: "CASCADE",
+});
+
+AssessmentTarget.belongsTo(Assessment, {
+  foreignKey: "assessmentId",
+  as: "assessment",
+});
+
+User.hasMany(AssessmentTarget, {
   foreignKey: "studentId",
-  as: "submissions",
+  as: "assessmentTargets",
+  onDelete: "CASCADE",
 });
 
-Submission.belongsTo(User, {
+AssessmentTarget.belongsTo(User, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+ProjectGroup.hasMany(AssessmentTarget, {
+  foreignKey: "groupId",
+  as: "assessmentTargets",
+  onDelete: "CASCADE",
+});
+
+AssessmentTarget.belongsTo(ProjectGroup, {
+  foreignKey: "groupId",
+  as: "group",
+});
+
+// =====================================================
+// ASSESSMENT → QUESTIONS
+// =====================================================
+
+Assessment.hasMany(AssessmentQuestion, {
+  foreignKey: "assessmentId",
+  as: "questions",
+  onDelete: "CASCADE",
+});
+
+AssessmentQuestion.belongsTo(Assessment, {
+  foreignKey: "assessmentId",
+  as: "assessment",
+});
+
+// =====================================================
+// QUESTION → OPTIONS
+// =====================================================
+
+AssessmentQuestion.hasMany(AssessmentQuestionOption, {
+  foreignKey: "questionId",
+  as: "options",
+  onDelete: "CASCADE",
+});
+
+AssessmentQuestionOption.belongsTo(AssessmentQuestion, {
+  foreignKey: "questionId",
+  as: "question",
+});
+
+// =====================================================
+// ASSESSMENT → ATTACHMENTS
+// =====================================================
+
+Assessment.hasMany(AssessmentAttachment, {
+  foreignKey: "assessmentId",
+  as: "attachments",
+  onDelete: "CASCADE",
+});
+
+AssessmentAttachment.belongsTo(Assessment, {
+  foreignKey: "assessmentId",
+  as: "assessment",
+});
+
+// Attachment that belongs to one question
+AssessmentQuestion.hasMany(AssessmentAttachment, {
+  foreignKey: "questionId",
+  as: "attachments",
+  onDelete: "CASCADE",
+});
+
+AssessmentAttachment.belongsTo(AssessmentQuestion, {
+  foreignKey: "questionId",
+  as: "question",
+});
+
+User.hasMany(AssessmentAttachment, {
+  foreignKey: "uploadedBy",
+  as: "uploadedAssessmentAttachments",
+  onDelete: "RESTRICT",
+});
+
+AssessmentAttachment.belongsTo(User, {
+  foreignKey: "uploadedBy",
+  as: "uploader",
+});
+
+// =====================================================
+// PROJECT GROUPS
+// =====================================================
+
+School.hasMany(ProjectGroup, {
+  foreignKey: "schoolId",
+  as: "projectGroups",
+  onDelete: "RESTRICT",
+});
+
+ProjectGroup.belongsTo(School, {
+  foreignKey: "schoolId",
+  as: "school",
+});
+
+ClassSubject.hasMany(ProjectGroup, {
+  foreignKey: "classSubjectId",
+  as: "projectGroups",
+  onDelete: "RESTRICT",
+});
+
+ProjectGroup.belongsTo(ClassSubject, {
+  foreignKey: "classSubjectId",
+  as: "classSubject",
+});
+
+User.hasMany(ProjectGroup, {
+  foreignKey: "createdBy",
+  as: "createdProjectGroups",
+  onDelete: "RESTRICT",
+});
+
+ProjectGroup.belongsTo(User, {
+  foreignKey: "createdBy",
+  as: "creator",
+});
+
+User.hasMany(ProjectGroup, {
+  foreignKey: "leaderId",
+  as: "ledProjectGroups",
+  onDelete: "SET NULL",
+});
+
+ProjectGroup.belongsTo(User, {
+  foreignKey: "leaderId",
+  as: "leader",
+});
+
+// =====================================================
+// PROJECT GROUP → MEMBERS
+// =====================================================
+
+ProjectGroup.hasMany(ProjectGroupMember, {
+  foreignKey: "groupId",
+  as: "members",
+  onDelete: "CASCADE",
+});
+
+ProjectGroupMember.belongsTo(ProjectGroup, {
+  foreignKey: "groupId",
+  as: "group",
+});
+
+User.hasMany(ProjectGroupMember, {
+  foreignKey: "studentId",
+  as: "groupMemberships",
+  onDelete: "CASCADE",
+});
+
+ProjectGroupMember.belongsTo(User, {
   foreignKey: "studentId",
   as: "student",
 });
 
 // =====================================================
-// SUBMISSION → ATTACHMENTS
+// ASSESSMENT → SUBMISSIONS
 // =====================================================
 
-Submission.hasMany(SubmissionAttachment, {
-  foreignKey: "submissionId",
-  as: "attachments",
+School.hasMany(AssessmentSubmission, {
+  foreignKey: "schoolId",
+  as: "assessmentSubmissions",
+  onDelete: "RESTRICT",
 });
 
-SubmissionAttachment.belongsTo(Submission, {
+AssessmentSubmission.belongsTo(School, {
+  foreignKey: "schoolId",
+  as: "school",
+});
+
+Assessment.hasMany(AssessmentSubmission, {
+  foreignKey: "assessmentId",
+  as: "submissions",
+  onDelete: "RESTRICT",
+});
+
+AssessmentSubmission.belongsTo(Assessment, {
+  foreignKey: "assessmentId",
+  as: "assessment",
+});
+
+User.hasMany(AssessmentSubmission, {
+  foreignKey: "studentId",
+  as: "assessmentSubmissions",
+  onDelete: "CASCADE",
+});
+
+AssessmentSubmission.belongsTo(User, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+ProjectGroup.hasMany(AssessmentSubmission, {
+  foreignKey: "groupId",
+  as: "submissions",
+  onDelete: "RESTRICT",
+});
+
+AssessmentSubmission.belongsTo(ProjectGroup, {
+  foreignKey: "groupId",
+  as: "group",
+});
+
+// =====================================================
+// SUBMISSION → ANSWERS
+// =====================================================
+
+AssessmentSubmission.hasMany(AssessmentAnswer, {
+  foreignKey: "submissionId",
+  as: "answers",
+  onDelete: "CASCADE",
+});
+
+AssessmentAnswer.belongsTo(AssessmentSubmission, {
   foreignKey: "submissionId",
   as: "submission",
 });
+
+// RESTRICT: a question with student answers cannot be deleted
+AssessmentQuestion.hasMany(AssessmentAnswer, {
+  foreignKey: "questionId",
+  as: "answers",
+  onDelete: "RESTRICT",
+});
+
+AssessmentAnswer.belongsTo(AssessmentQuestion, {
+  foreignKey: "questionId",
+  as: "question",
+});
+
+User.hasMany(AssessmentAnswer, {
+  foreignKey: "gradedBy",
+  as: "gradedAssessmentAnswers",
+  onDelete: "SET NULL",
+});
+
+AssessmentAnswer.belongsTo(User, {
+  foreignKey: "gradedBy",
+  as: "grader",
+});
+
+// =====================================================
+// SUBMISSION → FILES
+// =====================================================
+
+AssessmentSubmission.hasMany(SubmissionFile, {
+  foreignKey: "submissionId",
+  as: "files",
+  onDelete: "CASCADE",
+});
+
+SubmissionFile.belongsTo(AssessmentSubmission, {
+  foreignKey: "submissionId",
+  as: "submission",
+});
+
+AssessmentQuestion.hasMany(SubmissionFile, {
+  foreignKey: "questionId",
+  as: "submissionFiles",
+  onDelete: "SET NULL",
+});
+
+SubmissionFile.belongsTo(AssessmentQuestion, {
+  foreignKey: "questionId",
+  as: "question",
+});
+
+User.hasMany(SubmissionFile, {
+  foreignKey: "uploadedBy",
+  as: "uploadedSubmissionFiles",
+  onDelete: "RESTRICT",
+});
+
+SubmissionFile.belongsTo(User, {
+  foreignKey: "uploadedBy",
+  as: "uploader",
+});
+
+// =====================================================
+// SUBMISSION → CONTRIBUTIONS (group projects)
+// =====================================================
+
+AssessmentSubmission.hasMany(SubmissionContribution, {
+  foreignKey: "submissionId",
+  as: "contributions",
+  onDelete: "CASCADE",
+});
+
+SubmissionContribution.belongsTo(AssessmentSubmission, {
+  foreignKey: "submissionId",
+  as: "submission",
+});
+
+User.hasMany(SubmissionContribution, {
+  foreignKey: "studentId",
+  as: "submissionContributions",
+  onDelete: "CASCADE",
+});
+
+SubmissionContribution.belongsTo(User, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+User.hasMany(SubmissionContribution, {
+  foreignKey: "declaredBy",
+  as: "declaredContributions",
+  onDelete: "RESTRICT",
+});
+
+SubmissionContribution.belongsTo(User, {
+  foreignKey: "declaredBy",
+  as: "declarer",
+});
+
+// =====================================================
+// RESULTS
+// =====================================================
+
+School.hasMany(AssessmentResult, {
+  foreignKey: "schoolId",
+  as: "assessmentResults",
+  onDelete: "RESTRICT",
+});
+
+AssessmentResult.belongsTo(School, {
+  foreignKey: "schoolId",
+  as: "school",
+});
+
+Assessment.hasMany(AssessmentResult, {
+  foreignKey: "assessmentId",
+  as: "results",
+  onDelete: "RESTRICT",
+});
+
+AssessmentResult.belongsTo(Assessment, {
+  foreignKey: "assessmentId",
+  as: "assessment",
+});
+
+AssessmentSubmission.hasMany(AssessmentResult, {
+  foreignKey: "submissionId",
+  as: "results",
+  onDelete: "CASCADE",
+});
+
+AssessmentResult.belongsTo(AssessmentSubmission, {
+  foreignKey: "submissionId",
+  as: "submission",
+});
+
+User.hasMany(AssessmentResult, {
+  foreignKey: "studentId",
+  as: "assessmentResults",
+  onDelete: "CASCADE",
+});
+
+AssessmentResult.belongsTo(User, {
+  foreignKey: "studentId",
+  as: "student",
+});
+
+User.hasMany(AssessmentResult, {
+  foreignKey: "gradedBy",
+  as: "gradedAssessmentResults",
+  onDelete: "SET NULL",
+});
+
+AssessmentResult.belongsTo(User, {
+  foreignKey: "gradedBy",
+  as: "grader",
+});
+
+User.hasMany(AssessmentResult, {
+  foreignKey: "releasedBy",
+  as: "releasedAssessmentResults",
+  onDelete: "SET NULL",
+});
+
+AssessmentResult.belongsTo(User, {
+  foreignKey: "releasedBy",
+  as: "releaser",
+});
+
+
+
+
+
+
 
 // =====================================================
 // EXPORT MODELS
@@ -315,17 +727,28 @@ SubmissionAttachment.belongsTo(Submission, {
 module.exports = {
   User,
   School,
+  PlatformBranding,
   Class,
   Subject,
   ClassSubject,
   StudentSubject,
-  Assignment,
-  AssignmentAttachment,
-  Submission,
-  SubmissionAttachment,
   Notification,
   Announcement,
   DemoRequest,
   ContactMessage,
+  // assessment exports 
+  Assessment,
+  AssessmentTarget,
+  AssessmentQuestion,
+  AssessmentQuestionOption,
+  AssessmentAttachment,
+  ProjectGroup,
+  ProjectGroupMember,
+  AssessmentSubmission,
+  AssessmentAnswer,
+  SubmissionFile,
+  SubmissionContribution,
+  AssessmentResult
+  
 };
 

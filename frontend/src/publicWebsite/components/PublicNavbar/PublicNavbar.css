@@ -158,6 +158,25 @@
   width: 100%;
 }
 
+
+
+/* Show underline on hover OR on the active page */
+.public-navbar__link:hover::after,
+.public-navbar__link.active::after {
+  width: 100%;
+}
+ 
+/* Active link color */
+.public-navbar__link.active {
+  color: #a5b4fc;
+}
+
+/* Active link when navbar has scrolled */
+.public-navbar--scrolled .public-navbar__link.active {
+  color: #4f46e5;
+}
+
+
 /* =========================================
    SCROLLED NAV LINKS
 ========================================= */

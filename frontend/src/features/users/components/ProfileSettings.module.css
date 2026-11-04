@@ -1,25 +1,39 @@
+
 /* ============================================
    CONTAINER
 ============================================ */
 
 .container {
+  --profile-bg: var(--background, #f8fafc);
+  --profile-card: var(--surface, #ffffff);
+  --profile-text: var(--text-primary, #0f172a);
+  --profile-muted: var(--text-secondary, #64748b);
+  --profile-border: var(--border-color, #e5e7eb);
+  --profile-primary: var(--primary-color, #4f46e5);
+  --profile-primary-hover: var(--primary-hover, #4338ca);
+  --profile-primary-light: var(--primary-light, #eef2ff);
+  --profile-primary-soft: var(--primary-soft, #eef2ff);
+
   width: 100%;
   max-width: 1100px;
-
   margin: 0 auto;
-
-  background: #ffffff;
-
-  border: 1px solid #e5e7eb;
-
+  background: var(--profile-card);
+  color: var(--profile-text);
+  border: 1px solid var(--profile-border);
   border-radius: 16px;
-
   overflow: hidden;
-
-  box-shadow:
-    0 4px 20px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
+.container *,
+.container *::before,
+.container *::after {
+  box-sizing: border-box;
+}
 
 /* ============================================
    BANNER SECTION
@@ -29,52 +43,39 @@
   position: relative;
 }
 
-
 /* ============================================
    BANNER
 ============================================ */
 
 .banner {
   height: 190px;
-
   position: relative;
 
-  background:
-    linear-gradient(
-      135deg,
-      #4f46e5,
-      #6366f1,
-      #818cf8
-    );
+  background: linear-gradient(
+    135deg,
+    var(--profile-primary),
+    var(--profile-primary-hover)
+  );
 
   display: flex;
-
   align-items: center;
-
   padding: 0 40px;
 }
-
 
 .bannerOverlay {
   color: #ffffff;
 }
 
-
 .bannerOverlay p {
   margin: 0 0 6px;
-
   font-size: 24px;
-
   font-weight: 700;
 }
 
-
 .bannerOverlay span {
   font-size: 14px;
-
-  opacity: 0.85;
+  opacity: 0.9;
 }
-
 
 /* ============================================
    AVATAR
@@ -82,93 +83,60 @@
 
 .avatarContainer {
   position: absolute;
-
   left: 40px;
-
   bottom: -55px;
-
   width: 110px;
-
   height: 110px;
-
   padding: 5px;
-
-  background: #ffffff;
-
+  background: var(--profile-card);
   border-radius: 50%;
-
-  box-shadow:
-    0 8px 20px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
 }
-
 
 .avatar {
   width: 100%;
-
   height: 100%;
-
   border-radius: 50%;
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
 
-  background:
-    linear-gradient(
-      135deg,
-      #4f46e5,
-      #7c3aed
-    );
+  background: linear-gradient(
+    135deg,
+    var(--profile-primary),
+    var(--profile-primary-hover)
+  );
 
   color: #ffffff;
-
   font-size: 32px;
-
   font-weight: 700;
-
   letter-spacing: 1px;
-
   text-transform: uppercase;
 }
-
 
 /* ============================================
    PROFILE INFORMATION
 ============================================ */
 
 .profileInfo {
-  padding:
-
-    70px 40px 25px;
-
-  border-bottom:
-    1px solid #e5e7eb;
+  padding: 70px 40px 25px;
+  border-bottom: 1px solid var(--profile-border);
+  background: var(--profile-card);
 }
-
 
 .profileInfo h2 {
   margin: 0 0 7px;
-
-  color: #0f172a;
-
+  color: var(--profile-text);
   font-size: 23px;
-
   font-weight: 700;
 }
 
-
 .profileInfo p {
   margin: 0;
-
-  color: #64748b;
-
+  color: var(--profile-muted);
   font-size: 14px;
-
   text-transform: capitalize;
 }
-
 
 /* ============================================
    FORM
@@ -176,14 +144,11 @@
 
 .form {
   padding: 32px 40px 40px;
-
   display: flex;
-
   flex-direction: column;
-
   gap: 22px;
+  background: var(--profile-card);
 }
-
 
 /* ============================================
    ROW
@@ -191,13 +156,9 @@
 
 .row {
   display: grid;
-
-  grid-template-columns:
-    repeat(2, minmax(0, 1fr));
-
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
-
 
 /* ============================================
    FORM GROUP
@@ -206,17 +167,14 @@
 .formGroup,
 .formGroupFull {
   display: flex;
-
   flex-direction: column;
-
   gap: 8px;
+  min-width: 0;
 }
-
 
 .formGroupFull {
   width: 100%;
 }
-
 
 /* ============================================
    LABEL
@@ -224,13 +182,10 @@
 
 .formGroup label,
 .formGroupFull label {
-  color: #334155;
-
+  color: var(--profile-text);
   font-size: 13px;
-
   font-weight: 600;
 }
-
 
 /* ============================================
    INPUT
@@ -239,33 +194,28 @@
 .formGroup input,
 .formGroupFull input {
   width: 100%;
-
   height: 46px;
-
   padding: 0 14px;
-
-  border:
-    1px solid #dbe1ea;
-
+  border: 1px solid var(--profile-border);
   border-radius: 9px;
-
   outline: none;
-
-  background: #ffffff;
-
-  color: #0f172a;
-
+  background: var(--profile-card);
+  color: var(--profile-text);
   font-size: 14px;
-
   font-family: inherit;
 
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
-
-  box-sizing: border-box;
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
+.formGroup input:disabled,
+.formGroupFull input:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
 
 /* ============================================
    INPUT FOCUS
@@ -273,13 +223,10 @@
 
 .formGroup input:focus,
 .formGroupFull input:focus {
-  border-color: #4f46e5;
-
-  box-shadow:
-    0 0 0 3px
-    rgba(79, 70, 229, 0.1);
+  border-color: var(--profile-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--profile-primary) 14%, transparent);
 }
-
 
 /* ============================================
    PLACEHOLDER
@@ -287,9 +234,9 @@
 
 .formGroup input::placeholder,
 .formGroupFull input::placeholder {
-  color: #94a3b8;
+  color: var(--profile-muted);
+  opacity: 0.8;
 }
-
 
 /* ============================================
    ROLE BADGE
@@ -297,22 +244,14 @@
 
 .roleBadge {
   width: fit-content;
-
   padding: 9px 16px;
-
   border-radius: 8px;
-
-  background: #eef2ff;
-
-  color: #4f46e5;
-
+  background: var(--profile-primary-light);
+  color: var(--profile-primary);
   font-size: 13px;
-
   font-weight: 600;
-
   text-transform: capitalize;
 }
-
 
 /* ============================================
    BUTTON
@@ -320,152 +259,196 @@
 
 .buttonContainer {
   display: flex;
-
   justify-content: flex-end;
-
   padding-top: 8px;
 }
 
-
 .saveButton {
   min-width: 150px;
-
-  height: 46px;
-
+  min-height: 46px;
   padding: 0 22px;
-
   border: none;
-
   border-radius: 9px;
-
-  background: #4f46e5;
-
+  background: var(--profile-primary);
   color: #ffffff;
-
   font-size: 14px;
-
   font-weight: 600;
-
   cursor: pointer;
 
   transition:
-    background 0.2s ease,
+    background-color 0.2s ease,
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-
-.saveButton:hover {
-  background: #4338ca;
-
+.saveButton:hover:not(:disabled) {
+  background: var(--profile-primary-hover);
   transform: translateY(-1px);
-
-  box-shadow:
-    0 6px 14px
-    rgba(79, 70, 229, 0.2);
+  box-shadow: 0 6px 14px
+    color-mix(in srgb, var(--profile-primary) 20%, transparent);
 }
 
-
-.saveButton:active {
+.saveButton:active:not(:disabled) {
   transform: translateY(0);
 }
 
+.saveButton:focus-visible {
+  outline: 2px solid var(--profile-primary);
+  outline-offset: 3px;
+}
+
+.saveButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* ============================================
+   DARK MODE
+============================================ */
+
+[data-theme="dark"] .container {
+  --profile-bg: var(--background, #0f172a);
+  --profile-card: var(--surface, #1e293b);
+  --profile-text: var(--text-primary, #f8fafc);
+  --profile-muted: var(--text-secondary, #cbd5e1);
+  --profile-border: var(--border-color, #334155);
+
+  background: var(--profile-card);
+  color: var(--profile-text);
+  border-color: var(--profile-border);
+}
+
+[data-theme="dark"] .container .profileInfo,
+[data-theme="dark"] .container .form {
+  background: var(--profile-card);
+}
+
+[data-theme="dark"] .container .profileInfo h2,
+[data-theme="dark"] .container .formGroup label,
+[data-theme="dark"] .container .formGroupFull label {
+  color: var(--profile-text);
+}
+
+[data-theme="dark"] .container .profileInfo p {
+  color: var(--profile-muted);
+}
+
+[data-theme="dark"] .container .profileInfo {
+  border-bottom-color: var(--profile-border);
+}
+
+[data-theme="dark"] .container .avatarContainer {
+  background: var(--profile-card);
+}
+
+[data-theme="dark"] .container .formGroup input,
+[data-theme="dark"] .container .formGroupFull input {
+  background: var(--profile-card);
+  color: var(--profile-text);
+  border-color: var(--profile-border);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .container .formGroup input::placeholder,
+[data-theme="dark"] .container .formGroupFull input::placeholder {
+  color: var(--profile-muted);
+}
+
+[data-theme="dark"] .container .roleBadge {
+  background: var(--profile-primary-light);
+  color: var(--profile-primary);
+}
+
+[data-theme="dark"] .container .bannerOverlay {
+  color: #ffffff;
+}
 
 /* ============================================
    TABLET
 ============================================ */
 
 @media (max-width: 768px) {
-
   .banner {
     height: 170px;
-
     padding: 0 25px;
   }
-
 
   .avatarContainer {
     left: 25px;
   }
 
-
   .profileInfo {
-    padding:
-      70px 25px 25px;
+    padding: 70px 25px 25px;
   }
-
 
   .form {
-    padding:
-      28px 25px 32px;
+    padding: 28px 25px 32px;
   }
-
 
   .row {
     grid-template-columns: 1fr;
   }
-
 }
-
 
 /* ============================================
    MOBILE
 ============================================ */
 
 @media (max-width: 500px) {
-
   .container {
     border-radius: 12px;
   }
 
-
   .banner {
     height: 150px;
-
     padding: 0 18px;
   }
-
 
   .bannerOverlay p {
     font-size: 20px;
   }
 
-
   .avatarContainer {
     width: 95px;
-
     height: 95px;
-
     left: 18px;
-
     bottom: -48px;
   }
-
 
   .avatar {
     font-size: 27px;
   }
 
-
   .profileInfo {
-    padding:
-      60px 18px 22px;
+    padding: 60px 18px 22px;
   }
 
+  .profileInfo h2 {
+    font-size: 21px;
+    overflow-wrap: anywhere;
+  }
 
   .form {
-    padding:
-      25px 18px 28px;
+    padding: 25px 18px 28px;
   }
-
 
   .buttonContainer {
     width: 100%;
   }
 
-
   .saveButton {
     width: 100%;
   }
+}
 
+/* ============================================
+   REDUCED MOTION ACCESSIBILITY
+============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .container *,
+  .container *::before,
+  .container *::after {
+    transition: none !important;
+  }
 }

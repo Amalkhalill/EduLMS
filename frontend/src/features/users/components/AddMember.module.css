@@ -7,7 +7,8 @@
 
   min-height: calc(100vh - 80px);
 
-  background: #f7f8fc;
+  background: var(--background, #f7f8fc);
+  /* this  cahnge  */
 
   padding: 40px;
 
@@ -32,9 +33,11 @@
 
   max-width: 700px;
 
-  background: #ffffff;
+  /* background: #ffffff;
 
-  border: 1px solid #e5e7eb;
+  border: 1px solid #e5e7eb;  this chnage */
+  background: var(--surface, #ffffff);
+border: 1px solid var(--border-color, #e5e7eb);
 
   border-radius: 14px;
 
@@ -48,13 +51,13 @@
 
 
 /* =====================================================
-   HEADER
+   HEADER    
 ===================================================== */
 
 .addMemberCard h1 {
   margin: 0 0 8px;
 
-  color: #111827;
+  color: var(--text-dark, #111827);
 
   font-size: 28px;
 
@@ -66,7 +69,7 @@
 .addMemberCard > p {
   margin: 0 0 30px;
 
-  color: #6b7280;
+  color: var(--text-secondary, #6b7280);
 
   font-size: 14px;
 
@@ -100,7 +103,7 @@
 }
 
 .formGroup label {
-  color: #374151;
+ color: var(--text-primary, #374151);
 
   font-size: 13px;
 
@@ -117,39 +120,54 @@
 
   box-sizing: border-box;
 
-  border: 1px solid #d1d5db;
-
   border-radius: 8px;
 
-  background: #ffffff;
-
-  color: #111827;
+  background: var(--surface, #ffffff);
+  color: var(--text-primary, #111827);
+  border: 1px solid var(--border-color, #d1d5db);
 
   font-size: 14px;
 
   outline: none;
 
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background 0.2s ease;
+   transition:
+  border-color 0.2s ease,
+  box-shadow 0.2s ease,
+  background 0.2s ease;
 }
 
 .formGroup input::placeholder {
-  color: #9ca3af;
+    color: var(--text-muted, #9ca3af);
+     opacity: 1;
 }
 
 .formGroup input:hover,
 .formGroup select:hover {
-  border-color: #9ca3af;
+  border: var(--text-muted, #9ca3af);
+  
+}
+/* Dropdown options */
+.formGroup select option {
+  background-color: var(--surface, #ffffff);
+  color: var(--text-primary, #111827);
+}
+
+/* Selected option */
+.formGroup select option:checked {
+  background-color: var(--primary-color, #4f46e5);
+  color: #ffffff;
+}
+
+.formGroup select option:hover,
+.formGroup select option:focus {
+  background-color: var(--primary-color, #4f46e5);
+  color: #ffffff;
 }
 
 .formGroup input:focus,
 .formGroup select:focus {
-  border-color: #4f46e5;
-
-  box-shadow:
-    0 0 0 3px rgba(79, 70, 229, 0.1);
+  border-color: var(--primary-color, #4f46e5);
+  box-shadow: 0 0 0 3px var(--primary-light, #eef2ff);
 }
 
 
@@ -168,7 +186,7 @@
 
   border-radius: 8px;
 
-  background: #4f46e5;
+background: var(--primary-color, #4f46e5);
 
   color: #ffffff;
 
@@ -185,7 +203,7 @@
 }
 
 .submitButton:hover {
-  background: #4338ca;
+  background: var(--primary-color,#4338ca);
 
   box-shadow:
     0 5px 14px rgba(79, 70, 229, 0.2);

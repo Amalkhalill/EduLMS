@@ -42,10 +42,12 @@ const markNotificationAsRead = asyncHandler(
 
 const getUnreadNotificationsCount = asyncHandler(
     async (req, res) => {
+        const startTime = Date.now();
         const unreadCount =
             await getUnreadNotificationsCountService(
                 req.user
             );
+       
 
         res.status(200).json({
             success: true,

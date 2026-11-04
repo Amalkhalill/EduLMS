@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 
 import {
@@ -9,16 +10,15 @@ import {
   FaChevronDown,
 } from "react-icons/fa";
 
+import { useNavigate } from "react-router-dom";
 import styles from "./ProfileDropdown.module.css";
 
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../auth/context/AuthContext";
 
 export default function ProfileDropdown() {
   const [open, setOpen] = useState(false);
 
   const dropdownRef = useRef(null);
-
   const navigate = useNavigate();
 
   const { logout, user } = useAuth();
@@ -26,11 +26,7 @@ export default function ProfileDropdown() {
   const userInitial =
     user?.firstName?.charAt(0).toUpperCase() || "U";
 
-
-  /* ============================================
-     CLOSE WHEN CLICKING OUTSIDE
-  ============================================ */
-
+  // Close dropdown when clicking outside it.
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -51,51 +47,30 @@ export default function ProfileDropdown() {
     };
   }, []);
 
-
-  /* ============================================
-     LOGOUT
-  ============================================ */
-
+  // Preserve existing logout behavior.
   const handleLogout = async () => {
     await logout();
-
     navigate("/login");
   };
-
-
-  /* ============================================
-     ROLE LABEL
-  ============================================ */
 
   const roleLabel = user?.role
     ?.replace(/_/g, " ")
     .replace(/\b\w/g, (char) => char.toUpperCase());
 
-
   return (
-    <div
-      className={styles.userContainer}
-      ref={dropdownRef}
-    >
-
-      {/* ========================================
-          PROFILE BUTTON
-      ======================================== */}
-
+    <div className={styles.userContainer} ref={dropdownRef}>
+      {/* Profile button */}
       <button
         type="button"
         className={styles.profileButton}
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Open profile menu"
         aria-expanded={open}
+        aria-haspopup="true"
       >
-
-        <span className={styles.avatar}>
-          {userInitial}
-        </span>
+        <span className={styles.avatar}>{userInitial}</span>
 
         <span className={styles.userDetails}>
-
           <span className={styles.userName}>
             {user?.firstName || "User"}
           </span>
@@ -103,7 +78,6 @@ export default function ProfileDropdown() {
           <span className={styles.userRole}>
             {roleLabel || "User"}
           </span>
-
         </span>
 
         <FaChevronDown
@@ -111,121 +85,88 @@ export default function ProfileDropdown() {
             open ? styles.chevronOpen : ""
           }`}
         />
-
       </button>
 
-
-      {/* ========================================
-          DROPDOWN
-      ======================================== */}
-
+      {/* Dropdown menu */}
       {open && (
         <div className={styles.dropdown}>
-
-          {/* PROFILE HEADER */}
-
+          {/* Profile header */}
           <div className={styles.profileHeader}>
-
             <div className={styles.profileAvatar}>
               {userInitial}
             </div>
 
             <div className={styles.profileInfo}>
-
               <h4>
                 {user?.firstName} {user?.lastName}
               </h4>
 
-              <p>
-                {roleLabel || "User"}
-              </p>
-
+              <p>{roleLabel || "User"}</p>
             </div>
-
           </div>
 
+          <div className={styles.divider} />
 
-          <div className={styles.divider}></div>
-
-
-          {/* MENU ITEMS */}
-
+          {/* Menu items */}
           <div className={styles.menu}>
-
             <button
               type="button"
               className={styles.dropdownItem}
-              onClick={() => navigate('/profile-settings')}
+              onClick={() => {
+                setOpen(false);
+                navigate("/profile-settings");
+              }}
             >
               <FaUser />
-
-              <span>
-                My Profile
-              </span>
+              <span>My Profile</span>
             </button>
-
 
             <button
               type="button"
               className={styles.dropdownItem}
+              onClick={() => setOpen(false)}
             >
               <FaCog />
-
-              <span>
-                Account Settings
-              </span>
+              <span>Account Settings</span>
             </button>
-
 
             <button
               type="button"
               className={styles.dropdownItem}
+              onClick={() => setOpen(false)}
             >
               <FaLock />
-
-              <span>
-                Change Password
-              </span>
+              <span>Change Password</span>
             </button>
-
 
             <button
               type="button"
               className={styles.dropdownItem}
+              onClick={() => setOpen(false)}
             >
               <FaQuestionCircle />
-
-              <span>
-                Help & Support
-              </span>
+              <span>Help &amp; Support</span>
             </button>
-
           </div>
 
+          <div className={styles.divider} />
 
-          <div className={styles.divider}></div>
-
-
-          {/* LOGOUT */}
-
+          {/* Logout */}
           <button
             type="button"
             className={`${styles.dropdownItem} ${styles.logout}`}
             onClick={handleLogout}
           >
             <FaSignOutAlt />
-
-            <span>
-              Logout
-            </span>
+            <span>Logout</span>
           </button>
-
         </div>
       )}
-
     </div>
   );
 }
+
+
 // import { useState, useRef, useEffect } from "react";
 
 // import {
@@ -234,6 +175,7 @@ export default function ProfileDropdown() {
 //   FaLock,
 //   FaQuestionCircle,
 //   FaSignOutAlt,
+//   FaChevronDown,
 // } from "react-icons/fa";
 
 // import styles from "./ProfileDropdown.module.css";
@@ -242,7 +184,6 @@ export default function ProfileDropdown() {
 // import { useAuth } from "../../../auth/context/AuthContext";
 
 // export default function ProfileDropdown() {
-
 //   const [open, setOpen] = useState(false);
 
 //   const dropdownRef = useRef(null);
@@ -260,22 +201,16 @@ export default function ProfileDropdown() {
 //   ============================================ */
 
 //   useEffect(() => {
-
 //     const handleClickOutside = (event) => {
-
 //       if (
 //         dropdownRef.current &&
 //         !dropdownRef.current.contains(event.target)
 //       ) {
 //         setOpen(false);
 //       }
-
 //     };
 
-//     document.addEventListener(
-//       "mousedown",
-//       handleClickOutside
-//     );
+//     document.addEventListener("mousedown", handleClickOutside);
 
 //     return () => {
 //       document.removeEventListener(
@@ -283,7 +218,6 @@ export default function ProfileDropdown() {
 //         handleClickOutside
 //       );
 //     };
-
 //   }, []);
 
 
@@ -292,12 +226,19 @@ export default function ProfileDropdown() {
 //   ============================================ */
 
 //   const handleLogout = async () => {
-
 //     await logout();
 
 //     navigate("/login");
-
 //   };
+
+
+//   /* ============================================
+//      ROLE LABEL
+//   ============================================ */
+
+//   const roleLabel = user?.role
+//     ?.replace(/_/g, " ")
+//     .replace(/\b\w/g, (char) => char.toUpperCase());
 
 
 //   return (
@@ -306,22 +247,48 @@ export default function ProfileDropdown() {
 //       ref={dropdownRef}
 //     >
 
-//       {/* USER AVATAR */}
+//       {/* ========================================
+//           PROFILE BUTTON
+//       ======================================== */}
 
 //       <button
 //         type="button"
-//         className={styles.avatar}
-//         onClick={() => setOpen(!open)}
+//         className={styles.profileButton}
+//         onClick={() => setOpen((prev) => !prev)}
 //         aria-label="Open profile menu"
+//         aria-expanded={open}
 //       >
-//         {userInitial}
+
+//         <span className={styles.avatar}>
+//           {userInitial}
+//         </span>
+
+//         <span className={styles.userDetails}>
+
+//           <span className={styles.userName}>
+//             {user?.firstName || "User"}
+//           </span>
+
+//           <span className={styles.userRole}>
+//             {roleLabel || "User"}
+//           </span>
+
+//         </span>
+
+//         <FaChevronDown
+//           className={`${styles.chevron} ${
+//             open ? styles.chevronOpen : ""
+//           }`}
+//         />
+
 //       </button>
 
 
-//       {/* DROPDOWN */}
+//       {/* ========================================
+//           DROPDOWN
+//       ======================================== */}
 
 //       {open && (
-
 //         <div className={styles.dropdown}>
 
 //           {/* PROFILE HEADER */}
@@ -339,12 +306,7 @@ export default function ProfileDropdown() {
 //               </h4>
 
 //               <p>
-//                 {user?.role
-//                   ?.replace("_", " ")
-//                   .replace(
-//                     /\b\w/g,
-//                     (char) => char.toUpperCase()
-//                   )}
+//                 {roleLabel || "User"}
 //               </p>
 
 //             </div>
@@ -355,48 +317,59 @@ export default function ProfileDropdown() {
 //           <div className={styles.divider}></div>
 
 
-//           {/* PROFILE */}
+//           {/* MENU ITEMS */}
 
-//           <button className={styles.dropdownItem}>
-//             <FaUser />
+//           <div className={styles.menu}>
 
-//             <span>
-//               My Profile
-//             </span>
-//           </button>
+//             <button
+//               type="button"
+//               className={styles.dropdownItem}
+//               onClick={() => navigate('/profile-settings')}
+//             >
+//               <FaUser />
 
-
-//           {/* SETTINGS */}
-
-//           <button className={styles.dropdownItem}>
-//             <FaCog />
-
-//             <span>
-//               Account Settings
-//             </span>
-//           </button>
+//               <span>
+//                 My Profile
+//               </span>
+//             </button>
 
 
-//           {/* PASSWORD */}
+//             <button
+//               type="button"
+//               className={styles.dropdownItem}
+//             >
+//               <FaCog />
 
-//           <button className={styles.dropdownItem}>
-//             <FaLock />
-
-//             <span>
-//               Change Password
-//             </span>
-//           </button>
+//               <span>
+//                 Account Settings
+//               </span>
+//             </button>
 
 
-//           {/* HELP */}
+//             <button
+//               type="button"
+//               className={styles.dropdownItem}
+//             >
+//               <FaLock />
 
-//           <button className={styles.dropdownItem}>
-//             <FaQuestionCircle />
+//               <span>
+//                 Change Password
+//               </span>
+//             </button>
 
-//             <span>
-//               Help & Support
-//             </span>
-//           </button>
+
+//             <button
+//               type="button"
+//               className={styles.dropdownItem}
+//             >
+//               <FaQuestionCircle />
+
+//               <span>
+//                 Help & Support
+//               </span>
+//             </button>
+
+//           </div>
 
 
 //           <div className={styles.divider}></div>
@@ -405,6 +378,7 @@ export default function ProfileDropdown() {
 //           {/* LOGOUT */}
 
 //           <button
+//             type="button"
 //             className={`${styles.dropdownItem} ${styles.logout}`}
 //             onClick={handleLogout}
 //           >
@@ -416,7 +390,6 @@ export default function ProfileDropdown() {
 //           </button>
 
 //         </div>
-
 //       )}
 
 //     </div>

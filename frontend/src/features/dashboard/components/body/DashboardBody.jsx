@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useQuery } from "@tanstack/react-query";
 
 import RecentSchools from "../table/RecentSchools";
 import TenantGrowthChart from "../charts/TenantGrowthChart";
@@ -7,100 +8,55 @@ import {
   superAdminTenantGrowth,
 } from "../../config/superAdminConfig";
 
-
 import { getRecentSchools } from "../../services/dashboardApi";
 
 import styles from "./DashboardBody.module.css";
 
+export const RECENT_SCHOOLS_QUERY_KEY = [
+  "dashboard",
+  "recent-schools",
+];
 
 function DashboardBody() {
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: RECENT_SCHOOLS_QUERY_KEY,
+    queryFn: getRecentSchools,
 
-  // =====================================================
-  // RECENT SCHOOLS STATE
-  // =====================================================
+    // Reuse recent-schools data for 30 seconds.
+    staleTime: 30 * 1000,
 
-  const [recentSchools, setRecentSchools] = useState([]);
+    // Retain inactive cached data for 5 minutes.
+    gcTime: 5 * 60 * 1000,
+  });
 
-  const [recentSchoolsLoading, setRecentSchoolsLoading] =
-    useState(true);
+  const recentSchools = data?.data || [];
 
-  const [recentSchoolsError, setRecentSchoolsError] =
-    useState("");
-
-
-  // =====================================================
-  // GET RECENT SCHOOLS
-  // =====================================================
-
-  useEffect(() => {
-
-    const fetchRecentSchools = async () => {
-
-      try {
-
-        setRecentSchoolsLoading(true);
-
-        setRecentSchoolsError("");
-
-        const response =
-          await getRecentSchools();
-
-        setRecentSchools(
-          response.data || []
-        );
-
-      } catch (error) {
-
-        setRecentSchoolsError(
-          error.response?.data?.message ||
-          "Failed to load recent schools."
-        );
-
-      } finally {
-
-        setRecentSchoolsLoading(false);
-
-      }
-
-    };
-
-
-    fetchRecentSchools();
-
-  }, []);
-
+  const recentSchoolsError = isError
+    ? error.response?.data?.message ||
+      "Failed to load recent schools."
+    : "";
 
   return (
-
     <section className={styles.dashboardBody}>
-
-      {/* ========================================
-          RECENT SCHOOLS
-      ======================================== */}
-
+      {/* RECENT SCHOOLS */}
       <RecentSchools
         schools={recentSchools}
-        loading={recentSchoolsLoading}
+        loading={isPending}
         error={recentSchoolsError}
       />
 
-
-      {/* ========================================
-          TENANT GROWTH
-          STATIC DATA — NOT CHANGED
-      ======================================== */}
-
+      {/* TENANT GROWTH — EXISTING STATIC DATA */}
       <TenantGrowthChart
         data={superAdminTenantGrowth}
       />
-
     </section>
-
   );
-
 }
 
-
 export default DashboardBody;
-
-
+  

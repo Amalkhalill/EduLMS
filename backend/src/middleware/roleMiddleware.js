@@ -11,9 +11,10 @@ const authorize = (...roles) => {
           403,
           "ACCESS_DENIED"
         )
-      );
+      ); 
     }
 
+    
     next();
   };
 };

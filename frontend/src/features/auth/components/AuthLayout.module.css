@@ -1,10 +1,16 @@
 
+/* ============================================
+   PAGE BACKGROUND
+============================================ */
+
 .page {
   min-height: 100vh;
   width: 100%;
+
   display: flex;
   align-items: center;
   justify-content: center;
+
   padding: 40px 20px;
   position: relative;
   overflow: hidden;
@@ -12,47 +18,62 @@
   background:
     radial-gradient(
       circle at 10% 10%,
-      rgba(37, 99, 235, 0.1),
+      var(--school-primary-soft, rgba(37, 99, 235, 0.1)),
       transparent 35%
     ),
     radial-gradient(
       circle at 90% 90%,
-      rgba(29, 78, 216, 0.08),
+      var(--school-primary-soft, rgba(29, 78, 216, 0.08)),
       transparent 35%
     ),
-    var(--background);
+    var(--background, #f8fafc);
 
   box-sizing: border-box;
 }
 
 .page::before {
   content: "";
+
   position: absolute;
   width: 420px;
   height: 420px;
+
   top: -220px;
   right: -180px;
+
   border-radius: 50%;
 
-  background: linear-gradient(
-    135deg,
-    rgba(37, 99, 235, 0.1),
-    rgba(59, 130, 246, 0.02)
+  background: var(
+    --school-primary-soft,
+    linear-gradient(
+      135deg,
+      rgba(37, 99, 235, 0.1),
+      rgba(59, 130, 246, 0.02)
+    )
   );
 
   pointer-events: none;
 }
 
+/* ============================================
+   LOGIN CARD
+============================================ */
+
 .card {
   position: relative;
   z-index: 1;
+
   width: 100%;
   max-width: 430px;
+
   padding: 42px;
 
-  background-color: var(--surface);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: var(--radius-xl);
+  background-color: var(--surface, #ffffff);
+
+  border: 1px solid
+    var(--school-primary-border, rgba(226, 232, 240, 0.9));
+
+  border-radius: var(--radius-xl, 20px);
 
   box-shadow:
     0 20px 50px rgba(15, 23, 42, 0.08),
@@ -61,9 +82,15 @@
   box-sizing: border-box;
 }
 
+/* ============================================
+   NORMAL ICON
+   Used on the school-code step
+============================================ */
+
 .iconWrapper {
   width: 58px;
   height: 58px;
+
   margin: 0 auto 22px;
 
   display: flex;
@@ -71,10 +98,43 @@
   justify-content: center;
 
   border-radius: 50%;
-  background: rgba(37, 99, 235, 0.1);
-  color: var(--primary-color);
+
+  background: var(
+    --school-primary-soft,
+    rgba(37, 99, 235, 0.1)
+  );
+
+  color: var(--school-primary, var(--primary-color, #2563eb));
+
   font-size: 28px;
 }
+
+/* ============================================
+   SCHOOL BRANDING WRAPPER
+   Used on the login step
+============================================ */
+
+.brandingWrapper {
+  width: 100%;
+  min-height: 0;
+
+  margin: 0 auto 0px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+
+  box-shadow: none;
+}
+
+/* ============================================
+   HEADER
+============================================ */
 
 .header {
   text-align: center;
@@ -83,25 +143,51 @@
 
 .title {
   margin: 0;
-  color: var(--text-dark);
+
+  color: var(--school-secondary, var(--text-dark, #0f172a));
+
   font-size: 30px;
   line-height: 1.2;
-  font-weight: var(--font-bold);
+
+  font-weight: var(--font-bold, 700);
   letter-spacing: -0.7px;
 }
 
 .subtitle {
   margin: 10px 0 0;
-  color: var(--text-light);
-  font-size: var(--text-sm);
+
+  color: var(--text-light, #64748b);
+
+  font-size: var(--text-sm, 14px);
   line-height: 1.6;
-  font-weight: var(--font-regular);
+
+  font-weight: var(--font-regular, 400);
 }
+
+/* ============================================
+   FOOTER
+============================================ */
 
 .footer {
   margin-top: 22px;
   text-align: center;
 }
+
+/* ============================================
+   FORM
+============================================ */
+
+.form {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ============================================
+   TABLET
+============================================ */
 
 @media (max-width: 700px) {
   .page {
@@ -118,6 +204,10 @@
   }
 }
 
+/* ============================================
+   MOBILE
+============================================ */
+
 @media (max-width: 520px) {
   .page {
     padding: 24px 16px;
@@ -125,7 +215,7 @@
 
   .card {
     padding: 30px 22px;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-lg, 14px);
   }
 
   .title {
@@ -136,7 +226,15 @@
   .subtitle {
     font-size: 13px;
   }
+
+  .brandingWrapper {
+    margin-bottom: 16px;
+  }
 }
+
+/* ============================================
+   VERY SMALL MOBILE
+============================================ */
 
 @media (max-width: 380px) {
   .page {
@@ -145,7 +243,7 @@
 
   .card {
     padding: 26px 18px;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-lg, 14px);
   }
 
   .title {
@@ -156,11 +254,3 @@
     font-size: 12px;
   }
 }
-
-.form {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-

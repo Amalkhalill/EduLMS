@@ -2,6 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    color: var(--text-primary, #1e293b);
 }
 
 .field {
@@ -13,17 +14,17 @@
 .label {
     font-size: 14px;
     font-weight: 600;
-    color: #334155;
-}
+color: var(--text-primary, #334155);}
+/* this chnage  */
 
 .input,
 .textarea {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--border-color, #cbd5e1);
     border-radius: 8px;
-    background: #ffffff;
-    color: #0f172a;
+    background: var(--surface, #ffffff);
+    color: var(--text-primary, #0f172a);
     font-size: 14px;
     outline: none;
     transition: border-color 0.2s ease,
@@ -33,6 +34,10 @@
 .input {
     min-height: 46px;
     padding: 0 14px;
+}
+.input option {
+    background: var(--surface, #ffffff);
+    color: var(--text-primary, #0f172a);
 }
 
 .textarea {
@@ -45,7 +50,13 @@
 
 .input::placeholder,
 .textarea::placeholder {
-    color: #94a3b8;
+   color: var(--text-muted, #94a3b8);
+}
+
+
+.input:hover:not(:disabled),
+.textarea:hover:not(:disabled) {
+    border-color: var(--primary-color, #4f46e5);
 }
 
 .input:hover,
@@ -55,13 +66,15 @@
 
 .input:focus,
 .textarea:focus {
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+   border-color: var(--primary-color, #4f46e5);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--primary-color, #4f46e5) 16%, transparent);
 }
 
 .input:disabled,
 .textarea:disabled {
-    background: #f8fafc;
+    background: var(--background, #f8fafc);
+    color: var(--text-secondary, #64748b);
     cursor: not-allowed;
 }
 
@@ -85,26 +98,33 @@
 }
 
 .submitButton {
-    background: #4f46e5;
-    border: 1px solid #4f46e5;
+    background: var(--primary-color, #4f46e5);
+    border: 1px solid var(--primary-color, #4f46e5);
     color: #ffffff;
 }
 
 .submitButton:hover:not(:disabled) {
-    background: #4338ca;
-    border-color: #4338ca;
+   background: var(--primary-hover, #4338ca);
+    border-color: var(--primary-hover, #4338ca);
     transform: translateY(-1px);
 }
 
 .cancelButton {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #475569;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border-color, #cbd5e1);
+    color: var(--text-primary, #475569);
 }
 
 .cancelButton:hover:not(:disabled) {
-    background: #f8fafc;
-    border-color: #94a3b8;
+   background: var(--primary-light, #eef2ff);
+    border-color: var(--primary-color, #4f46e5);
+    color: var(--primary-color, #4338ca);
+
+}
+
+.button:focus-visible {
+    outline: 2px solid var(--primary-color, #4f46e5);
+    outline-offset: 3px;
 }
 
 .button:disabled {

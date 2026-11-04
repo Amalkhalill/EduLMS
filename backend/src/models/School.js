@@ -78,6 +78,34 @@ const School = sequelize.define(
       defaultValue: "pending",
     },
 
+
+    logoUrl: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    primaryColor: {
+      type: DataTypes.STRING(7),
+      allowNull: false,
+      defaultValue: "#2563EB",
+    },
+
+    secondaryColor: {
+      type: DataTypes.STRING(7),
+      allowNull: false,
+      defaultValue: "#0F172A",
+    },
+
+    themeMode: {
+      type: DataTypes.ENUM("light", "dark"),
+      allowNull: false,
+      defaultValue: "light",
+    },
+
+    faviconUrl: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
     // =========================
     // CREATED BY
     // =========================

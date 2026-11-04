@@ -19,20 +19,7 @@ const createNotification = ({
   };
 };
 
-const createAssignmentPublishedNotification = ({
-  userId,
-  assignmentId,
-  title,
-}) => {
-  return createNotification({
-    userId,
-    type: NOTIFICATION_TYPES.ASSIGNMENT_PUBLISHED,
-    title: "New Assignment",
-    message: `${title} has been published.`,
-    entityId: assignmentId,
-    entityType: "assignment",
-  });
-};
+
 
 
 const createAnnouncementNotification = ({
@@ -87,7 +74,6 @@ const createContactMessageNotification = ({
 };
 module.exports = {
   createNotification,
-  createAssignmentPublishedNotification,
   createAnnouncementNotification,
   createDemoRequestNotification,
   createContactMessageNotification,

@@ -5,6 +5,7 @@ import DashboardBody from "../components/body/DashboardBody";
 import { superAdminHeader } from "../config/superAdminConfig";
 
 import useDashboard from "../hooks/useDashboard";
+import Loader from "../../../components/common/Loader";
 
 function SuperAdminDashboard() {
   const {
@@ -18,7 +19,8 @@ function SuperAdminDashboard() {
   // ================================
 
   if (loading) {
-    return <div>Loading dashboard...</div>;
+    return <Loader/>
+    // return <div>Loading dashboard...</div>
   }
 
   // ================================

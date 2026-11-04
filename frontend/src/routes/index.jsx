@@ -40,6 +40,10 @@ import SchoolDetails from "../features/school/pages/SchoolDetails";
 import EditSchool from "../features/school/pages/EditSchool";
 import CreateSchool from "../features/school/pages/CreateSchool";
 import ProfileSettings from "../features/users/components/ProfileSettings";
+import MySubmission from "../features/assessments/pages/MySubmission";
+import GradeSubmission from "../features/assessments/pages/GradeSubmission";
+import MyResults from "../features/assessments/pages/MyResults";
+import ProjectGroups from "../features/assessments/pages/ProjectGroups";
 
 import Subjects from "../features/subject/pages/Subjects";
 import CreateSubject from "../features/subject/pages/CreateSubject";
@@ -54,7 +58,7 @@ import AssignmentDetail from "../features/assignments/pages/AssignmentDetail";
 import EditAssignment from "../features/assignments/pages/EditAssignment";
 import Notifications from "../features/notifications/pages/notification";
 import AssignmentSubmissions from "../features/assignments/pages/AssignmentSubmissions";
-import GradeSubmission from "../features/assignments/pages/GradeSubmission";
+// import GradeSubmission from "../features/assignments/pages/GradeSubmission";
 import PublicNavbar from "../publicWebsite/components/PublicNavbar/PublicNavbar";
 
 import Home from "../publicWebsite/pages/Home/Home";
@@ -70,6 +74,11 @@ import DemoRequests from "../features/demoRequests/pages/demoRequests";
 import DemoRequestDetails from "../features/demoRequests/pages/DemoRequestDetails";
 import ContactMessageDetails from "../features/contactMessage/pages/ContactMessageDetails";
 import ContactMessages from "../features/contactMessage/pages/ContactMessages";
+import Assessments from "../features/assessments/pages/Assessments";
+import CreateAssessment from "../features/assessments/pages/CreateAssessment";
+import ManageAssessment from "../features/assessments/pages/ManageAssessment";
+import AssessmentDetail from "../features/assessments/pages/AssessmentDetail";
+import TakeAssessment from "../features/assessments/pages/TakeAssessment";
 
 function AppRoutes() {
   return (
@@ -211,6 +220,25 @@ function AppRoutes() {
               element={<Attendance />}
             />
             <Route
+              path="/dashboard/assessments"
+              element={<Assessments />} />
+            <Route
+              path="/dashboard/assessments/create"
+              element={<CreateAssessment />} />
+            <Route
+              path="/dashboard/assessments/:id/manage"
+              element={<ManageAssessment />} />
+            <Route path="/dashboard/assessments/:id" element={<AssessmentDetail />} />
+            <Route path="/dashboard/assessments/:id/attempt" element={<TakeAssessment />} />
+            <Route path="/dashboard/assessments/:id/submission" element={<MySubmission />} />
+            <Route path="/dashboard/assessments/:id/submission/:submissionId" element={<MySubmission />} />
+            <Route path="/dashboard/assessments/my-results" element={<MyResults />} />
+            <Route path="/dashboard/project-groups" element={<ProjectGroups />} />
+            <Route
+              path="/dashboard/assessments/:id/submissions/:submissionId/grade"
+              element={<GradeSubmission />}
+            />
+            <Route
               path="/dashboard/assignments"
               element={<Assignments />}
             />
@@ -239,10 +267,10 @@ function AppRoutes() {
                 element={<AssignmentSubmissions />}
               />
 
-              <Route
+              {/* <Route
                 path="/dashboard/assignments/:id/submissions/:submissionId/grade"
                 element={<GradeSubmission />}
-              />
+              /> */}
               <Route
                 path="/dashboard/assignments/create"
                 element={<CreateAssignment />}
@@ -295,12 +323,12 @@ function AppRoutes() {
 
             <Route
               path="/dashboard/contact-messages"
-              element={<ContactMessages/>}
+              element={<ContactMessages />}
             />
 
             <Route
               path="/dashboard/contact-messages/:id"
-              element={<ContactMessageDetails/>}
+              element={<ContactMessageDetails />}
             />
 
 

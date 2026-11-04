@@ -1,73 +1,73 @@
-const express = require("express");
+// const express = require("express");
 
-const router = express.Router();
+// const router = express.Router();
 
-const protect = require("../middleware/authMiddleware");
-const authorize = require("../middleware/roleMiddleware");
-const { upload } = require("../config/multer");
-const {
-  createAssignment,
-  getAssignments,
-  getAssignmentById,
-  updateAssignment,
-  closeAssignment,
-} = require("../controllers/assignmentController");
+// const protect = require("../middleware/authMiddleware");
+// const authorize = require("../middleware/roleMiddleware");
+// const { upload } = require("../config/multer");
+// const {
+//   createAssignment,
+//   getAssignments,
+//   getAssignmentById,
+//   updateAssignment,
+//   closeAssignment,
+// } = require("../controllers/assignmentController");
 
-// =====================================================
-// GET ALL ASSIGNMENTS
-// =====================================================
+// // =====================================================
+// // GET ALL ASSIGNMENTS
+// // =====================================================
 
-router.get(
-  "/",
-  protect,
-  getAssignments
-);
+// router.get(
+//   "/",
+//   protect,
+//   getAssignments
+// );
 
-// =====================================================
-// GET ASSIGNMENT BY ID
-// =====================================================
+// // =====================================================
+// // GET ASSIGNMENT BY ID
+// // =====================================================
 
-router.get(
-  "/:id",
-  protect,
-  getAssignmentById
-);
+// router.get(
+//   "/:id",
+//   protect,
+//   getAssignmentById
+// );
 
-// =====================================================
-// CREATE ASSIGNMENT
-// Super Admin, Admin, Teacher
-// =====================================================
+// // =====================================================
+// // CREATE ASSIGNMENT
+// // Super Admin, Admin, Teacher
+// // =====================================================
 
-router.post(
-  "/",
-  protect,
-  authorize("super_admin", "admin", "teacher"),
-  upload.array("files", 5),
-  createAssignment
-);
+// router.post(
+//   "/",
+//   protect,
+//   authorize("super_admin", "admin", "teacher"),
+//   upload.array("files", 5),
+//   createAssignment
+// );
 
-// =====================================================
-// UPDATE ASSIGNMENT
-// Super Admin, Admin, Teacher
-// =====================================================
+// // =====================================================
+// // UPDATE ASSIGNMENT
+// // Super Admin, Admin, Teacher
+// // =====================================================
 
-router.patch(
-  "/:id",
-  protect,
-  authorize("super_admin", "admin", "teacher"),
-  updateAssignment
-);
+// router.patch(
+//   "/:id",
+//   protect,
+//   authorize("super_admin", "admin", "teacher"),
+//   updateAssignment
+// );
 
-// =====================================================
-// CLOSE ASSIGNMENT
-// Super Admin, Admin, Teacher
-// =====================================================
+// // =====================================================
+// // CLOSE ASSIGNMENT
+// // Super Admin, Admin, Teacher
+// // =====================================================
 
-router.patch(
-  "/:id/close",
-  protect,
-  authorize("super_admin", "admin", "teacher"),
-  closeAssignment
-);
+// router.patch(
+//   "/:id/close",
+//   protect,
+//   authorize("super_admin", "admin", "teacher"),
+//   closeAssignment
+// );
 
-module.exports = router;
+// module.exports = router;
