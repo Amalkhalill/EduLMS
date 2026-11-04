@@ -18,6 +18,30 @@ const AppError = require("../utils/AppError");
 // =====================================================
 // CONSTANTS
 // =====================================================
+const MIN_PASSWORD_LENGTH = 8;
+// bcrypt sirf pehle 72 bytes use karta hai
+const MAX_PASSWORD_BYTES = 72;
+
+const assertValidPassword = (password) => {
+  if (
+    typeof password !== "string" ||
+    password.length < MIN_PASSWORD_LENGTH
+  ) {
+    throw new AppError(
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      400,
+      "INVALID_PASSWORD"
+    );
+  }
+
+  if (Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES) {
+    throw new AppError(
+      "Password is too long.",
+      400,
+      "INVALID_PASSWORD"
+    );
+  }
+};
 
 const BCRYPT_SALT_ROUNDS = 10;
 const RESET_PASSWORD_TOKEN_EXPIRY = 10 * 60 * 1000;
@@ -248,6 +272,8 @@ const resetPasswordService = async (
   token,
   newPassword
 ) => {
+  assertValidPassword(newPassword);
+
   const user = await User.findOne({
     where: { resetPasswordToken: token },
   });
@@ -382,7 +408,7 @@ const resendVerificationEmailService = async (
   if (
     user.lastVerificationEmailSent &&
     now - user.lastVerificationEmailSent <
-      VERIFICATION_EMAIL_RATE_LIMIT
+    VERIFICATION_EMAIL_RATE_LIMIT
   ) {
     throw new AppError(
       "Please wait before requesting another verification email.",
@@ -430,6 +456,7 @@ const setPasswordService = async (
   token,
   newPassword
 ) => {
+  assertValidPassword(newPassword);
   const user = await User.findOne({
     where: { passwordSetupToken: token },
   });
