@@ -44,6 +44,28 @@ const assertValidPassword = (password) => {
 };
 
 const BCRYPT_SALT_ROUNDS = 10;
+// Ek hi baar, module load par banta hai (har request par nahi).
+// Asli passwords ke barabar cost, taake compare ka time barabar rahe.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
+  "not-a-real-password",
+  BCRYPT_SALT_ROUNDS
+);
+
+const INVALID_LOGIN_MESSAGE =
+  "Invalid email or password. If you were invited recently, " +
+  "please check your email for the verification and password setup links.";
+
+const invalidLoginError = () =>
+  new AppError(INVALID_LOGIN_MESSAGE, 401, "INVALID_CREDENTIALS");
+
+// bcrypt kabhi throw kare to usay "match nahi hua" samjho (500 nahi)
+const safeCompare = async (password, hash) => {
+  try {
+    return await bcrypt.compare(password, hash);
+  } catch (error) {
+    return false;
+  }
+};
 const RESET_PASSWORD_TOKEN_EXPIRY = 10 * 60 * 1000;
 const EMAIL_TOKEN_EXPIRY = 24 * 60 * 60 * 1000;
 const VERIFICATION_EMAIL_RATE_LIMIT = 60 * 1000;
@@ -64,20 +86,36 @@ const generatePasswordSetupToken = () => ({
 // =====================================================
 
 const loginUser = async (userData) => {
-  const { email, password } = userData;
+  const { email, password } = userData || {};
+
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    !email.trim() ||
+    !password
+  ) {
+    throw new AppError(
+      "Email and password are required.",
+      400,
+      "VALIDATION_ERROR"
+    );
+  }
 
   const user = await User.findOne({
     where: { email },
   });
 
-  if (!user) {
-    throw new AppError(
-      "User not found.",
-      404,
-      "USER_NOT_FOUND"
-    );
+  // Hamesha ek bcrypt compare, chahe user ho ya na ho
+  const isMatch = await safeCompare(
+    password,
+    user?.password || DUMMY_PASSWORD_HASH
+  );
+
+  if (!user || !user.password || !isMatch) {
+    throw invalidLoginError();
   }
 
+  // Ye messages sirf sahi password dene wale ko dikhte hain
   if (!user.isActive) {
     throw new AppError(
       "Your account is inactive. Please contact the administrator.",
@@ -91,27 +129,6 @@ const loginUser = async (userData) => {
       "Please verify your email before logging in.",
       403,
       "ACCOUNT_NOT_VERIFIED"
-    );
-  }
-
-  if (!user.password) {
-    throw new AppError(
-      "Please create your password before logging in.",
-      400,
-      "PASSWORD_NOT_SET"
-    );
-  }
-
-  const isMatch = await bcrypt.compare(
-    password,
-    user.password
-  );
-
-  if (!isMatch) {
-    throw new AppError(
-      "Invalid credentials.",
-      401,
-      "INVALID_CREDENTIALS"
     );
   }
 
@@ -213,16 +230,19 @@ const logoutUser = async (token) => {
 // =====================================================
 
 const forgotPasswordService = async (email) => {
+  const genericMessage =
+    "If an account with that email exists, a password reset link has been sent.";
+
+  if (typeof email !== "string" || !email.trim()) {
+    return genericMessage;
+  }
+
   const user = await User.findOne({
     where: { email },
   });
 
   if (!user) {
-    throw new AppError(
-      "User not found.",
-      404,
-      "USER_NOT_FOUND"
-    );
+    return genericMessage;
   }
 
   const resetToken = crypto.randomBytes(32).toString("hex");
@@ -255,13 +275,14 @@ const forgotPasswordService = async (email) => {
     </p>
   `;
 
-  await sendEmail(
-    user.email,
-    "Password Reset Request",
-    message
+  // Await nahi: jawab ki raftaar se email ka pata na chale
+  sendEmail(user.email, "Password Reset Request", message).catch(
+    (error) => {
+      console.error("[FORGOT PASSWORD] Email failed:", error.message);
+    }
   );
 
-  return "Password reset email sent successfully.";
+  return genericMessage;
 };
 
 // =====================================================
@@ -380,27 +401,23 @@ const verifyEmailService = async (token) => {
 // RESEND VERIFICATION EMAIL
 // =====================================================
 
-const resendVerificationEmailService = async (
-  email
-) => {
+const resendVerificationEmailService = async (email) => {
+  const genericResponse = {
+    message:
+      "If your account needs verification, a new email will be sent shortly. " +
+      "You can request another one after a minute.",
+  };
+
+  if (typeof email !== "string" || !email.trim()) {
+    return genericResponse;
+  }
+
   const user = await User.findOne({
     where: { email },
   });
 
-  if (!user) {
-    throw new AppError(
-      "User not found.",
-      404,
-      "USER_NOT_FOUND"
-    );
-  }
-
-  if (user.isVerified) {
-    throw new AppError(
-      "Email is already verified.",
-      400,
-      "EMAIL_ALREADY_VERIFIED"
-    );
+  if (!user || user.isVerified) {
+    return genericResponse;
   }
 
   const now = new Date();
@@ -408,13 +425,9 @@ const resendVerificationEmailService = async (
   if (
     user.lastVerificationEmailSent &&
     now - user.lastVerificationEmailSent <
-    VERIFICATION_EMAIL_RATE_LIMIT
+      VERIFICATION_EMAIL_RATE_LIMIT
   ) {
-    throw new AppError(
-      "Please wait before requesting another verification email.",
-      429,
-      "VERIFICATION_EMAIL_RATE_LIMIT"
-    );
+    return genericResponse;
   }
 
   const verificationToken = crypto.randomBytes(32).toString("hex");
@@ -437,15 +450,13 @@ const resendVerificationEmailService = async (
     verificationLink
   );
 
-  await sendEmail(
-    user.email,
-    "Verify your email",
-    emailBody
+  sendEmail(user.email, "Verify your email", emailBody).catch(
+    (error) => {
+      console.error("[RESEND VERIFICATION] Email failed:", error.message);
+    }
   );
 
-  return {
-    message: "Verification email sent successfully.",
-  };
+  return genericResponse;
 };
 
 // =====================================================
@@ -518,32 +529,21 @@ const setPasswordService = async (
 // =====================================================
 
 const resendPasswordSetupEmailService = async (email) => {
+  const genericResponse = {
+    message:
+      "If your account is waiting for a password setup, a new email will be sent shortly.",
+  };
+
+  if (typeof email !== "string" || !email.trim()) {
+    return genericResponse;
+  }
+
   const user = await User.findOne({
     where: { email },
   });
 
-  if (!user) {
-    throw new AppError(
-      "User not found.",
-      404,
-      "USER_NOT_FOUND"
-    );
-  }
-
-  if (!user.isVerified) {
-    throw new AppError(
-      "Please verify your email before requesting a password setup link.",
-      403,
-      "EMAIL_NOT_VERIFIED"
-    );
-  }
-
-  if (user.password) {
-    throw new AppError(
-      "Password has already been created.",
-      400,
-      "PASSWORD_ALREADY_CREATED"
-    );
+  if (!user || !user.isVerified || user.password) {
+    return genericResponse;
   }
 
   const {
@@ -564,15 +564,16 @@ const resendPasswordSetupEmailService = async (email) => {
     passwordSetupLink
   );
 
-  await sendEmail(
-    user.email,
-    "Create your LMS password",
-    emailBody
+  sendEmail(user.email, "Create your LMS password", emailBody).catch(
+    (error) => {
+      console.error(
+        "[RESEND PASSWORD SETUP] Email failed:",
+        error.message
+      );
+    }
   );
 
-  return {
-    message: "A new password setup email has been sent.",
-  };
+  return genericResponse;
 };
 
 // =====================================================
