@@ -365,3 +365,15 @@
         width: 100%;
     }
 }
+
+
+
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary, #334155);
+  font-size: 14px;
+  cursor: pointer;
+}

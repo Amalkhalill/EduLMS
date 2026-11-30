@@ -59,6 +59,7 @@ const canManageGroup = (currentUser, group, classSubject) => {
   if (currentUser.role === "teacher") {
     return (
       !!classSubject &&
+      classSubject.status === "active" &&
       String(classSubject.teacherId) === String(currentUser.id)
     );
   }
@@ -555,7 +556,7 @@ const listGroupsService = async (currentUser, query = {}) => {
     // });
 
     // return Promise.all(groups.map((group) => buildGroupDetail(group.id)));
-        return buildGroupList(
+    return buildGroupList(
       { id: { [Op.in]: ids }, status: "active" },
       { includeEmail: false }
     );

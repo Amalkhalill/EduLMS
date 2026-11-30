@@ -10,18 +10,20 @@ const {
 } = require("../services/classService");
 
 const asyncHandler = require("../middleware/asyncHandler");
+const { sendList } = require("../utils/listQuery");
 
 // =====================================================
 // CREATE CLASS
 // =====================================================
 
 const createClass = asyncHandler(async (req, res) => {
-  const { name, code } = req.body;
+  const { name, code, schoolId } = req.body;
 
   const classRecord = await createClassService({
     creator: req.user,
     name,
     code,
+    schoolId,
   });
 
   return res.status(201).json({
@@ -36,15 +38,25 @@ const createClass = asyncHandler(async (req, res) => {
 // =====================================================
 
 const getClasses = asyncHandler(async (req, res) => {
-  const classes = await getClassesService(
-    req.user
-  );
+  const result = await getClassesService(req.user, req.query);
 
-  return res.status(200).json({
-    success: true,
-    data: classes,
-  });
+  return sendList(res, result);
 });
+
+
+
+
+
+// const getClasses = asyncHandler(async (req, res) => {
+//   const classes = await getClassesService(
+//     req.user
+//   );
+
+//   return res.status(200).json({
+//     success: true,
+//     data: classes,
+//   });
+// });
 
 // =====================================================
 // GET ONE CLASS

@@ -305,6 +305,14 @@ const Assessment = sequelize.define(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    // =========================
+    // DASHBOARD LOCK
+    // =========================
+    dashboardLockEnabled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
 
     showCorrectAnswers: {
       type: DataTypes.BOOLEAN,

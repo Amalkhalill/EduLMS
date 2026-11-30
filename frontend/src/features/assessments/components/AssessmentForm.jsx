@@ -19,6 +19,7 @@ import {
   fromInputDateTime,
   toInputDateTime,
 } from "../utils/assessmentFormat";
+import ClassSubjectPicker from "./ClassSubjectPicker";
 
 // =====================================================
 // DEFAULT VALUES
@@ -53,6 +54,8 @@ const emptyValues = {
   resultReleaseMode: "manual",
   showCorrectAnswers: false,
   showExplanations: false,
+  timerEnabled: false,
+  dashboardLockEnabled: false,
 };
 
 const toText = (value) =>
@@ -84,6 +87,8 @@ const fromAssessment = (a) => ({
   resultReleaseMode: a.resultReleaseMode || "manual",
   showCorrectAnswers: Boolean(a.showCorrectAnswers),
   showExplanations: Boolean(a.showExplanations),
+  timerEnabled: a.durationMinutes != null || a.type === "exam",
+  dashboardLockEnabled: Boolean(a.dashboardLockEnabled),
 });
 
 // =====================================================
@@ -106,7 +111,7 @@ const validate = (v, isCreate) => {
   const hasFiles = MODES_WITH_FILES.includes(v.submissionMode);
   const needsTotal = v.submissionMode !== "questions";
 
-  if (isCreate && !v.classSubjectId) {
+  if (!v.classSubjectId) {
     e.classSubjectId = "Please choose a class and subject.";
   }
 
@@ -144,11 +149,15 @@ const validate = (v, isCreate) => {
   }
 
   // ---------- timer and attempts ----------
-  if (
-    !isBlank(v.durationMinutes) &&
-    (!isWhole(v.durationMinutes) || !inRange(v.durationMinutes, 1, 1440))
-  ) {
-    e.durationMinutes = "Duration must be a whole number from 1 to 1440 minutes.";
+  const timerOn = v.type === "exam" || (v.type !== "project" && v.timerEnabled);
+
+  if (timerOn) {
+    if (isBlank(v.durationMinutes) || !isWhole(v.durationMinutes) || !inRange(v.durationMinutes, 1, 1440)) {
+      e.durationMinutes =
+        v.type === "exam"
+          ? "An exam needs a time limit (1 to 1440 minutes)."
+          : "Enter the time limit (1 to 1440 minutes).";
+    }
   }
 
   if (!isWhole(v.maxAttempts) || !inRange(v.maxAttempts, 1, 20)) {
@@ -244,9 +253,10 @@ const buildPayload = (v, { isCreate, isSuperAdmin, classSubjects }) => {
     startAt: fromInputDateTime(v.startAt),
     dueAt: fromInputDateTime(v.dueAt),
     closeAt: fromInputDateTime(v.closeAt),
-    durationMinutes: isBlank(v.durationMinutes)
-      ? null
-      : Number(v.durationMinutes),
+    durationMinutes:
+      v.type === "exam" || (v.type !== "project" && v.timerEnabled)
+        ? Number(v.durationMinutes)
+        : null,
     passingMarks: isBlank(v.passingMarks) ? null : Number(v.passingMarks),
     weightage: isBlank(v.weightage) ? null : Number(v.weightage),
   };
@@ -265,6 +275,7 @@ const buildPayload = (v, { isCreate, isSuperAdmin, classSubjects }) => {
 
     payload[key] = value;
   });
+  payload.dashboardLockEnabled = v.type !== "project" && v.dashboardLockEnabled;
 
   if (isCreate) {
     payload.classSubjectId = v.classSubjectId;
@@ -372,6 +383,9 @@ function AssessmentForm({
       submissionMode: defaultModeFor(type),
       allowResubmission: false,
       maxAttempts: "1",
+      timerEnabled: type === "exam",
+      dashboardLockEnabled: false,
+      durationMinutes: type === "project" ? "" : previous.durationMinutes,
     }));
   };
 
@@ -395,9 +409,23 @@ function AssessmentForm({
 
     if (Object.keys(found).length > 0) return;
 
-    onSubmit?.(
-      buildPayload(values, { isCreate, isSuperAdmin, classSubjects })
-    );
+    // onSubmit?.(
+    //   buildPayload(values, { isCreate, isSuperAdmin, classSubjects })
+    // );
+    const payload = buildPayload(values, { isCreate, isSuperAdmin, classSubjects });
+
+    // Edit: send the new class subject only when it really changed
+    if (!isCreate && values.classSubjectId !== assessment.classSubjectId) {
+      payload.classSubjectId = values.classSubjectId;
+
+      if (isSuperAdmin) {
+        payload.schoolId = classSubjects.find(
+          (item) => item.id === values.classSubjectId
+        )?.class?.schoolId;
+      }
+    }
+
+    onSubmit?.(payload);
   };
 
   return (
@@ -407,28 +435,24 @@ function AssessmentForm({
         <h3>Basic information</h3>
 
         <div className={styles.grid}>
-          {isCreate ? (
-            <Field
-              label="Class and subject"
-              required
+          <div className={styles.grid}>
+          {isCreate || assessment?.status === "draft" ? (
+            <ClassSubjectPicker
+              Field={Field}
+              classSubjects={classSubjects}
+              role={user?.role}
+              value={values.classSubjectId}
               error={errors.classSubjectId}
-            >
-              <select
-                className={styles.input}
-                value={values.classSubjectId}
-                onChange={(event) =>
-                  setField("classSubjectId", event.target.value)
-                }
-              >
-                <option value="">Select class and subject</option>
-
-                {activeClassSubjects.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {classSubjectLabel(item)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+              initial={
+                isCreate
+                  ? undefined
+                  : {
+                    schoolId: assessment.schoolId,
+                    classId: assessment.classSubject?.class?.id,
+                  }
+              }
+              onChange={(id) => setField("classSubjectId", id)}
+            />
           ) : (
             <Field label="Class and subject">
               <input
@@ -438,6 +462,27 @@ function AssessmentForm({
               />
             </Field>
           )}
+       </div>
+       
+          
+          {/* {isCreate ? (
+            <ClassSubjectPicker
+              Field={Field}
+              classSubjects={classSubjects}
+              role={user?.role}
+              value={values.classSubjectId}
+              error={errors.classSubjectId}
+              onChange={(id) => setField("classSubjectId", id)}
+            />
+          ) : (
+            <Field label="Class and subject">
+              <input
+                className={styles.input}
+                value={classSubjectLabel(assessment?.classSubject)}
+                disabled
+              />
+            </Field>
+          )} */}
 
           <Field label="Type" required>
             {isCreate ? (
@@ -461,6 +506,13 @@ function AssessmentForm({
             )}
           </Field>
         </div>
+        {!isCreate && values.classSubjectId !== assessment?.classSubjectId && (
+            <div className={styles.note}>
+              Changing the class or subject clears the selected students or groups
+              (audience), because they belong to the old class.
+            </div>
+          )}
+        
 
         <Field label="Title" required error={errors.title}>
           <input
@@ -677,24 +729,49 @@ function AssessmentForm({
       {/* ================= TIMER + ATTEMPTS ================= */}
       <section className={styles.section}>
         <h3>Timer and attempts</h3>
+        {values.type === "project" ? (
+          <div className={styles.note}>
+            Projects have no timer and no Dashboard Lock.
+          </div>
+        ) : (
+          <>
+            {values.type !== "exam" && (
+              <Checkbox
+                label="Enable timer"
+                hint="Students get a countdown once they start."
+                checked={values.timerEnabled}
+                onChange={(checked) => setField("timerEnabled", checked)}
+              />
+            )}
+
+            {(values.type === "exam" || values.timerEnabled) && (
+              <Field
+                label="Time limit (minutes)"
+                required={values.type === "exam"}
+                error={errors.durationMinutes}
+                hint="The server checks the time, not the browser."
+              >
+                <input
+                  className={styles.input}
+                  type="number"
+                  min="1"
+                  max="1440"
+                  value={values.durationMinutes}
+                  onChange={(event) => setField("durationMinutes", event.target.value)}
+                />
+              </Field>
+            )}
+
+            <Checkbox
+              label="Dashboard Lock"
+              hint="While a student works on this, the rest of the dashboard stays locked until they submit or the time ends."
+              checked={values.dashboardLockEnabled}
+              onChange={(checked) => setField("dashboardLockEnabled", checked)}
+            />
+          </>
+        )}
 
         <div className={styles.grid}>
-          <Field
-            label="Time limit (minutes)"
-            error={errors.durationMinutes}
-            hint="Leave empty for no time limit. The server checks the time."
-          >
-            <input
-              className={styles.input}
-              type="number"
-              min="1"
-              max="1440"
-              value={values.durationMinutes}
-              onChange={(event) =>
-                setField("durationMinutes", event.target.value)
-              }
-            />
-          </Field>
 
           {(isRetakeType || values.allowResubmission) && (
             <Field

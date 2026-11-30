@@ -1,0 +1,7 @@
+.badge { display: inline-flex; min-width: 32px; justify-content: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: #334155; }
+.a { background: #dcfce7; color: #15803d; }
+.b { background: #dbeafe; color: #1d4ed8; }
+.c { background: #fef3c7; color: #b45309; }
+.d { background: #ffedd5; color: #c2410c; }
+.f { background: #fee2e2; color: #b91c1c; }
+.none { color: var(--text-muted, #94a3b8); }

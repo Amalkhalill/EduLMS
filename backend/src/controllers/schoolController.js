@@ -8,6 +8,7 @@ const {
 } = require("../services/schoolService");
 
 const asyncHandler = require("../middleware/asyncHandler");
+const { sendList } = require("../utils/listQuery");
 
 // =====================================================
 // CREATE SCHOOL
@@ -40,15 +41,24 @@ const createSchool = asyncHandler(async (req, res) => {
 // GET ALL SCHOOLS
 // =====================================================
 
-const getAllSchools = asyncHandler(async (req, res) => {
-  const schools =
-    await getAllSchoolsService(req.user);
+// const getAllSchools = asyncHandler(async (req, res) => {
+//   const schools =
+//     await getAllSchoolsService(req.user);
 
-  return res.status(200).json({
-    success: true,
-    data: schools,
-  });
+//   return res.status(200).json({
+//     success: true,
+//     data: schools,
+//   });
+// });
+
+
+const getAllSchools = asyncHandler(async (req, res) => {
+  const result = await getAllSchoolsService(req.user, req.query);
+
+  return sendList(res, result);
 });
+
+ 
 
 // =====================================================
 // GET SINGLE SCHOOL

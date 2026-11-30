@@ -68,7 +68,7 @@ function CreateClassSubject() {
                     (subject) =>
                         subject.status === "active" &&
                         String(subject.schoolId) ===
-                            String(schoolId)
+                        String(schoolId)
                 );
 
                 // Active teachers of same school
@@ -77,7 +77,7 @@ function CreateClassSubject() {
                         user.role === "teacher" &&
                         user.isActive === true &&
                         String(user.schoolId) ===
-                            String(schoolId)
+                        String(schoolId)
                 );
 
                 setSubjects(activeSubjects);
@@ -90,8 +90,8 @@ function CreateClassSubject() {
 
                 setError(
                     error.response?.data?.message ||
-                        error.message ||
-                        "Failed to load data."
+                    error.message ||
+                    "Failed to load data."
                 );
             } finally {
                 setLoading(false);
@@ -111,10 +111,17 @@ function CreateClassSubject() {
                 formData
             );
 
+
+            const enrolled = response.data?.enrolledStudents ?? 0;
+
             toast.success(
-                response.message ||
-                    "Subject and teacher assigned successfully."
+                `${response.message || "Subject and teacher assigned successfully."}${enrolled > 0 ? ` ${enrolled} student(s) were enrolled automatically.` : ""
+                }`
             );
+            // toast.success(
+            //     response.message ||
+            //         "Subject and teacher assigned successfully."
+            // );
 
             navigate("/dashboard/class-subjects");
         } catch (error) {
@@ -125,7 +132,7 @@ function CreateClassSubject() {
 
             toast.error(
                 error.response?.data?.message ||
-                    "Failed to assign subject and teacher."
+                "Failed to assign subject and teacher."
             );
         }
     };
@@ -143,7 +150,7 @@ function CreateClassSubject() {
     // =====================================================
 
     if (loading) {
-        return <Loader/>
+        return <Loader />
     }
 
     // =====================================================

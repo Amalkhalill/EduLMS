@@ -48,6 +48,7 @@ const {
   restoreAssessment,
   deleteAssessment,
   updateTargets,
+  listEnrolledStudents,
 } = require("../controllers/assessmentController");
 
 const {
@@ -72,6 +73,7 @@ const {
   deleteSubmissionFile,
   downloadSubmissionFile,
   saveContributions,
+  getDashboardLock,
 } = require("../controllers/submissionController");
 
 const {
@@ -116,6 +118,14 @@ router.get(
   validate(listAssessmentsQuerySchema, "query"),
   getMyResults
 );
+
+router.get(
+  "/dashboard-lock",
+   protect,
+   authorize(...STUDENT),
+   getDashboardLock
+);
+
 
 // =====================================================
 // FILE DOWNLOADS (permission is checked in the service)
@@ -198,6 +208,16 @@ router.post(
   createAssessment
 );
 
+
+
+
+router.get(
+  "/class-subjects/:classSubjectId/students",
+  protect,
+  authorize(...MANAGERS),
+  validateParams("classSubjectId"),
+  listEnrolledStudents
+);
 // =====================================================
 // ONE ASSESSMENT
 // =====================================================

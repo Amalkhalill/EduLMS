@@ -76,6 +76,13 @@ const addAttachmentsService = async (
         "ASSESSMENT_NOT_EDITABLE"
       );
     }
+    if (await hasStudentWork(assessment.id)) {
+      throw new AppError(
+        "Files cannot be changed after students have started.",
+        409,
+        "ASSESSMENT_HAS_SUBMISSIONS"
+      );
+    }
 
     if (kind === "question") {
       const question = await AssessmentQuestion.findOne({
@@ -164,10 +171,8 @@ const deleteAttachmentService = async (currentUser, attachmentId) => {
     );
   }
 
-  if (
-    attachment.kind === "question" &&
-    (await hasStudentWork(assessment.id))
-  ) {
+    if (await hasStudentWork(assessment.id)) 
+   {
     throw new AppError(
       "Question files cannot be changed after students have started.",
       409,

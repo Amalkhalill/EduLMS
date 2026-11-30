@@ -258,3 +258,8 @@ export const addGroupMembers = (id, studentIds) =>
 
 export const removeGroupMember = (id, studentId) =>
   unwrap(axiosInstance.delete(`/project-groups/${id}/members/${studentId}`));
+
+export const getDashboardLock = () => unwrap(axiosInstance.get(`${BASE}/dashboard-lock`));
+
+export const listEnrolledStudents = (classSubjectId) =>
+  unwrap(axiosInstance.get(`${BASE}/class-subjects/${classSubjectId}/students`));

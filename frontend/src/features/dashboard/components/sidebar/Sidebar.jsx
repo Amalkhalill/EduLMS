@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { API_ORIGIN as API_BASE_URL } from "../../../../config/env";
 
 import styles from "./Sidebar.module.css";
 import { getMyBranding } from "../../../../api/brandingApi";
@@ -47,7 +48,7 @@ const iconMap = {
   assignments: MdAssignment,
 };
 
-const API_BASE_URL = "http://localhost:5000";
+// const API_BASE_URL = "http://localhost:5000";
 
 function Sidebar({
   menu,
@@ -71,20 +72,18 @@ function Sidebar({
   } = useQuery({
     queryKey: ["branding", "me"],
     queryFn: getMyBranding,
-    enabled: Boolean(role) && !isSuperAdmin,
+    enabled: Boolean(role),
     retry: 1,
   });
 
   const schoolBranding =
     brandingResponse?.data ?? brandingResponse;
 
-  const brandName = isSuperAdmin
-    ? "EduSphere"
-    : schoolBranding?.schoolName || "Your School";
+  const brandName =
+    schoolBranding?.schoolName ||
+    (isSuperAdmin ? "EduLMS" : "Your School");
 
-  const logoUrl = isSuperAdmin
-    ? null
-    : schoolBranding?.logoUrl || null;
+   const logoUrl = schoolBranding?.logoUrl || null;
 
   const [logoFailed, setLogoFailed] = useState(false);
   const [openMenus, setOpenMenus] = useState({});

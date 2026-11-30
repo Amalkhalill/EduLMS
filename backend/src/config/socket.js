@@ -8,7 +8,7 @@ let io;
 const initializeSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: "http://localhost:5173",
+      origin: (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, ""),
       credentials: true,
     },
   });
@@ -17,7 +17,7 @@ const initializeSocket = (server) => {
   // SOCKET AUTHENTICATION
   // =====================================================
 
-   io.use(async (socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
 

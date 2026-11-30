@@ -175,11 +175,13 @@ const assertCanStartNew = (assessment, rows) => {
 
 const shouldExpire = (submission, assessment, now) =>
   isSubmissionExpired(submission, now) ||
+  ["closed", "archived"].includes(assessment.status) ||
   getWindowState(assessment, now) === "closed";
 
 // The moment the work is counted as submitted.
 // (the timer end, the deadline, or the time it was closed)
 const getAutoSubmitTime = (submission, assessment, now) => {
+
   const times = [];
 
   if (submission.expiresAt) times.push(new Date(submission.expiresAt));
@@ -187,9 +189,10 @@ const getAutoSubmitTime = (submission, assessment, now) => {
   const hard = getHardDeadline(assessment);
   if (hard) times.push(hard);
 
-  if (assessment.status === "closed" && assessment.closedAt) {
+  if (["closed", "archived"].includes(assessment.status) && assessment.closedAt) {
     times.push(new Date(assessment.closedAt));
   }
+
 
   const past = times.filter((time) => time <= now).sort((a, b) => a - b);
 
@@ -432,6 +435,83 @@ const autoFinalize = async (submission, assessment, now = new Date()) => {
 };
 
 // =====================================================
+// ONE ACTIVE LOCKED ATTEMPT PER STUDENT
+// =====================================================
+const LOCKED_ATTEMPT_MESSAGE =
+  "You must finish your current locked assessment before starting another one.";
+
+const assertNoOtherLockedAttempt = async (ctx) => {
+  const other = await AssessmentSubmission.findOne({
+    where: {
+      studentId: ctx.student.id,
+      status: "in_progress",
+      dashboardLocked: true,
+      assessmentId: { [Op.ne]: ctx.assessment.id },
+    },
+    include: [{ model: Assessment, as: "assessment", required: true }],
+  });
+
+  if (!other) return;
+
+  // Its time may be over already: finalize it, then the lock is free.
+  if (shouldExpire(other, other.assessment, ctx.now)) {
+    await autoFinalize(other, other.assessment, ctx.now);
+    return;
+  }
+
+  throw new AppError(
+    `${LOCKED_ATTEMPT_MESSAGE} ("${other.assessment.title}")`,
+    409,
+    "ACTIVE_LOCKED_ATTEMPT_EXISTS"
+  );
+};
+
+// =====================================================
+// DASHBOARD LOCK STATUS (the backend is the only source of truth)
+// =====================================================
+// locked = this student has an in_progress attempt that started with the lock.
+// If its time is over, the backend finalizes it FIRST, then unlocks.
+// If finalizing fails, the student stays locked and it is retried on the next request.
+const getDashboardLockService = async (student) => {
+  if (!student || student.role !== "student") return { locked: false };
+
+  const now = new Date();
+
+  const row = await AssessmentSubmission.findOne({
+    where: {
+      studentId: student.id,
+      status: "in_progress",
+      dashboardLocked: true,
+    },
+    include: [{ model: Assessment, as: "assessment", required: true }],
+  });
+
+  if (!row) return { locked: false };
+
+  const view = (extra = {}) => ({
+    locked: true,
+    assessmentId: row.assessmentId,
+    submissionId: row.id,
+    title: row.assessment.title,
+    expiresAt: row.expiresAt,
+    remainingSeconds: getRemainingSeconds(row, now),
+    ...extra,
+  });
+
+  if (!shouldExpire(row, row.assessment, now)) return view();
+
+  try {
+    await autoFinalize(row, row.assessment, now);
+
+    return { locked: false };
+  } catch (error) {
+    console.error("[DASHBOARD LOCK] Could not finalize attempt:", row.id, error.message);
+
+    return view({ finalizing: true });
+  }
+};
+
+// =====================================================
 // OWNER CONTEXT (who is working, which attempts exist)
 // =====================================================
 
@@ -506,19 +586,48 @@ const getOrCreateAttempt = async (ctx) => {
   assertWindowOpen(ctx.windowState);
   assertCanStartNew(ctx.assessment, ctx.rows);
 
+  // Group projects and projects never lock the dashboard.
+  const lockEnabled =
+    ctx.assessment.dashboardLockEnabled === true &&
+    ctx.assessment.type !== "project" &&
+    !ctx.isGroup;
+
+  if (lockEnabled) await assertNoOtherLockedAttempt(ctx);
+
   const now = new Date();
   const lastNumber = ctx.rows.length > 0 ? ctx.rows[0].attemptNumber : 0;
 
-  return AssessmentSubmission.create({
-    schoolId: ctx.assessment.schoolId,
-    assessmentId: ctx.assessment.id,
-    studentId: ctx.student.id,
-    groupId: ctx.isGroup ? ctx.eligibility.groupId : null,
-    attemptNumber: lastNumber + 1,
-    status: "in_progress",
-    startedAt: now,
-    expiresAt: computeExpiresAt(ctx.assessment, now),
-  });
+  try {
+    return await AssessmentSubmission.create({
+      schoolId: ctx.assessment.schoolId,
+      assessmentId: ctx.assessment.id,
+      studentId: ctx.student.id,
+      groupId: ctx.isGroup ? ctx.eligibility.groupId : null,
+      attemptNumber: lastNumber + 1,
+      status: "in_progress",
+      startedAt: now,
+      expiresAt: computeExpiresAt(ctx.assessment, now),
+      dashboardLocked: lockEnabled,
+    });
+  } catch (error) {
+    if (error.name !== "SequelizeUniqueConstraintError") throw error;
+
+    const constraint = error.parent?.constraint || error.original?.constraint || "";
+
+    // Two requests tried to start two locked attempts at the same time.
+    if (constraint === "assessment_submissions_one_locked_active_per_student") {
+      throw new AppError(LOCKED_ATTEMPT_MESSAGE, 409, "ACTIVE_LOCKED_ATTEMPT_EXISTS");
+    }
+
+    // Two requests tried to start the SAME attempt: resume the one that won.
+    const existing = await AssessmentSubmission.findOne({
+      where: { ...ctx.ownerWhere, status: "in_progress" },
+    });
+
+    if (existing) return existing;
+
+    throw error;
+  }
 };
 
 // =====================================================
@@ -1221,4 +1330,5 @@ module.exports = {
   submitAttemptService,
   getMySubmissionService,
   finalizeExpiredAttempts,
+  getDashboardLockService,
 };

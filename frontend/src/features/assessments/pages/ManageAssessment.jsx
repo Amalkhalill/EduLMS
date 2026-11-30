@@ -18,6 +18,7 @@ import { updateAssessment } from "../../../api/assessmentApi";
 import {
   useAssessmentAction,
   useAssessmentDetail,
+  useMyClassSubjects,
 } from "../hooks/useAssessmentQueries";
 
 import {
@@ -61,7 +62,57 @@ const PLACEHOLDER_PART = {
 // Jab tak submissions aa sakti hain
 const SUBMISSION_STATUSES = ["published", "closed", "archived"];
 
+// const buildTabs = (assessment) => {
+//   const tabs = [{ key: "details", label: "Details" }];
+
+//   if (MODES_WITH_QUESTIONS.includes(assessment.submissionMode)) {
+//     tabs.push({
+//       key: "questions",
+//       label: `Questions (${assessment.questions?.length ?? 0})`,
+//     });
+//   }
+
+//   tabs.push(
+//     { key: "files", label: `Files (${assessment.attachments?.length ?? 0})` },
+//     { key: "audience", label: "Audience" },
+//     { key: "publish", label: "Publish & status" }
+//   );
+
+//   if (SUBMISSION_STATUSES.includes(assessment.status)) {
+//     tabs.push(
+//       {
+//         key: "submissions",
+//         label: `Submissions (${assessment.submissionCount ?? 0})`,
+//       },
+//       { key: "results", label: "Results" }
+//     );
+//   }
+
+//   return tabs;
+// };
+
+// =====================================================
+// DETAILS TAB (settings form, edit mode)
+// =====================================================
 const buildTabs = (assessment) => {
+  const started = (assessment.submissionCount || 0) > 0;
+  const canSeeSubmissions = SUBMISSION_STATUSES.includes(assessment.status);
+
+  const submissionTabs = canSeeSubmissions
+    ? [
+      {
+        key: "submissions",
+        label: `Submissions (${assessment.submissionCount ?? 0})`,
+      },
+      { key: "results", label: "Results" },
+    ]
+    : [];
+
+  // Students already started: setup tabs are frozen, only these remain
+  if (started) {
+    return [{ key: "publish", label: "Publish & status" }, ...submissionTabs];
+  }
+
   const tabs = [{ key: "details", label: "Details" }];
 
   if (MODES_WITH_QUESTIONS.includes(assessment.submissionMode)) {
@@ -74,29 +125,18 @@ const buildTabs = (assessment) => {
   tabs.push(
     { key: "files", label: `Files (${assessment.attachments?.length ?? 0})` },
     { key: "audience", label: "Audience" },
-    { key: "publish", label: "Publish & status" }
+    { key: "publish", label: "Publish & status" },
+    ...submissionTabs
   );
-
-  if (SUBMISSION_STATUSES.includes(assessment.status)) {
-    tabs.push(
-      {
-        key: "submissions",
-        label: `Submissions (${assessment.submissionCount ?? 0})`,
-      },
-      { key: "results", label: "Results" }
-    );
-  }
 
   return tabs;
 };
-
-// =====================================================
-// DETAILS TAB (settings form, edit mode)
-// =====================================================
-
 function DetailsTab({ assessment }) {
   const update = useAssessmentAction((body) =>
     updateAssessment(assessment.id, body)
+  );
+  const { data: csResponse } = useMyClassSubjects(
+    assessment.status === "draft"
   );
 
   if (["closed", "archived"].includes(assessment.status)) {
@@ -121,6 +161,7 @@ function DetailsTab({ assessment }) {
         key={assessment.updatedAt}
         mode="edit"
         assessment={assessment}
+        classSubjects={csResponse?.data || []}
         submitting={update.isPending}
         onSubmit={update.mutate}
       />
@@ -173,10 +214,17 @@ function ManageAssessment() {
   }
 
   const tabs = buildTabs(assessment);
+  const started = (assessment.submissionCount || 0) > 0;
   const requested = searchParams.get("tab");
+
+  const defaultKey =
+    started && tabs.some((tab) => tab.key === "submissions")
+      ? "submissions"
+      : tabs[0].key;
+
   const activeKey = tabs.some((tab) => tab.key === requested)
     ? requested
-    : "details";
+    : defaultKey;
 
   const ActiveComponent = TAB_COMPONENTS[activeKey];
 
@@ -216,6 +264,13 @@ function ManageAssessment() {
       </div>
 
       {/* ================= TABS ================= */}
+      {started && (
+        <div className={styles.notice}>
+          Students have started this assessment, so its settings, questions,
+          files and audience are locked. You can still grade, release results
+          and close it.
+        </div>
+      )}
       <div className={styles.tabs} role="tablist">
         {tabs.map((tab) => (
           <button
@@ -223,9 +278,8 @@ function ManageAssessment() {
             type="button"
             role="tab"
             aria-selected={tab.key === activeKey}
-            className={`${styles.tab} ${
-              tab.key === activeKey ? styles.tabActive : ""
-            }`}
+            className={`${styles.tab} ${tab.key === activeKey ? styles.tabActive : ""
+              }`}
             onClick={() => selectTab(tab.key)}
           >
             {tab.label}

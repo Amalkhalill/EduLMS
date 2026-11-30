@@ -98,15 +98,15 @@ function AssessmentDetail() {
   const startLabel = running
     ? "Continue attempt"
     : Number(a.attemptsUsed || 0) === 0
-    ? "Start"
-    : isRetake
-    ? "Start another attempt"
-    : "Submit again";
+      ? "Start"
+      : isRetake
+        ? "Start another attempt"
+        : "Submit again";
 
   const goToAttempt = () => navigate(`/dashboard/assessments/${id}/attempt`);
 
   const handleStartClick = () => {
-    if (!running && a.durationMinutes) {
+    if (!running && (a.durationMinutes || a.dashboardLockEnabled)) {
       setConfirmStart(true);
       return;
     }
@@ -133,8 +133,7 @@ function AssessmentDetail() {
     ],
     [
       "Attempts",
-      `${a.attemptsUsed || 0} used of ${a.maxAttempts}${
-        !isRetake && !a.allowResubmission ? " (no resubmission)" : ""
+      `${a.attemptsUsed || 0} used of ${a.maxAttempts}${!isRetake && !a.allowResubmission ? " (no resubmission)" : ""
       }`,
     ],
     ["Starts", a.startAt ? formatDateTime(a.startAt) : "Anytime"],
@@ -312,7 +311,14 @@ function AssessmentDetail() {
       <ConfirmModal
         open={confirmStart}
         title="Start now?"
-        message={`This assessment has a time limit of ${a.durationMinutes} minutes. The timer starts as soon as you continue, and it keeps running even if you close the page.`}
+        message={[
+          a.durationMinutes
+            ? `This assessment has a time limit of ${a.durationMinutes} minutes. The timer starts as soon as you continue and keeps running even if you close the page.`
+            : "",
+          a.dashboardLockEnabled
+            ? "While you work on it, the rest of the dashboard is locked until you submit or your time ends."
+            : "",
+        ].filter(Boolean).join(" ")}
         confirmText="Start"
         onConfirm={goToAttempt}
         onCancel={() => setConfirmStart(false)}

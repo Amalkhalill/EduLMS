@@ -34,7 +34,7 @@ const iconMap = {
   users: MdPeople,
 };
 
-function StatsCard({ title, value, growth, icon }) {
+function StatsCard({ title, value, growth, icon, comingSoon }) {
   const Icon = iconMap[icon] || MdSchool;
 
   const isPositive =
@@ -50,9 +50,8 @@ function StatsCard({ title, value, growth, icon }) {
 
         {growth && (
           <span
-            className={`stats-card-growth ${
-              isPositive ? "positive" : "negative"
-            }`}
+            className={`stats-card-growth ${isPositive ? "positive" : "negative"
+              }`}
           >
             {growth}
           </span>
@@ -64,9 +63,19 @@ function StatsCard({ title, value, growth, icon }) {
         {title}
       </h3>
 
-      <h2 className="stats-card-value">
+      {comingSoon ? (
+        <h2 className="stats-card-value stats-card-soon">
+          Coming soon
+        </h2>
+      ) : (
+        <h2 className="stats-card-value">
+          {value}
+        </h2>
+      )}
+
+      {/* <h2 className="stats-card-value">
         {value}
-      </h2>
+      </h2> */}
 
     </div>
   );

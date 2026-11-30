@@ -1,12 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-
+import { useAuth } from "../../auth/context/AuthContext";
+import useSchools from "../../school/hooks/useSchools";
 import useClasses from "../hooks/useClasses";
 import ClassForm from "../components/ClassForm";
 
 import styles from "./CreateClass.module.css";
 
 function CreateClass() {
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === "super_admin";
+  const { schools = [], loading: schoolsLoading } = useSchools({ enabled: isSuperAdmin });
   const navigate = useNavigate();
 
   const { addClass } = useClasses();
@@ -27,7 +31,7 @@ function CreateClass() {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          "Failed to create class."
+        "Failed to create class."
       );
 
       // Keep the user on this page if creation fails.
@@ -103,6 +107,9 @@ function CreateClass() {
         </div>
 
         <ClassForm
+          showSchool={isSuperAdmin}
+          schools={schools.filter((school) => school.status === "active")}
+          loadingSchools={schoolsLoading}
           onSubmit={handleSubmit}
           onCancel={handleCancel}
         />

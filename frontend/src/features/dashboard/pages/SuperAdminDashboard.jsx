@@ -78,6 +78,12 @@ function SuperAdminDashboard() {
       value: dashboard.stats.totalAdmins,
       icon: "users",
     },
+        {
+      id: "pending-schools",
+      title: "Pending Schools",
+      value: dashboard.stats.pendingSchools,
+      icon: "school",
+    },
 
     {
       id: "inactive-schools",

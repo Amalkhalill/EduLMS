@@ -23,18 +23,19 @@ export const schoolAdminMenu = [
   path: "/dashboard/class-subjects",
   icon: "classSubjects",
 },
-  {
-    id: 2,
-    title: "Students",
-    path: "/dashboard/students",
-    icon: "students",
-  },
-  {
-    id: 3,
-    title: "Teachers",
-    path: "/dashboard/teachers",
-    icon: "teachers",
-  },
+  // {
+  //   id: 2,
+  //   title: "Students",
+  //   path: "/dashboard/students",
+  //   icon: "students",
+  // },
+  // {
+  //   id: 3,
+  //   title: "Teachers",
+  //   path: "/dashboard/teachers",
+  //   icon: "teachers",
+  // },
+
   {
     id: 4,
     title: "Classes & Sections",
@@ -43,8 +44,8 @@ export const schoolAdminMenu = [
   },
   {
   id: 14,
-  title: "Assignments",
-  path: "/dashboard/assignments",
+  title: "Assessments",
+  path: "/dashboard/assessments",
   icon: "assignments",
 },
   {
@@ -88,7 +89,7 @@ export const schoolAdminMenu = [
 
 export const schoolAdminHeader = {
   title: "Overview",
-  subtitle: "Here's what's happening at EduSphere today.",
+  subtitle: "Here's what's happening at your school today",
 
   
 };
@@ -97,54 +98,54 @@ export const schoolAdminHeader = {
 
 
 
-export const schoolAdminAnnouncements = [
-  {
-    id: 1,
-    title: "End of Term Examination Schedule Released",
-    date: "Today, 09:00 AM",
-    description:
-      "The final examination schedule has been published for all grades.",
-  },
-  {
-    id: 2,
-    title: "Upcoming Parent-Teacher Meeting",
-    date: "Yesterday, 02:30 PM",
-    description:
-      "A reminder that the PTA meeting will be held this Saturday.",
-  },
-  {
-    id: 3,
-    title: "Maintenance: Server Downtime Expected",
-    date: "Oct 24, 10:15 AM",
-    description:
-      "The school management system will undergo maintenance.",
-  },
-];
+// export const schoolAdminAnnouncements = [
+//   {
+//     id: 1,
+//     title: "End of Term Examination Schedule Released",
+//     date: "Today, 09:00 AM",
+//     description:
+//       "The final examination schedule has been published for all grades.",
+//   },
+//   {
+//     id: 2,
+//     title: "Upcoming Parent-Teacher Meeting",
+//     date: "Yesterday, 02:30 PM",
+//     description:
+//       "A reminder that the PTA meeting will be held this Saturday.",
+//   },
+//   {
+//     id: 3,
+//     title: "Maintenance: Server Downtime Expected",
+//     date: "Oct 24, 10:15 AM",
+//     description:
+//       "The school management system will undergo maintenance.",
+//   },
+// ];
 
-export const schoolAdminFeeStatus = {
-  totalExpected: "$65,000",
-  paid: "$42,500",
-  pending: "$16,250",
-  overdue: "$6,250",
-};
+// export const schoolAdminFeeStatus = {
+//   totalExpected: "$65,000",
+//   paid: "$42,500",
+//   pending: "$16,250",
+//   overdue: "$6,250",
+// };
 
-export const schoolAdminRecentActivity = [
-  {
-    id: 1,
-    title: "Student John Doe was added to Grade 9",
-    user: "Admin User",
-    time: "10 mins ago",
-  },
-  {
-    id: 2,
-    title: "Teacher attendance marked",
-    user: "System",
-    time: "45 mins ago",
-  },
-  {
-    id: 3,
-    title: "Fee invoice generated",
-    user: "Finance Admin",
-    time: "2 hours ago",
-  },
-];
+// export const schoolAdminRecentActivity = [
+//   {
+//     id: 1,
+//     title: "Student John Doe was added to Grade 9",
+//     user: "Admin User",
+//     time: "10 mins ago",
+//   },
+//   {
+//     id: 2,
+//     title: "Teacher attendance marked",
+//     user: "System",
+//     time: "45 mins ago",
+//   },
+//   {
+//     id: 3,
+//     title: "Fee invoice generated",
+//     user: "Finance Admin",
+//     time: "2 hours ago",
+//   },
+// ];

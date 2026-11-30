@@ -4,9 +4,19 @@ import axiosInstance from "./axios";
 // GET ALL SUBJECTS
 // =====================================================
 
-export const getSubjects = async () => {
+// export const getSubjects = async () => {
+//   const { data } = await axiosInstance.get(
+//     "/subjects"
+//   );
+
+//   return data;
+// };
+
+
+export const getSubjects = async (params) => {
   const { data } = await axiosInstance.get(
-    "/subjects"
+    "/subjects",
+    { params }
   );
 
   return data;

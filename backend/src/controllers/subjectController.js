@@ -1,5 +1,5 @@
 const asyncHandler = require("../middleware/asyncHandler")
-
+const { sendList } = require("../utils/listQuery");
 const {
   createSubjectService,
   getSubjectsService,
@@ -32,13 +32,18 @@ const createSubject = asyncHandler(async (req, res) => {
 // GET ALL SUBJECTS
 // =========================
 
-const getSubjects = asyncHandler(async (req, res) => {
-  const subjects = await getSubjectsService(req.user);
+// const getSubjects = asyncHandler(async (req, res) => {
+//   const subjects = await getSubjectsService(req.user);
 
-  res.status(200).json({
-    success: true,
-    data: subjects,
-  });
+//   res.status(200).json({
+//     success: true,
+//     data: subjects,
+//   });
+// });
+const getSubjects = asyncHandler(async (req, res) => {
+  const result = await getSubjectsService(req.user, req.query);
+
+  return sendList(res, result);
 });
 
 

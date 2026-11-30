@@ -13,6 +13,7 @@ const {
   deleteDraftAssessmentService,
   updateTargetsService,
 } = require("../services/assessmentService");
+const { listEnrolledStudentsService } = require("../services/assessmentLookupService");
 
 // =====================================================
 // GET ASSESSMENTS (list, filtered by the user's role)
@@ -202,6 +203,12 @@ const updateTargets = asyncHandler(async (req, res) => {
   });
 });
 
+const listEnrolledStudents = asyncHandler(async (req, res) => {
+  const students = await listEnrolledStudentsService(req.user, req.params.classSubjectId);
+
+  return res.status(200).json({ success: true, data: students });
+});
+
 // =====================================================
 // EXPORT
 // =====================================================
@@ -218,4 +225,5 @@ module.exports = {
   restoreAssessment,
   deleteAssessment,
   updateTargets,
+  listEnrolledStudents,
 };

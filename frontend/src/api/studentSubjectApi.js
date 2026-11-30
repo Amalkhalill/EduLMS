@@ -39,3 +39,9 @@ export const removeStudentSubject = async (
 
     return data;
 };
+
+
+export const bulkEnrollStudents = async (body) => {
+  const { data } = await axiosInstance.post("/student-subjects/bulk", body);
+  return data;
+};

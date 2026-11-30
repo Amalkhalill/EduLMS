@@ -2,6 +2,7 @@ const {
   enrollStudentService,
   removeStudentSubjectService,
   getStudentSubjectsService,
+  enrollClassBulkService,
 } = require("../services/studentSubjectService");
 
 // =====================================================
@@ -28,6 +29,26 @@ const enrollStudent = async (req, res, next) => {
   }
 };
 
+
+const enrollClassBulk = async (req, res, next) => {
+  try {
+    const { classSubjectId, studentIds } = req.body;
+
+    const result = await enrollClassBulkService(
+      req.user,
+      classSubjectId,
+      { studentIds }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: `${result.enrolled} student(s) enrolled, ${result.reactivated} re-activated, ${result.alreadyEnrolled} already enrolled.`,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 // =====================================================
 // REMOVE STUDENT FROM SUBJECT
 // =====================================================
@@ -77,4 +98,5 @@ module.exports = {
   enrollStudent,
   removeStudentSubject,
   getStudentSubjects,
+  enrollClassBulk,
 };

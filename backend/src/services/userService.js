@@ -4,20 +4,33 @@ const User = require("../models/User");
 const School = require("../models/School");
 const Class = require("../models/Class");
 const ClassSubject = require("../models/ClassSubject");
-const { Op } = require("sequelize");
+const { Op, fn, col } = require("sequelize");
+const hashToken = require("../utils/tokenHash");
+const {
+  parseListQuery,
+  escapeLike,
+  buildPagination,
+  pickEnum,
+} = require("../utils/listQuery");
+
+
+
+
+const { sequelize } = require("../config/database");
+const Subject = require("../models/Subject");
+const { getTeacherAccess } = require("../utils/teacherAccess");
+const { isUuid } = require("./announcementTargetService");
+
 
 const sendEmail = require("../utils/sendEmail");
 const verificationEmail = require("../utils/verificationEmail");
 const AppError = require("../utils/AppError");
 const {
-  Assessment,
-  AssessmentAttachment,
-  AssessmentSubmission,
-  AssessmentResult,
-  SubmissionFile,
-  SubmissionContribution,
-  ProjectGroup,
+  Assessment, AssessmentAttachment, AssessmentSubmission, AssessmentResult,
+  SubmissionFile, SubmissionContribution, ProjectGroup,
+  StudentSubject, Announcement,
 } = require("../models");
+const normalizeEmail = require("../utils/normalizeEmail");
 
 // =====================================================
 // CREATE USER
@@ -25,7 +38,7 @@ const {
 
 
 const createUserService = async ({
-  
+
   creator,
   firstName,
   lastName,
@@ -37,6 +50,15 @@ const createUserService = async ({
   classId,
 }) => {
   const totalStart = Date.now();
+  const normalizedEmail = normalizeEmail(email);
+
+  if (!normalizedEmail) {
+    throw new AppError(
+      "Email is required.",
+      400,
+      "EMAIL_REQUIRED"
+    );
+  }
   // ===================================================
   // 1. CHECK CREATOR PERMISSION
   // ===================================================
@@ -250,9 +272,9 @@ const createUserService = async ({
 
   const existingUser = await User.findOne({
     where: {
-      email,
+      email: normalizedEmail,
     },
-  });
+  })
 
   if (existingUser) {
     throw new AppError(
@@ -286,16 +308,17 @@ const createUserService = async ({
   // ===================================================
   // 5. CREATE USER
   // ===================================================
-// const dbCreateStart = Date.now();
+  // const dbCreateStart = Date.now();
 
   const user = await User.create({
     firstName,
     lastName,
-    email,
+    email: normalizedEmail,
     phone,
     address,
     role,
     schoolId: finalSchoolId,
+    emailVerificationToken: hashToken(emailVerificationToken),
 
     // Only students belong to a class.
     classId: role === "student" ? classId : null,
@@ -307,7 +330,6 @@ const createUserService = async ({
     isVerified: false,
 
     // Email verification fields
-    emailVerificationToken,
     emailVerificationExpiry,
     lastVerificationEmailSent: new Date(),
 
@@ -338,23 +360,23 @@ const createUserService = async ({
   // 8. SEND VERIFICATION EMAIL
   // ===================================================
 
- 
-// const emailStart = Date.now();
 
-sendEmail(
-  user.email,
-  "Verify your LMS email address",
-  emailBody
-)
-  .then(() => {
-    
-  })
-  .catch((error) => {
-    console.error(
-      "[CREATE USER] Verification email failed:",
-      error.message
-    );
-  });
+  // const emailStart = Date.now();
+
+  sendEmail(
+    user.email,
+    "Verify your LMS email address",
+    emailBody
+  )
+    .then(() => {
+
+    })
+    .catch((error) => {
+      console.error(
+        "[CREATE USER] Verification email failed:",
+        error.message
+      );
+    });
 
 
   // ===================================================
@@ -379,30 +401,46 @@ sendEmail(
 // =====================================================
 // GET USERS
 // =====================================================
+// =====================================================
+// GET USERS (filters + optional pagination)
+// =====================================================
+// Query: page, limit, search, role, status (active|inactive),
+//        classId, schoolId (sirf Super Admin)
+// page/limit na ho to purani tarah plain array.
+// =====================================================
 
-const getUsersService = async (currentUser) => {
-  let where = {};
+const USER_HIDDEN_FIELDS = [
+  "password",
+  "refreshToken",
+  "passwordSetupToken",
+  "passwordSetupExpiry",
+  "emailVerificationToken",
+  "emailVerificationExpiry",
+  "lastVerificationEmailSent",
+  "resetPasswordToken",
+  "resetPasswordExpiry",
+];
 
-  // ===================================================
-  // SUPER ADMIN
-  // ===================================================
+const emptyUsersResult = (list) =>
+  list.paginate
+    ? {
+        items: [],
+        pagination: buildPagination(list.page, list.limit, 0),
+        summary: { total: 0, students: 0, teachers: 0, admins: 0 },
+      }
+    : [];
+
+const getUsersService = async (currentUser, query = {}) => {
+  const list = parseListQuery(query);
+  const scope = []; // role ke hisab se jo dekhna ALLOWED hai
 
   if (currentUser.role === "super_admin") {
-    // Super Admin can see/manage all users
-    // except other Super Admin accounts.
+    scope.push({ role: { [Op.ne]: "super_admin" } });
 
-    where = {
-      role: {
-        [Op.ne]: "super_admin",
-      },
-    };
-  }
-
-  // ===================================================
-  // ADMIN
-  // ===================================================
-
-  else if (currentUser.role === "admin") {
+    if (isUuid(query.schoolId)) {
+      scope.push({ schoolId: query.schoolId });
+    }
+  } else if (currentUser.role === "admin") {
     if (!currentUser.schoolId) {
       throw new AppError(
         "Admin is not assigned to a school.",
@@ -411,19 +449,8 @@ const getUsersService = async (currentUser) => {
       );
     }
 
-    // Admin can see all users
-    // belonging to their own school.
-
-    where = {
-      schoolId: currentUser.schoolId,
-    };
-  }
-
-  // ===================================================
-  // TEACHER
-  // ===================================================
-
-  else if (currentUser.role === "teacher") {
+    scope.push({ schoolId: currentUser.schoolId });
+  } else if (currentUser.role === "teacher") {
     if (!currentUser.schoolId) {
       throw new AppError(
         "Teacher is not assigned to a school.",
@@ -432,45 +459,18 @@ const getUsersService = async (currentUser) => {
       );
     }
 
-    const teacherClassSubjects =
-      await ClassSubject.findAll({
-        where: {
-          teacherId: currentUser.id,
-          status: "active",
-        },
-        attributes: ["classId"],
-      });
+    const access = await getTeacherAccess(currentUser);
 
-    if (teacherClassSubjects.length === 0) {
-      throw new AppError(
-        "Teacher is not assigned to any class or subject.",
-        400,
-        "CLASS_NOT_ASSIGNED"
-      );
+    if (access.viewClassIds.length === 0) {
+      return emptyUsersResult(list);
     }
 
-    const classIds = [
-      ...new Set(
-        teacherClassSubjects.map(
-          (item) => item.classId
-        )
-      ),
-    ];
-
-    where = {
+    scope.push({
       schoolId: currentUser.schoolId,
-      classId: {
-        [Op.in]: classIds,
-      },
+      classId: { [Op.in]: access.viewClassIds },
       role: "student",
-    };
-  }
-
-  // ===================================================
-  // OTHER ROLES
-  // ===================================================
-
-  else {
+    });
+  } else {
     throw new AppError(
       "You do not have permission to view users.",
       403,
@@ -478,49 +478,255 @@ const getUsersService = async (currentUser) => {
     );
   }
 
-  // ===================================================
-  // FETCH USERS
-  // ===================================================
+  // ---------- user ke chune hue filters ----------
+  const filters = [];
 
-  const users = await User.findAll({
-    where,
+  const roleFilter = pickEnum(query.role, ["admin", "teacher", "student"]);
 
-    // Never return sensitive information.
+  if (roleFilter) filters.push({ role: roleFilter });
 
-    attributes: {
-      exclude: [
-        "password",
-        "refreshToken",
-        "passwordSetupToken",
-        "passwordSetupExpiry",
-        "emailVerificationToken",
-        "emailVerificationExpiry",
-        "lastVerificationEmailSent",
-        "resetPasswordToken",
-        "resetPasswordExpiry",
-      ],
-    },
+  if (query.status === "active") filters.push({ isActive: true });
+  if (query.status === "inactive") filters.push({ isActive: false });
 
-    // Include school information.
+  if (isUuid(query.classId)) filters.push({ classId: query.classId });
 
-    include: [
-      {
-        model: School,
-        as: "school",
-        attributes: ["id", "name"],
-      },
-      {
-        model: Class,
-        as: "class",
-        attributes: ["id", "name"],
-      },
-    ],
+  list.search
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 4)
+    .forEach((term) => {
+      const pattern = `%${escapeLike(term)}%`;
 
-    order: [["createdAt", "DESC"]],
-  });
+      filters.push({
+        [Op.or]: [
+          { firstName: { [Op.iLike]: pattern } },
+          { lastName: { [Op.iLike]: pattern } },
+          { email: { [Op.iLike]: pattern } },
+        ],
+      });
+    });
 
-  return users;
+  const where = { [Op.and]: [...scope, ...filters] };
+  const attributes = { exclude: USER_HIDDEN_FIELDS };
+  const order = [
+    ["createdAt", "DESC"],
+    ["id", "ASC"],
+  ];
+
+  const include = [
+    { model: School, as: "school", attributes: ["id", "name"] },
+    { model: Class, as: "class", attributes: ["id", "name"] },
+  ];
+
+  if (!list.paginate) {
+    return User.findAll({ where, attributes, include, order });
+  }
+
+  const [{ rows, count }, grouped] = await Promise.all([
+    User.findAndCountAll({
+      where,
+      attributes,
+      include,
+      order,
+      limit: list.limit,
+      offset: list.offset,
+      distinct: true,
+    }),
+
+    // Summary cards: allowed scope ke hisab se (search/role filter se nahi badalte)
+    User.findAll({
+      attributes: ["role", [fn("COUNT", col("id")), "total"]],
+      where: { [Op.and]: scope },
+      group: ["role"],
+      raw: true,
+    }),
+  ]);
+
+  const byRole = Object.fromEntries(
+    grouped.map((row) => [row.role, Number(row.total)])
+  );
+
+  const summary = {
+    students: byRole.student || 0,
+    teachers: byRole.teacher || 0,
+    admins: byRole.admin || 0,
+  };
+
+  summary.total = summary.students + summary.teachers + summary.admins;
+
+  return {
+    items: rows,
+    pagination: buildPagination(list.page, list.limit, count),
+    summary,
+  };
 };
+
+// const getUsersService = async (currentUser) => {
+//   let where = {};
+
+//   // ===================================================
+//   // SUPER ADMIN
+//   // ===================================================
+
+//   if (currentUser.role === "super_admin") {
+//     // Super Admin can see/manage all users
+//     // except other Super Admin accounts.
+
+//     where = {
+//       role: {
+//         [Op.ne]: "super_admin",
+//       },
+//     };
+//   }
+
+//   // ===================================================
+//   // ADMIN
+//   // ===================================================
+
+//   else if (currentUser.role === "admin") {
+//     if (!currentUser.schoolId) {
+//       throw new AppError(
+//         "Admin is not assigned to a school.",
+//         400,
+//         "SCHOOL_NOT_ASSIGNED"
+//       );
+//     }
+
+//     // Admin can see all users
+//     // belonging to their own school.
+
+//     where = {
+//       schoolId: currentUser.schoolId,
+//     };
+//   }
+
+//   // ===================================================
+//   // TEACHER
+//   // ===================================================
+
+//   else if (currentUser.role === "teacher") {
+//     if (!currentUser.schoolId) {
+//       throw new AppError(
+//         "Teacher is not assigned to a school.",
+//         400,
+//         "SCHOOL_NOT_ASSIGNED"
+//       );
+//     }
+
+//     // Class Teacher ki classes + jin classes mein parhata hai.
+//     // Kuch na ho to error nahi, khali list.
+//     const access = await getTeacherAccess(currentUser);
+
+//     if (access.viewClassIds.length === 0) {
+//       return [];
+//     }
+
+//     where = {
+//       schoolId: currentUser.schoolId,
+//       classId: { [Op.in]: access.viewClassIds },
+//       role: "student",
+//     };
+//   }
+
+
+//   // else if (currentUser.role === "teacher") {
+//   //   if (!currentUser.schoolId) {
+//   //     throw new AppError(
+//   //       "Teacher is not assigned to a school.",
+//   //       400,
+//   //       "SCHOOL_NOT_ASSIGNED"
+//   //     );
+//   //   }
+
+//   //   const teacherClassSubjects =
+//   //     await ClassSubject.findAll({
+//   //       where: {
+//   //         teacherId: currentUser.id,
+//   //         status: "active",
+//   //       },
+//   //       attributes: ["classId"],
+//   //     });
+
+//   //   if (teacherClassSubjects.length === 0) {
+//   //     throw new AppError(
+//   //       "Teacher is not assigned to any class or subject.",
+//   //       400,
+//   //       "CLASS_NOT_ASSIGNED"
+//   //     );
+//   //   }
+
+//   //   const classIds = [
+//   //     ...new Set(
+//   //       teacherClassSubjects.map(
+//   //         (item) => item.classId
+//   //       )
+//   //     ),
+//   //   ];
+
+//   //   where = {
+//   //     schoolId: currentUser.schoolId,
+//   //     classId: {
+//   //       [Op.in]: classIds,
+//   //     },
+//   //     role: "student",
+//   //   };
+//   // }
+
+//   // ===================================================
+//   // OTHER ROLES
+//   // ===================================================
+
+//   else {
+//     throw new AppError(
+//       "You do not have permission to view users.",
+//       403,
+//       "FORBIDDEN"
+//     );
+//   }
+
+//   // ===================================================
+//   // FETCH USERS
+//   // ===================================================
+
+//   const users = await User.findAll({
+//     where,
+
+//     // Never return sensitive information.
+
+//     attributes: {
+//       exclude: [
+//         "password",
+//         "refreshToken",
+//         "passwordSetupToken",
+//         "passwordSetupExpiry",
+//         "emailVerificationToken",
+//         "emailVerificationExpiry",
+//         "lastVerificationEmailSent",
+//         "resetPasswordToken",
+//         "resetPasswordExpiry",
+//       ],
+//     },
+
+//     // Include school information.
+
+//     include: [
+//       {
+//         model: School,
+//         as: "school",
+//         attributes: ["id", "name"],
+//       },
+//       {
+//         model: Class,
+//         as: "class",
+//         attributes: ["id", "name"],
+//       },
+//     ],
+
+//     order: [["createdAt", "DESC"]],
+//   });
+
+//   return users;
+// };
 
 // =====================================================
 // GET ONE USER
@@ -596,35 +802,12 @@ const getUserByIdService = async (
       );
     }
 
-    const teacherClassSubjects =
-      await ClassSubject.findAll({
-        where: {
-          teacherId: currentUser.id,
-          status: "active",
-        },
-        attributes: ["classId"],
-      });
-
-    if (teacherClassSubjects.length === 0) {
-      throw new AppError(
-        "Teacher is not assigned to any class or subject.",
-        400,
-        "CLASS_NOT_ASSIGNED"
-      );
-    }
-
-    const classIds = [
-      ...new Set(
-        teacherClassSubjects.map(
-          (item) => item.classId
-        )
-      ),
-    ];
+    const access = await getTeacherAccess(currentUser);
 
     if (
       user.schoolId !== currentUser.schoolId ||
       user.role !== "student" ||
-      !classIds.includes(user.classId)
+      !access.viewClassIds.includes(String(user.classId))
     ) {
       throw new AppError(
         "You do not have permission to view this student.",
@@ -633,6 +816,55 @@ const getUserByIdService = async (
       );
     }
   }
+
+
+  // else if (currentUser.role === "teacher") {
+  //   if (!currentUser.schoolId) {
+  //     throw new AppError(
+  //       "Teacher is not assigned to a school.",
+  //       400,
+  //       "SCHOOL_NOT_ASSIGNED"
+  //     );
+  //   }
+
+  //   const teacherClassSubjects =
+  //     await ClassSubject.findAll({
+  //       where: {
+  //         teacherId: currentUser.id,
+  //         status: "active",
+  //       },
+  //       attributes: ["classId"],
+  //     });
+
+  //   if (teacherClassSubjects.length === 0) {
+  //     throw new AppError(
+  //       "Teacher is not assigned to any class or subject.",
+  //       400,
+  //       "CLASS_NOT_ASSIGNED"
+  //     );
+  //   }
+
+  //   const classIds = [
+  //     ...new Set(
+  //       teacherClassSubjects.map(
+  //         (item) => item.classId
+  //       )
+  //     ),
+  //   ];
+
+  //   if (
+  //     user.schoolId !== currentUser.schoolId ||
+  //     user.role !== "student" ||
+  //     !classIds.includes(user.classId)
+  //   ) {
+  //     throw new AppError(
+  //       "You do not have permission to view this student.",
+  //       403,
+  //       "FORBIDDEN"
+  //     );
+  //   }
+  // }
+
 
   // ===================================================
   // STUDENT
@@ -669,90 +901,79 @@ const getUserByIdService = async (
 // UPDATE USER
 // =====================================================
 
-const updateUserService = async (
-  currentUser,
-  userId,
-  updateData
-) => {
-  // ===================================================
-  // 1. COPY REQUEST DATA
-  // ===================================================
+// =====================================================
+// UPDATE USER
+// =====================================================
+// Allow-list: sab sirf firstName, lastName, phone, address.
+// Admin / Super Admin ke liye email aur student ki classId bhi.
+// Role badalna band hai (naya account banayein).
+// =====================================================
 
-  const updateFields = { ...updateData };
+const BASIC_FIELDS = ["firstName", "lastName", "phone", "address"];
 
-  // ===================================================
-  // 2. FIND USER
-  // ===================================================
+const readBasicFields = (body) => {
+  const fields = {};
+
+  for (const key of BASIC_FIELDS) {
+    if (body[key] === undefined) continue;
+
+    const value =
+      typeof body[key] === "string" ? body[key].trim() : body[key];
+
+    if (key === "firstName" || key === "lastName") {
+      if (
+        typeof value !== "string" ||
+        value.length < 1 ||
+        value.length > 100
+      ) {
+        throw new AppError(
+          `${key === "firstName" ? "First name" : "Last name"} must be between 1 and 100 characters.`,
+          400,
+          "VALIDATION_ERROR"
+        );
+      }
+
+      fields[key] = value;
+      continue;
+    }
+
+    // phone, address: khali ho to null
+    if (value === null || value === "") {
+      fields[key] = null;
+      continue;
+    }
+
+    if (typeof value !== "string" || value.length > 255) {
+      throw new AppError(
+        `${key === "phone" ? "Phone" : "Address"} is too long.`,
+        400,
+        "VALIDATION_ERROR"
+      );
+    }
+
+    fields[key] = value;
+  }
+
+  return fields;
+};
+
+const updateUserService = async (currentUser, userId, updateData) => {
+  const body = updateData || {};
 
   const user = await User.findByPk(userId);
 
   if (!user) {
-    throw new AppError(
-      "User not found.",
-      404,
-      "USER_NOT_FOUND"
-    );
+    throw new AppError("User not found.", 404, "USER_NOT_FOUND");
   }
 
-  // ===================================================
-  // 3. CHECK IF USER IS UPDATING OWN PROFILE
-  // ===================================================
+  const fields = readBasicFields(body);
 
-  const isUpdatingOwnProfile =
-    String(currentUser.id) === String(userId);
-
-  // ===================================================
-  // 4. FIELDS THAT CAN NEVER BE UPDATED HERE
-  // ===================================================
-
-  delete updateFields.id;
-
-  // Password must be changed using a separate endpoint
-  delete updateFields.password;
-
-  // Authentication/security fields
-  delete updateFields.refreshToken;
-
-  // Password setup fields
-  delete updateFields.passwordSetupToken;
-  delete updateFields.passwordSetupExpiry;
-
-  // Email verification fields
-  delete updateFields.emailVerificationToken;
-  delete updateFields.emailVerificationExpiry;
-  delete updateFields.lastVerificationEmailSent;
-
-  // Reset password fields
-  delete updateFields.resetPasswordToken;
-  delete updateFields.resetPasswordExpiry;
-
-  // Account security/status fields
-  delete updateFields.isVerified;
-  delete updateFields.isActive;
-
-  // ===================================================
-  // 5. USER UPDATING OWN PROFILE
-  // ===================================================
-
-  if (isUpdatingOwnProfile) {
-    // Users can update only their personal information.
-
-    delete updateFields.role;
-    delete updateFields.schoolId;
-    delete updateFields.classId;
-
-    // Email change should be handled separately
-    // with verification.
-    delete updateFields.email;
-
-    await user.update(updateFields);
+  // ---------- apna profile ----------
+  if (String(currentUser.id) === String(userId)) {
+    await user.update(fields);
 
     return user;
   }
-
-  // ===================================================
-  // 6. SUPER ADMIN ACCOUNT PROTECTION
-  // ===================================================
 
   if (user.role === "super_admin") {
     throw new AppError(
@@ -762,32 +983,12 @@ const updateUserService = async (
     );
   }
 
-  // Nobody can assign the Super Admin role.
-
-  if (
-    updateFields.role &&
-    updateFields.role === "super_admin"
-  ) {
-    throw new AppError(
-      "Super admin role cannot be assigned.",
-      403,
-      "FORBIDDEN"
-    );
-  }
-
-  // ===================================================
-  // 7. SUPER ADMIN
-  // ===================================================
+  // ---------- kaun edit kar sakta hai ----------
+  let canEditAccount = false;
 
   if (currentUser.role === "super_admin") {
-    delete updateFields.schoolId;
-  }
-
-  // ===================================================
-  // 8. ADMIN
-  // ===================================================
-
-  else if (currentUser.role === "admin") {
+    canEditAccount = true;
+  } else if (currentUser.role === "admin") {
     if (!currentUser.schoolId) {
       throw new AppError(
         "Admin is not assigned to a school.",
@@ -804,57 +1005,8 @@ const updateUserService = async (
       );
     }
 
-    if (
-      updateFields.role &&
-      !["teacher", "student"].includes(
-        updateFields.role
-      )
-    ) {
-      throw new AppError(
-        "Admin can only assign teacher or student roles.",
-        403,
-        "FORBIDDEN"
-      );
-    }
-
-    delete updateFields.schoolId;
-
-    // ===============================================
-    // ADMIN → CHANGE STUDENT CLASS
-    // ===============================================
-
-    if (updateFields.classId) {
-      if (user.role !== "student") {
-        throw new AppError(
-          "Only students can be assigned to a class.",
-          400,
-          "INVALID_CLASS_ASSIGNMENT"
-        );
-      }
-
-      const studentClass = await Class.findOne({
-        where: {
-          id: updateFields.classId,
-          schoolId: currentUser.schoolId,
-          status: "active",
-        },
-      });
-
-      if (!studentClass) {
-        throw new AppError(
-          "Selected class does not belong to your school.",
-          400,
-          "INVALID_CLASS"
-        );
-      }
-    }
-  }
-
-  // ===================================================
-  // 9. TEACHER
-  // ===================================================
-
-  else if (currentUser.role === "teacher") {
+    canEditAccount = true;
+  } else if (currentUser.role === "teacher") {
     if (!currentUser.schoolId) {
       throw new AppError(
         "Teacher is not assigned to a school.",
@@ -863,35 +1015,13 @@ const updateUserService = async (
       );
     }
 
-    const teacherClassSubjects =
-      await ClassSubject.findAll({
-        where: {
-          teacherId: currentUser.id,
-          status: "active",
-        },
-        attributes: ["classId"],
-      });
-
-    if (teacherClassSubjects.length === 0) {
-      throw new AppError(
-        "Teacher is not assigned to any class or subject.",
-        400,
-        "CLASS_NOT_ASSIGNED"
-      );
-    }
-
-    const classIds = [
-      ...new Set(
-        teacherClassSubjects.map(
-          (item) => item.classId
-        )
-      ),
-    ];
+    // Class Teacher sirf dekh sakta hai; edit sirf jis class mein subject parhata hai
+    const access = await getTeacherAccess(currentUser);
 
     if (
       user.schoolId !== currentUser.schoolId ||
       user.role !== "student" ||
-      !classIds.includes(user.classId)
+      !access.subjectClassIds.includes(String(user.classId))
     ) {
       throw new AppError(
         "You do not have permission to update this student.",
@@ -899,25 +1029,7 @@ const updateUserService = async (
         "FORBIDDEN"
       );
     }
-
-    // Teacher cannot change student's role.
-    delete updateFields.role;
-
-    // Teacher cannot change student's school.
-    delete updateFields.schoolId;
-
-    // Teacher cannot move student to another class.
-    delete updateFields.classId;
-
-    // Teacher should not change student's email.
-    delete updateFields.email;
-  }
-
-  // ===================================================
-  // 10. STUDENT
-  // ===================================================
-
-  else {
+  } else {
     throw new AppError(
       "You do not have permission to update other users.",
       403,
@@ -925,19 +1037,555 @@ const updateUserService = async (
     );
   }
 
-  // ===================================================
-  // 11. UPDATE USER
-  // ===================================================
+  // ---------- role (Admin / Super Admin) ----------
+  if (
+    canEditAccount &&
+    body.role !== undefined &&
+    body.role !== user.role
+  ) {
+    throw new AppError(
+      "Role cannot be changed after the account is created. Create a new account with the correct role.",
+      400,
+      "ROLE_CHANGE_NOT_ALLOWED"
+    );
+  }
 
-  await user.update(updateFields);
+  // ---------- email (Admin / Super Admin) ----------
+  if (canEditAccount && body.email !== undefined) {
+    const email = normalizeEmail(body.email);
+
+    if (!email) {
+      throw new AppError("Email is required.", 400, "EMAIL_REQUIRED");
+    }
+
+    if (email !== user.email) {
+      const emailTaken = await User.findOne({
+        where: { email, id: { [Op.ne]: user.id } },
+        attributes: ["id"],
+      });
+
+      if (emailTaken) {
+        throw new AppError(
+          "A user with this email already exists.",
+          409,
+          "USER_EMAIL_EXISTS"
+        );
+      }
+
+      fields.email = email;
+    }
+  }
+
+  // ---------- student ki class badalna ----------
+  let oldClassId = null;
+
+  if (
+    canEditAccount &&
+    body.classId !== undefined &&
+    String(body.classId ?? "") !== String(user.classId ?? "")
+  ) {
+    if (user.role !== "student") {
+      throw new AppError(
+        "Only students can be assigned to a class.",
+        400,
+        "INVALID_CLASS_ASSIGNMENT"
+      );
+    }
+
+    if (!isUuid(body.classId)) {
+      throw new AppError("Please select a class.", 400, "INVALID_CLASS");
+    }
+
+    // Class usi school ki aur active honi chahiye (user ka school, na ke
+    // request bhejne wale ka, taake Super Admin bhi cross-school na kar sake)
+    const newClass = await Class.findOne({
+      where: {
+        id: body.classId,
+        schoolId: user.schoolId,
+        status: "active",
+      },
+      attributes: ["id"],
+    });
+
+    if (!newClass) {
+      throw new AppError(
+        "Selected class is not an active class of this student's school.",
+        400,
+        "INVALID_CLASS"
+      );
+    }
+
+    oldClassId = user.classId;
+    fields.classId = newClass.id;
+  }
+
+  await sequelize.transaction(async (transaction) => {
+    await user.update(fields, { transaction });
+
+    // Purani class ke subjects ki enrollments inactive (delete nahi, history safe)
+    if (oldClassId) {
+      const oldSubjects = await ClassSubject.findAll({
+        where: { classId: oldClassId },
+        attributes: ["id"],
+        transaction,
+      });
+
+      if (oldSubjects.length > 0) {
+        await StudentSubject.update(
+          { status: "inactive" },
+          {
+            where: {
+              studentId: user.id,
+              status: "active",
+              classSubjectId: {
+                [Op.in]: oldSubjects.map((row) => row.id),
+              },
+            },
+            transaction,
+          }
+        );
+      }
+    }
+  });
 
   return user;
 };
+// const updateUserService = async (
+//   currentUser,
+//   userId,
+//   updateData
+// ) => {
+//   // ===================================================
+//   // 1. COPY REQUEST DATA
+//   // ===================================================
+
+//   const updateFields = { ...updateData };
+
+//   // ===================================================
+//   // 2. FIND USER
+//   // ===================================================
+
+//   const user = await User.findByPk(userId);
+
+//   if (!user) {
+//     throw new AppError(
+//       "User not found.",
+//       404,
+//       "USER_NOT_FOUND"
+//     );
+//   }
+
+//   // ===================================================
+//   // 3. CHECK IF USER IS UPDATING OWN PROFILE
+//   // ===================================================
+
+//   const isUpdatingOwnProfile =
+//     String(currentUser.id) === String(userId);
+
+//   // ===================================================
+//   // 4. FIELDS THAT CAN NEVER BE UPDATED HERE
+//   // ===================================================
+
+//   delete updateFields.id;
+
+//   // Password must be changed using a separate endpoint
+//   delete updateFields.password;
+
+//   // Authentication/security fields
+//   delete updateFields.refreshToken;
+
+//   // Password setup fields
+//   delete updateFields.passwordSetupToken;
+//   delete updateFields.passwordSetupExpiry;
+
+//   // Email verification fields
+//   delete updateFields.emailVerificationToken;
+//   delete updateFields.emailVerificationExpiry;
+//   delete updateFields.lastVerificationEmailSent;
+
+//   // Reset password fields
+//   delete updateFields.resetPasswordToken;
+//   delete updateFields.resetPasswordExpiry;
+
+//   // Account security/status fields
+//   delete updateFields.isVerified;
+//   delete updateFields.isActive;
+
+//   // ===================================================
+//   // 5. USER UPDATING OWN PROFILE
+//   // ===================================================
+
+//   if (isUpdatingOwnProfile) {
+//     // Users can update only their personal information.
+
+//     delete updateFields.role;
+//     delete updateFields.schoolId;
+//     delete updateFields.classId;
+
+//     // Email change should be handled separately
+//     // with verification.
+//     delete updateFields.email;
+
+//     await user.update(updateFields);
+
+//     return user;
+//   }
+
+//   // ===================================================
+//   // 6. SUPER ADMIN ACCOUNT PROTECTION
+//   // ===================================================
+
+//   if (user.role === "super_admin") {
+//     throw new AppError(
+//       "Super admin cannot be updated by another user.",
+//       403,
+//       "FORBIDDEN"
+//     );
+//   }
+
+//   // Nobody can assign the Super Admin role.
+
+//   if (
+//     updateFields.role &&
+//     updateFields.role === "super_admin"
+//   ) {
+//     throw new AppError(
+//       "Super admin role cannot be assigned.",
+//       403,
+//       "FORBIDDEN"
+//     );
+//   }
+
+//   // ===================================================
+//   // 7. SUPER ADMIN
+//   // ===================================================
+
+//   if (currentUser.role === "super_admin") {
+//     delete updateFields.schoolId;
+//   }
+
+//   // ===================================================
+//   // 8. ADMIN
+//   // ===================================================
+
+//   else if (currentUser.role === "admin") {
+//     if (!currentUser.schoolId) {
+//       throw new AppError(
+//         "Admin is not assigned to a school.",
+//         400,
+//         "SCHOOL_NOT_ASSIGNED"
+//       );
+//     }
+
+//     if (user.schoolId !== currentUser.schoolId) {
+//       throw new AppError(
+//         "You do not have permission to update this user.",
+//         403,
+//         "FORBIDDEN"
+//       );
+//     }
+
+//     if (
+//       updateFields.role &&
+//       !["teacher", "student"].includes(
+//         updateFields.role
+//       )
+//     ) {
+//       throw new AppError(
+//         "Admin can only assign teacher or student roles.",
+//         403,
+//         "FORBIDDEN"
+//       );
+//     }
+
+//     delete updateFields.schoolId;
+
+//     // ===============================================
+//     // ADMIN → CHANGE STUDENT CLASS
+//     // ===============================================
+
+//     if (updateFields.classId) {
+//       if (user.role !== "student") {
+//         throw new AppError(
+//           "Only students can be assigned to a class.",
+//           400,
+//           "INVALID_CLASS_ASSIGNMENT"
+//         );
+//       }
+
+//       const studentClass = await Class.findOne({
+//         where: {
+//           id: updateFields.classId,
+//           schoolId: currentUser.schoolId,
+//           status: "active",
+//         },
+//       });
+
+//       if (!studentClass) {
+//         throw new AppError(
+//           "Selected class does not belong to your school.",
+//           400,
+//           "INVALID_CLASS"
+//         );
+//       }
+//     }
+//   }
+
+//   // ===================================================
+//   // 9. TEACHER
+//   // ===================================================
+
+//   else if (currentUser.role === "teacher") {
+//     if (!currentUser.schoolId) {
+//       throw new AppError(
+//         "Teacher is not assigned to a school.",
+//         400,
+//         "SCHOOL_NOT_ASSIGNED"
+//       );
+//     }
+
+//     const teacherClassSubjects =
+//       await ClassSubject.findAll({
+//         where: {
+//           teacherId: currentUser.id,
+//           status: "active",
+//         },
+//         attributes: ["classId"],
+//       });
+
+//     if (teacherClassSubjects.length === 0) {
+//       throw new AppError(
+//         "Teacher is not assigned to any class or subject.",
+//         400,
+//         "CLASS_NOT_ASSIGNED"
+//       );
+//     }
+
+//     const classIds = [
+//       ...new Set(
+//         teacherClassSubjects.map(
+//           (item) => item.classId
+//         )
+//       ),
+//     ];
+
+//     if (
+//       user.schoolId !== currentUser.schoolId ||
+//       user.role !== "student" ||
+//       !classIds.includes(user.classId)
+//     ) {
+//       throw new AppError(
+//         "You do not have permission to update this student.",
+//         403,
+//         "FORBIDDEN"
+//       );
+//     }
+
+//     // Teacher cannot change student's role.
+//     delete updateFields.role;
+
+//     // Teacher cannot change student's school.
+//     delete updateFields.schoolId;
+
+//     // Teacher cannot move student to another class.
+//     delete updateFields.classId;
+
+//     // Teacher should not change student's email.
+//     delete updateFields.email;
+//   }
+
+//   // ===================================================
+//   // 10. STUDENT
+//   // ===================================================
+
+//   else {
+//     throw new AppError(
+//       "You do not have permission to update other users.",
+//       403,
+//       "FORBIDDEN"
+//     );
+//   }
+
+//     // ===================================================
+//   // EMAIL (sirf Admin / Super Admin path tak pahunchta hai)
+//   // ===================================================
+
+//   if (updateFields.email !== undefined) {
+//     updateFields.email = normalizeEmail(updateFields.email);
+
+//     if (!updateFields.email) {
+//       throw new AppError(
+//         "Email is required.",
+//         400,
+//         "EMAIL_REQUIRED"
+//       );
+//     }
+
+//     if (updateFields.email !== user.email) {
+//       const emailTaken = await User.findOne({
+//         where: {
+//           email: updateFields.email,
+//           id: { [Op.ne]: user.id },
+//         },
+//         attributes: ["id"],
+//       });
+
+//       if (emailTaken) {
+//         throw new AppError(
+//           "A user with this email already exists.",
+//           409,
+//           "USER_EMAIL_EXISTS"
+//         );
+//       }
+//     }
+//   }
+
+//   // ===================================================
+//   // 11. UPDATE USER
+//   // ===================================================
+
+//   await user.update(updateFields);
+
+//   return user;
+// };
 
 // =====================================================
 // DEACTIVATE USER
 // =====================================================
+// =====================================================
+// TEACHER ASSIGNMENTS (deactivate se pehle reassign)
+// =====================================================
 
+const findActiveTeacherAssignments = async (teacherId) => {
+  const [classSubjects, classes] = await Promise.all([
+    ClassSubject.findAll({
+      where: { teacherId, status: "active" },
+      include: [
+        {
+          model: Class,
+          as: "class",
+          attributes: ["id", "name", "code", "schoolId"],
+        },
+        {
+          model: Subject,
+          as: "subject",
+          attributes: ["id", "name", "code"],
+        },
+      ],
+      order: [["createdAt", "ASC"]],
+    }),
+
+    Class.findAll({
+      where: { teacherId, status: "active" },
+      attributes: ["id", "name", "code"],
+      order: [["name", "ASC"]],
+    }),
+  ]);
+
+  return { classSubjects, classes };
+};
+
+const loadManageableTeacher = async (currentUser, teacherId) => {
+  if (!["super_admin", "admin"].includes(currentUser.role)) {
+    throw new AppError("Access denied.", 403, "FORBIDDEN");
+  }
+
+  const teacher = await User.findOne({
+    where: { id: teacherId, role: "teacher" },
+  });
+
+  if (
+    !teacher ||
+    (currentUser.role === "admin" &&
+      teacher.schoolId !== currentUser.schoolId)
+  ) {
+    throw new AppError("Teacher not found.", 404, "TEACHER_NOT_FOUND");
+  }
+
+  return teacher;
+};
+
+const getTeachingAssignmentsService = async (currentUser, teacherId) => {
+  const teacher = await loadManageableTeacher(currentUser, teacherId);
+
+  const { classSubjects, classes } = await findActiveTeacherAssignments(
+    teacher.id
+  );
+
+  return {
+    teacher: {
+      id: teacher.id,
+      firstName: teacher.firstName,
+      lastName: teacher.lastName,
+      isActive: teacher.isActive,
+    },
+    classSubjects,
+    classes,
+    total: classSubjects.length + classes.length,
+  };
+};
+
+// Teacher ke SAB active assignments ek naye active teacher ko, ek transaction mein
+const reassignTeacherAssignmentsService = async (
+  currentUser,
+  teacherId,
+  data
+) => {
+  const teacher = await loadManageableTeacher(currentUser, teacherId);
+
+  const replacementId = data?.teacherId;
+
+  if (!isUuid(replacementId)) {
+    throw new AppError(
+      "Please select the replacement teacher.",
+      400,
+      "TEACHER_REQUIRED"
+    );
+  }
+
+  if (String(replacementId) === String(teacher.id)) {
+    throw new AppError(
+      "Replacement teacher must be a different teacher.",
+      400,
+      "SAME_TEACHER"
+    );
+  }
+
+  const replacement = await User.findOne({
+    where: {
+      id: replacementId,
+      role: "teacher",
+      schoolId: teacher.schoolId,
+      isActive: true,
+      isVerified: true,
+    },
+  });
+
+  if (!replacement) {
+    throw new AppError(
+      "Active verified replacement teacher not found in this school.",
+      404,
+      "REPLACEMENT_TEACHER_NOT_FOUND"
+    );
+  }
+
+  return sequelize.transaction(async (transaction) => {
+    const [classSubjects] = await ClassSubject.update(
+      { teacherId: replacement.id },
+      { where: { teacherId: teacher.id, status: "active" }, transaction }
+    );
+
+    const [classes] = await Class.update(
+      { teacherId: replacement.id },
+      { where: { teacherId: teacher.id, status: "active" }, transaction }
+    );
+
+    return {
+      reassignedClassSubjects: classSubjects,
+      reassignedClasses: classes,
+    };
+  });
+};
 const deactivateUserService = async (
   currentUser,
   userId
@@ -949,6 +1597,13 @@ const deactivateUserService = async (
       "User not found.",
       404,
       "USER_NOT_FOUND"
+    );
+  }
+  if (String(currentUser.id) === String(userId)) {
+    throw new AppError(
+      "You cannot deactivate your own account.",
+      400,
+      "CANNOT_DEACTIVATE_SELF"
     );
   }
 
@@ -1041,6 +1696,20 @@ const deactivateUserService = async (
       403,
       "FORBIDDEN"
     );
+  }
+  // Teacher ke active assignments reassign hone chahiye
+  if (user.role === "teacher") {
+    const { classSubjects, classes } = await findActiveTeacherAssignments(
+      user.id
+    );
+
+    if (classSubjects.length > 0 || classes.length > 0) {
+      throw new AppError(
+        `This teacher still has ${classSubjects.length} active subject assignment(s) and ${classes.length} active class(es) as class teacher. Reassign them to another active teacher first.`,
+        409,
+        "TEACHER_HAS_ACTIVE_ASSIGNMENTS"
+      );
+    }
   }
 
   await user.update({
@@ -1219,7 +1888,7 @@ const deleteUserService = async (
       "FORBIDDEN"
     );
   }
-    const historyCounts = await Promise.all([
+  const historyCounts = await Promise.all([
     Assessment.count({ where: { createdBy: user.id } }),
     AssessmentAttachment.count({ where: { uploadedBy: user.id } }),
     AssessmentSubmission.count({ where: { studentId: user.id } }),
@@ -1230,6 +1899,9 @@ const deleteUserService = async (
     }),
     ProjectGroup.count({ where: { createdBy: user.id } }),
     ClassSubject.count({ where: { teacherId: user.id } }),
+    StudentSubject.count({ where: { studentId: user.id } }),
+    Class.count({ where: { teacherId: user.id } }),
+    Announcement.count({ where: { createdBy: user.id } }),
   ]);
 
   if (historyCounts.some((count) => count > 0)) {
@@ -1259,4 +1931,6 @@ module.exports = {
   deactivateUserService,
   activateUserService,
   deleteUserService,
+  getTeachingAssignmentsService,
+  reassignTeacherAssignmentsService,
 };

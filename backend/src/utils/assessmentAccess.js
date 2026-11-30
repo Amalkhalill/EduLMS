@@ -204,12 +204,12 @@ const canManageAssessment = (currentUser, assessment) => {
   }
 
   if (currentUser.role === "teacher") {
-    return (
-      !!assessment.classSubject &&
-      String(assessment.classSubject.teacherId) ===
-        String(currentUser.id)
-    );
-  }
+  return (
+    !!assessment.classSubject &&
+    assessment.classSubject.status === "active" &&
+    String(assessment.classSubject.teacherId) === String(currentUser.id)
+  );
+}
 
   return false;
 };

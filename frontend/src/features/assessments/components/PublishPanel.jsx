@@ -20,7 +20,7 @@ import { useAssessmentAction } from "../hooks/useAssessmentQueries";
 
 import { MODES_WITH_QUESTIONS } from "../constants/assessmentConstants";
 
-import { formatDateTime, fromInputDateTime } from "../utils/assessmentFormat";
+import { formatDateTime, fromInputDateTime, getErrorCode } from "../utils/assessmentFormat";
 
 const CONFIRM_TEXT = {
   close: {
@@ -60,6 +60,8 @@ function PublishPanel({ assessment }) {
     (iso) => publishAssessment(id, { publishAt: iso }),
     { onSuccess: () => setScheduleAt("") }
   );
+  const publishError = publishNow.error || schedule.error;
+  const noStudents = getErrorCode(publishError) === "NO_STUDENTS";
 
   const unschedule = useAssessmentAction(() => unscheduleAssessment(id));
   const close = useAssessmentAction(() => closeAssessment(id));
@@ -198,7 +200,26 @@ function PublishPanel({ assessment }) {
             >
               {publishNow.isPending ? "Publishing..." : "Publish now"}
             </button>
+
           </div>
+          {noStudents && (
+            <div className={styles.notice}>
+              Nobody is enrolled in this class and subject yet, so there is no audience
+              for this assessment. You can choose a different class or subject in the
+              Details tab, or enroll students first and then try again.
+
+              <div style={{ marginTop: 10 }}>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => navigate(`/dashboard/assessments/${id}/manage?tab=details`)}
+                >
+                  Change class / subject
+                </button>
+              </div>
+            </div>
+          )}
+
 
           <div className={styles.divider} />
 

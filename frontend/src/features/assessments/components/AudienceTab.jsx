@@ -11,7 +11,7 @@ import { updateTargets } from "../../../api/assessmentApi";
 import {
   useAssessmentAction,
   useGroups,
-  useStudentsList,
+  useEnrolledStudents,
 } from "../hooks/useAssessmentQueries";
 
 import { AUDIENCE_TYPES } from "../constants/assessmentConstants";
@@ -38,9 +38,10 @@ function AudienceTab({ assessment }) {
   );
   const [search, setSearch] = useState("");
 
-  const classId = assessment.classSubject?.classId;
+  // const classId = assessment.classSubject?.classId;
 
-  const { data: studentsData, isPending: studentsLoading } = useStudentsList(
+  const { data: studentsData, isPending: studentsLoading } = useEnrolledStudents(
+    assessment.classSubjectId,
     audienceType === "students"
   );
 
@@ -54,19 +55,17 @@ function AudienceTab({ assessment }) {
   );
 
   // Sirf is assessment ki class ke active students
-  const students = useMemo(() => {
-    const all = (studentsData || []).filter(
-      (student) => student.isActive && String(student.classId) === String(classId)
-    );
+ const students = useMemo(() => {
+  const all = studentsData?.data || [];
 
-    const term = search.trim().toLowerCase();
+  const term = search.trim().toLowerCase();
 
-    if (!term) return all;
+  if (!term) return all;
 
-    return all.filter((student) =>
-      `${fullName(student)} ${student.email || ""}`.toLowerCase().includes(term)
-    );
-  }, [studentsData, classId, search]);
+  return all.filter((student) =>
+    `${fullName(student)} ${student.email || ""}`.toLowerCase().includes(term)
+  );
+}, [studentsData, search]);
 
   const groups = groupsData?.data || [];
 

@@ -14,7 +14,7 @@ import { MdEmail } from "react-icons/md";
 import { FaLock, FaSchool } from "react-icons/fa";
 import { toast } from "react-toastify";
 
-import { connectSocket } from "../../../services/socket";
+
 import styles from "./Login.module.css";
 
 function Login() {
@@ -141,6 +141,7 @@ function Login() {
         throw new Error("Your account does not belong to this school.");
       }
 
+     
       const user = {
         id: loginData.id,
         firstName: loginData.firstName,
@@ -150,10 +151,11 @@ function Login() {
         address: loginData.address,
         role: loginData.role,
         schoolId: loginData.schoolId,
+        themePreference: loginData.themePreference, // <-- NAYI LINE
       };
 
       login(user, loginData.accessToken);
-      connectSocket();
+     
 
       toast.success("Login successful.");
       navigate("/dashboard");

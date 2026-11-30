@@ -6,6 +6,7 @@ const {
   saveAnswersService,
   submitAttemptService,
   getMySubmissionService,
+  getDashboardLockService,
 } = require("../services/submissionService");
 
 const {
@@ -191,6 +192,13 @@ const saveContributions = asyncHandler(async (req, res) => {
   });
 });
 
+const getDashboardLock = asyncHandler(async (req, res) => {
+  // protect already calculated it for this request
+  const lock = req.dashboardLock ?? (await getDashboardLockService(req.user));
+
+  return res.status(200).json({ success: true, data: lock });
+});
+
 // =====================================================
 // EXPORT
 // =====================================================
@@ -206,4 +214,5 @@ module.exports = {
   deleteSubmissionFile,
   downloadSubmissionFile,
   saveContributions,
+  getDashboardLock,
 };

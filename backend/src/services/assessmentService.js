@@ -79,24 +79,26 @@ const EDITABLE_FIELDS = [
   "resultReleaseMode",
   "showCorrectAnswers",
   "showExplanations",
+  "dashboardLockEnabled",
 ];
 
 // After students have started, these cannot change
 // (they would make old attempts unfair or inconsistent).
-const LOCKED_AFTER_WORK = [
-  "submissionMode",
-  "durationMinutes",
-  "maxAttempts",
-  "allowResubmission",
-  "shuffleQuestions",
-  "shuffleOptions",
-  "totalMarks",
-  "passingMarks",
-  "maxFiles",
-  "isGroupSubmission",
-  "groupMinSize",
-  "groupMaxSize",
-];
+// const LOCKED_AFTER_WORK = [
+//   "submissionMode",
+//   "durationMinutes",
+//   "maxAttempts",
+//   "allowResubmission",
+//   "shuffleQuestions",
+//   "shuffleOptions",
+//   "totalMarks",
+//   "passingMarks",
+//   "maxFiles",
+//   "isGroupSubmission",
+//   "groupMinSize",
+//   "groupMaxSize",
+//   "dashboardLockEnabled",
+// ];
 
 // =====================================================
 // SMALL HELPERS
@@ -447,6 +449,32 @@ const getManagerAssessments = async (currentUser, query) => {
     where.classSubjectId = query.classSubjectId;
   }
 
+  // ---------- filter by class ----------
+  if (query.classId) {
+    const rows = await ClassSubject.findAll({
+      where: { classId: query.classId },
+      attributes: ["id"],
+    });
+
+    const classIds = rows.map((row) => String(row.id));
+    const current = where.classSubjectId;
+
+    if (current === undefined) {
+      where.classSubjectId = { [Op.in]: classIds.length ? classIds : [NIL_UUID] };
+    } else if (typeof current === "string") {
+      if (!classIds.includes(String(current))) return emptyList(page, limit);
+    } else {
+      // a teacher: keep only their own subjects that are inside this class
+      const allowed = current[Op.in].filter((id) => classIds.includes(String(id)));
+
+      if (allowed.length === 0) return emptyList(page, limit);
+
+      where.classSubjectId = { [Op.in]: allowed };
+    }
+  }
+
+
+
   if (query.status) where.status = query.status;
   if (query.type) where.type = query.type;
 
@@ -753,7 +781,11 @@ const createAssessmentService = async (currentUser, data) => {
     status: "draft",
     audienceType,
   };
-    // Quiz/exam ke total marks hamesha questions se calculate hote hain
+  if (values.type === "project") {
+    values.durationMinutes = null;
+    values.dashboardLockEnabled = false;
+  }
+  // Quiz/exam ke total marks hamesha questions se calculate hote hain
   if (values.submissionMode === "questions") {
     values.totalMarks = 0;
   }
@@ -804,12 +836,64 @@ const updateAssessmentService = async (currentUser, assessmentId, data) => {
 
   const changes = pick(data, EDITABLE_FIELDS);
 
+  // ---------- move to another class / subject (draft only) ----------
+  let move = null;
+
+  if (
+    data.classSubjectId &&
+    String(data.classSubjectId) !== String(assessment.classSubjectId)
+  ) {
+    if (assessment.status !== "draft") {
+      throw new AppError(
+        "Class and subject can only be changed while the assessment is a draft.",
+        409,
+        "CLASS_SUBJECT_LOCKED"
+      );
+    }
+
+    // Same rules as create: school, teacher assignment and active status are checked.
+    const target = await access.loadClassSubjectForManager(
+      currentUser,
+      data.classSubjectId,
+      { schoolId: data.schoolId }
+    );
+
+    // Selected students / groups belong to the OLD class subject, so the audience is reset.
+    move = {
+      classSubjectId: target.classSubject.id,
+      schoolId: target.schoolId,
+      audienceType: "class_subject",
+      isGroupSubmission: false,
+    };
+  }
+
+  if (Object.keys(changes).length === 0 && !move) {
+    throw new AppError("There is nothing to update.", 400, "NOTHING_TO_UPDATE");
+  }
   if (Object.keys(changes).length === 0) {
     throw new AppError(
       "There is nothing to update.",
       400,
       "NOTHING_TO_UPDATE"
     );
+  }
+  // ---------- timer / dashboard lock rules by type ----------
+  const nextDuration =
+    changes.durationMinutes !== undefined
+      ? changes.durationMinutes
+      : assessment.durationMinutes;
+
+  if (assessment.type === "project") {
+    if (changes.durationMinutes) {
+      throw new AppError("A project cannot have a timer.", 400, "TIMER_NOT_ALLOWED");
+    }
+    if (changes.dashboardLockEnabled === true) {
+      throw new AppError("A project cannot use Dashboard Lock.", 400, "LOCK_NOT_ALLOWED");
+    }
+  }
+
+  if (assessment.type === "exam" && !nextDuration) {
+    throw new AppError("An exam needs a time limit.", 400, "DURATION_REQUIRED");
   }
 
   if (changes.publishAt !== undefined && assessment.status !== "draft") {
@@ -821,20 +905,28 @@ const updateAssessmentService = async (currentUser, assessmentId, data) => {
   }
 
   // ---------- lock after students started ----------
-  if (await hasStudentWork(assessment.id)) {
-    const locked = Object.keys(changes).filter(
-      (key) =>
-        LOCKED_AFTER_WORK.includes(key) &&
-        !isSameValue(changes[key], assessment[key])
-    );
+  // if (await hasStudentWork(assessment.id)) {
+  //   const locked = Object.keys(changes).filter(
+  //     (key) =>
+  //       LOCKED_AFTER_WORK.includes(key) &&
+  //       !isSameValue(changes[key], assessment[key])
+  //   );
 
-    if (locked.length > 0) {
-      throw new AppError(
-        `These fields cannot be changed after students have started: ${locked.join(", ")}.`,
-        409,
-        "ASSESSMENT_HAS_SUBMISSIONS"
-      );
-    }
+  //   if (locked.length > 0) {
+  //     throw new AppError(
+  //       `These fields cannot be changed after students have started: ${locked.join(", ")}.`,
+  //       409,
+  //       "ASSESSMENT_HAS_SUBMISSIONS"
+  //     );
+  //   }
+  // }
+  // ---------- frozen after students started ----------
+  if (await hasStudentWork(assessment.id)) {
+    throw new AppError(
+      "Students have already started this assessment, so it can no longer be edited.",
+      409,
+      "ASSESSMENT_HAS_SUBMISSIONS"
+    );
   }
 
   // ---------- marks rules by submission mode ----------
@@ -889,9 +981,10 @@ const updateAssessmentService = async (currentUser, assessmentId, data) => {
     );
   }
 
-  const merged = { ...assessment.get({ plain: true }), ...changes };
+  // const merged = { ...assessment.get({ plain: true }), ...changes };
+  const merged = { ...assessment.get({ plain: true }), ...changes, ...(move || {}) }
 
-    const totalStillBuilding =
+  const totalStillBuilding =
     assessment.status === "draft" && newMode === "questions";
 
   if (
@@ -946,7 +1039,20 @@ const updateAssessmentService = async (currentUser, assessmentId, data) => {
   if (changes.weightage !== undefined && assessment.status !== "draft") {
     await assertWeightageFits(assessment, changes.weightage);
   }
-  await assessment.update(changes);
+  // await assessment.update(changes);
+  //this change
+  if (move) {
+    await sequelize.transaction(async (transaction) => {
+      await AssessmentTarget.destroy({
+        where: { assessmentId: assessment.id },
+        transaction,
+      });
+
+      await assessment.update({ ...changes, ...move }, { transaction });
+    });
+  } else {
+    await assessment.update(changes);
+  }
 
   return getAssessmentByIdService(currentUser, assessment.id);
 };
@@ -1064,6 +1170,13 @@ const assertReadyToPublish = async (currentUser, assessment, publishAt) => {
       "TOTAL_MARKS_REQUIRED"
     );
   }
+  if (assessment.type === "exam" && !assessment.durationMinutes) {
+    throw new AppError(
+      "An exam needs a time limit before it can be published.",
+      400,
+      "DURATION_REQUIRED"
+    );
+  }
 
   if (mode === "questions" && total !== questionSum) {
     throw new AppError(
@@ -1163,7 +1276,7 @@ const assertReadyToPublish = async (currentUser, assessment, publishAt) => {
       );
     }
   }
-    await assertWeightageFits(assessment, assessment.weightage);
+  await assertWeightageFits(assessment, assessment.weightage);
 };
 
 const publishAssessmentService = async (
@@ -1319,6 +1432,7 @@ const deleteDraftAssessmentService = async (currentUser, assessmentId) => {
     );
   }
 
+
   const attachments = await AssessmentAttachment.findAll({
     where: { assessmentId: assessment.id },
     attributes: ["storedName"],
@@ -1387,30 +1501,37 @@ const updateTargetsService = async (currentUser, assessmentId, data) => {
     attributes: ["studentId", "groupId"],
   });
 
+  // if (work.length > 0) {
+  //   if (newAudience !== assessment.audienceType) {
+  //     throw new AppError(
+  //       "The audience type cannot be changed after students have started.",
+  //       409,
+  //       "ASSESSMENT_HAS_SUBMISSIONS"
+  //     );
+  //   }
+
+  //   const keep = new Set([...studentIds, ...groupIds]);
+
+  //   const removed = work.filter((row) => {
+  //     const key = newAudience === "groups" ? row.groupId : row.studentId;
+
+  //     return key && !keep.has(String(key)) && newAudience !== "class_subject";
+  //   });
+
+  //   if (removed.length > 0) {
+  //     throw new AppError(
+  //       "You cannot remove a student or group that has already started this assessment.",
+  //       409,
+  //       "TARGET_HAS_SUBMISSIONS"
+  //     );
+  //   }
+  // }
   if (work.length > 0) {
-    if (newAudience !== assessment.audienceType) {
-      throw new AppError(
-        "The audience type cannot be changed after students have started.",
-        409,
-        "ASSESSMENT_HAS_SUBMISSIONS"
-      );
-    }
-
-    const keep = new Set([...studentIds, ...groupIds]);
-
-    const removed = work.filter((row) => {
-      const key = newAudience === "groups" ? row.groupId : row.studentId;
-
-      return key && !keep.has(String(key)) && newAudience !== "class_subject";
-    });
-
-    if (removed.length > 0) {
-      throw new AppError(
-        "You cannot remove a student or group that has already started this assessment.",
-        409,
-        "TARGET_HAS_SUBMISSIONS"
-      );
-    }
+    throw new AppError(
+      "Students have already started this assessment, so its audience can no longer be changed.",
+      409,
+      "ASSESSMENT_HAS_SUBMISSIONS"
+    );
   }
 
   const wasLive = assessment.status === "published";

@@ -123,6 +123,8 @@ const canAcceptWork = (windowState) =>
 // =====================================================
 
 const computeExpiresAt = (assessment, startedAt = new Date()) => {
+  if (assessment.type === "project") return null;
+
   const duration = Number(assessment.durationMinutes);
 
   if (!duration || duration <= 0) {

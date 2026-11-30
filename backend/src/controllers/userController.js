@@ -6,7 +6,12 @@ const {
   deactivateUserService,
   activateUserService,
   deleteUserService,
+  getTeachingAssignmentsService,
+  reassignTeacherAssignmentsService,
 } = require("../services/userService");
+const sanitizeUser = require("../utils/sanitizeUser")
+
+const { sendList } = require("../utils/listQuery");
 
 const asyncHandler = require("../middleware/asyncHandler");
 
@@ -53,12 +58,9 @@ const createUser = asyncHandler(async (req, res) => {
 // =====================================================
 
 const getUsers = asyncHandler(async (req, res) => {
-  const users = await getUsersService(req.user);
+  const result = await getUsersService(req.user, req.query);
 
-  return res.status(200).json({
-    success: true,
-    data: users,
-  });
+  return sendList(res, result);
 });
 
 // =====================================================
@@ -81,17 +83,27 @@ const getUserById = asyncHandler(async (req, res) => {
 // UPDATE USER
 // =====================================================
 
+// const updateUser = asyncHandler(async (req, res) => {
+//   const user = await updateUserService(
+//     req.user,
+//     req.params.id,
+//     req.body
+//   );
+
+//   return res.status(200).json({
+//     success: true,
+//     message: "User updated successfully.",
+//     data: user,
+//   });
+// });
+
 const updateUser = asyncHandler(async (req, res) => {
-  const user = await updateUserService(
-    req.user,
-    req.params.id,
-    req.body
-  );
+  const user = await updateUserService(req.user, req.params.id, req.body);
 
   return res.status(200).json({
     success: true,
     message: "User updated successfully.",
-    data: user,
+    data: sanitizeUser(user),
   });
 });
 
@@ -143,6 +155,26 @@ const deleteUser = asyncHandler(async (req, res) => {
   });
 });
 
+const getTeachingAssignments = asyncHandler(async (req, res) => {
+  const data = await getTeachingAssignmentsService(req.user, req.params.id);
+
+  return res.status(200).json({ success: true, data });
+});
+
+const reassignTeacherAssignments = asyncHandler(async (req, res) => {
+  const data = await reassignTeacherAssignmentsService(
+    req.user,
+    req.params.id,
+    req.body
+  );
+
+  return res.status(200).json({
+    success: true,
+    message: `${data.reassignedClassSubjects} subject assignment(s) and ${data.reassignedClasses} class(es) reassigned.`,
+    data,
+  });
+});
+
 // =====================================================
 // EXPORT
 // =====================================================
@@ -155,4 +187,6 @@ module.exports = {
   deactivateUser,
   activateUser,
   deleteUser,
+  getTeachingAssignments,
+  reassignTeacherAssignments,
 };

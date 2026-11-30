@@ -321,3 +321,9 @@
     flex: 1 1 100%;
   }
 }
+
+
+.filterSelect { flex: 1 1 200px;
+   max-width: 260px;
+    min-width: 180px;
+   }

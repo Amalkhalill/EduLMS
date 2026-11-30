@@ -10,6 +10,7 @@ function StatsGrid({ stats }) {
           value={item.value}
           growth={item.growth}
           icon={item.icon}
+          comingSoon={item.comingSoon}
         />
       ))}
     </section>

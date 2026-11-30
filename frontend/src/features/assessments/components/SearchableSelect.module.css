@@ -1,0 +1,30 @@
+.combo { position: relative; width: 100%; }
+
+.input {
+  width: 100%;
+  padding: 10px 32px 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+.input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.clear {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; color: var(--text-muted);
+  font-size: 18px; line-height: 1; cursor: pointer;
+}
+
+.list {
+  position: absolute; z-index: 30; left: 0; right: 0;
+  max-height: 240px; overflow: auto; margin: 4px 0 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--border-color); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.list li { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.list li:hover { background: var(--primary-light); }
+.list small { color: var(--text-muted); }
+.empty { color: var(--text-muted); cursor: default !important; }
+.optionDisabled { opacity: 0.5; cursor: not-allowed !important; }

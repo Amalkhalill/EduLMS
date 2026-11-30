@@ -17,11 +17,15 @@ export const createSchool = async (schoolData) => {
 // GET ALL SCHOOLS
 // =====================================================
 
-export const getSchools = async () => {
-  const { data } = await axiosInstance.get(
-    "/schools"
-  );
+// export const getSchools = async () => {
+//   const { data } = await axiosInstance.get(
+//     "/schools"
+//   );
 
+//   return data;
+// };
+export const getSchools = async (params) => {
+  const { data } = await axiosInstance.get("/schools", { params });
   return data;
 };
 
@@ -77,3 +81,9 @@ export const activateSchool = async (id) => {
 
   return data;
 };
+
+
+
+
+
+

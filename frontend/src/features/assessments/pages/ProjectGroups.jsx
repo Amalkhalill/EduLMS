@@ -20,7 +20,7 @@ import {
   useAssessmentAction,
   useGroups,
   useMyClassSubjects,
-  useStudentsList,
+  useEnrolledStudents,
 } from "../hooks/useAssessmentQueries";
 
 import { isManager } from "../constants/assessmentConstants";
@@ -35,13 +35,13 @@ const toggle = (list, id) =>
   list.includes(id) ? list.filter((item) => item !== id) : [...list, id];
 
 // Is class ke active students jo diye gaye ids mein nahi
-const studentsOfClass = (students, classId, excludeIds = []) =>
-  students.filter(
-    (student) =>
-      student.isActive &&
-      String(student.classId) === String(classId) &&
-      !excludeIds.includes(student.id)
-  );
+// const studentsOfClass = (students, classId, excludeIds = []) =>
+//   students.filter(
+//     (student) =>
+//       student.isActive &&
+//       String(student.classId) === String(classId) &&
+//       !excludeIds.includes(student.id)
+//   );
 
 // =====================================================
 // CREATE FORM
@@ -49,7 +49,6 @@ const studentsOfClass = (students, classId, excludeIds = []) =>
 
 function CreateGroupForm({
   classSubjects,
-  students,
   defaultClassSubjectId,
   isSuperAdmin,
   onClose,
@@ -63,10 +62,8 @@ function CreateGroupForm({
 
   const selectedCs = classSubjects.find((item) => item.id === classSubjectId);
 
-  const available = useMemo(
-    () => studentsOfClass(students, selectedCs?.classId),
-    [students, selectedCs]
-  );
+  const { data: enrolled } = useEnrolledStudents(classSubjectId);
+  const available = enrolled?.data || [];
 
   const create = useAssessmentAction(createGroup, { onSuccess: onClose });
 
@@ -226,7 +223,7 @@ function CreateGroupForm({
 // GROUP CARD
 // =====================================================
 
-function GroupCard({ group, manager, students }) {
+function GroupCard({ group, manager, }) {
   const members = group.members || [];
   const memberIds = members.map((member) => member.studentId);
 
@@ -252,10 +249,13 @@ function GroupCard({ group, manager, students }) {
     { onSettled: () => setToRemove(null) }
   );
 
-  const candidates = studentsOfClass(
-    students,
-    group.classSubject?.classId,
-    memberIds
+  const { data: enrolled } = useEnrolledStudents(
+    group.classSubjectId,
+    adding
+  );
+
+  const candidates = (enrolled?.data || []).filter(
+    (s) => !memberIds.includes(s.id)
   );
 
   const saveName = () => {
@@ -470,7 +470,7 @@ function ProjectGroups() {
   const [showCreate, setShowCreate] = useState(false);
 
   const csQuery = useMyClassSubjects(manager);
-  const studentsQuery = useStudentsList(manager);
+  // const studentsQuery = useStudentsList(manager);
 
   const classSubjects = (csQuery.data?.data || []).filter(
     (item) => item.status === "active"
@@ -485,7 +485,7 @@ function ProjectGroups() {
   if (!user || groupsQuery.isPending) return <Loader />;
 
   const groups = groupsQuery.data?.data || [];
-  const students = studentsQuery.data || [];
+  // const students = studentsQuery.data || [];
 
   return (
     <div className={styles.page}>
@@ -532,12 +532,11 @@ function ProjectGroups() {
 
       {manager && showCreate && (
         <>
-          {studentsQuery.isPending || csQuery.isPending ? (
+          {csQuery.isPending ? (
             <Loader />
           ) : (
             <CreateGroupForm
               classSubjects={classSubjects}
-              students={students}
               defaultClassSubjectId={classSubjectId}
               isSuperAdmin={isSuperAdmin}
               onClose={() => setShowCreate(false)}
@@ -564,7 +563,6 @@ function ProjectGroups() {
             key={`${group.id}-${group.updatedAt}`}
             group={group}
             manager={manager}
-            students={students}
           />
         ))}
       </div>

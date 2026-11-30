@@ -8,7 +8,7 @@ const {
   removeTeacherService,
   activateClassSubjectService,
 } = require("../services/classSubjectService");
-
+const { sendList } = require("../utils/listQuery");
 // =====================================================
 // CREATE / ASSIGN CLASS SUBJECT
 // =====================================================
@@ -30,13 +30,18 @@ const createClassSubject = asyncHandler(async (req, res) => {
 // GET ALL CLASS SUBJECTS
 // =====================================================
 
-const getClassSubjects = asyncHandler(async (req, res) => {
-  const classSubjects = await getClassSubjectsService(req.user);
+// const getClassSubjects = asyncHandler(async (req, res) => {
+//   const classSubjects = await getClassSubjectsService(req.user);
 
-  res.status(200).json({
-    success: true,
-    data: classSubjects,
-  });
+//   res.status(200).json({
+//     success: true,
+//     data: classSubjects,
+//   });
+// });
+const getClassSubjects = asyncHandler(async (req, res) => {
+  const result = await getClassSubjectsService(req.user, req.query);
+
+  return sendList(res, result);
 });
 
 // =====================================================

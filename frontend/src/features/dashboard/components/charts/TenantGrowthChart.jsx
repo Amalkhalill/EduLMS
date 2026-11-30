@@ -10,7 +10,11 @@ import {
 
 import styles from "./TenantGrowthChart.module.css";
 
-function TenantGrowthChart({ data = [] }) {
+function TenantGrowthChart({
+  data = [],
+  loading = false,
+  error = "",
+}) {
 
   return (
     <section className={styles.chart}>
@@ -41,90 +45,98 @@ function TenantGrowthChart({ data = [] }) {
       ======================================== */}
 
       <div className={styles.chartContainer}>
+        {loading ? (
+          <p>Loading...</p>
+        ) : error ? (
+          <p>{error}</p>
+        ) : data.length === 0 ? (
+          <p>No data yet.</p>
+        ) : (
 
-        <ResponsiveContainer
-          width="100%"
-          height="100%"
-        >
-
-          <LineChart
-            data={data}
-            margin={{
-              top: 10,
-              right: 10,
-              left: -10,
-              bottom: 0,
-            }}
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
           >
 
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="#e5e7eb"
-            />
-
-
-            <XAxis
-              dataKey="month"
-              axisLine={false}
-              tickLine={false}
-              tick={{
-                fill: "#64748b",
-                fontSize: 12,
+            <LineChart
+              data={data}
+              margin={{
+                top: 10,
+                right: 10,
+                left: -10,
+                bottom: 0,
               }}
-              dy={8}
-            />
+            >
+
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#e5e7eb"
+              />
 
 
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              tick={{
-                fill: "#64748b",
-                fontSize: 12,
-              }}
-              allowDecimals={false}
-            />
+              <XAxis
+                dataKey="month"
+                axisLine={false}
+                tickLine={false}
+                tick={{
+                  fill: "#64748b",
+                  fontSize: 12,
+                }}
+                dy={8}
+              />
 
 
-            <Tooltip
-              cursor={{
-                stroke: "#cbd5e1",
-                strokeDasharray: "4 4",
-              }}
-              contentStyle={{
-                border: "1px solid #e2e8f0",
-                borderRadius: "8px",
-                backgroundColor: "#ffffff",
-                boxShadow:
-                  "0 4px 12px rgba(15, 23, 42, 0.08)",
-                fontSize: "13px",
-              }}
-            />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{
+                  fill: "#64748b",
+                  fontSize: 12,
+                }}
+                allowDecimals={false}
+              />
 
 
-            <Line
-              type="monotone"
-              dataKey="schools"
-              stroke="#2563eb"
-              strokeWidth={3}
+              <Tooltip
+                cursor={{
+                  stroke: "#cbd5e1",
+                  strokeDasharray: "4 4",
+                }}
+                contentStyle={{
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "8px",
+                  backgroundColor: "#ffffff",
+                  boxShadow:
+                    "0 4px 12px rgba(15, 23, 42, 0.08)",
+                  fontSize: "13px",
+                }}
+              />
 
-              dot={{
-                r: 4,
-                fill: "#ffffff",
-                stroke: "#2563eb",
-                strokeWidth: 2,
-              }}
 
-              activeDot={{
-                r: 6,
-                strokeWidth: 2,
-              }}
-            />
+              <Line
+                type="monotone"
+                dataKey="schools"
+                stroke="#2563eb"
+                strokeWidth={3}
 
-          </LineChart>
+                dot={{
+                  r: 4,
+                  fill: "#ffffff",
+                  stroke: "#2563eb",
+                  strokeWidth: 2,
+                }}
 
-        </ResponsiveContainer>
+                activeDot={{
+                  r: 6,
+                  strokeWidth: 2,
+                }}
+              />
+
+            </LineChart>
+
+          </ResponsiveContainer>
+        )}
 
       </div>
 

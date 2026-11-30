@@ -11,6 +11,7 @@ const {
   enrollStudent,
   removeStudentSubject,
   getStudentSubjects,
+  enrollClassBulk,
 } = require("../controllers/studentSubjectController");
 
 // =====================================================
@@ -24,6 +25,13 @@ router.post(
   protect,
   authorize("super_admin", "admin", "teacher"),
   enrollStudent
+);
+
+router.post(
+  "/bulk",
+  protect,
+  authorize("super_admin", "admin", "teacher"),
+  enrollClassBulk
 );
 
 // =====================================================

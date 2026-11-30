@@ -4,9 +4,19 @@ import axiosInstance from "./axios";
 // GET ALL CLASS SUBJECTS
 // =====================================================
 
-export const getClassSubjects = async () => {
+// export const getClassSubjects = async () => {
+//   const { data } = await axiosInstance.get(
+//     "/class-subjects"
+//   );
+
+//   return data;
+// };
+
+
+export const getClassSubjects = async (params) => {
   const { data } = await axiosInstance.get(
-    "/class-subjects"
+    "/class-subjects",
+    { params }
   );
 
   return data;

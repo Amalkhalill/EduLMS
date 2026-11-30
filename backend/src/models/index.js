@@ -235,6 +235,37 @@ Announcement.belongsTo(User, {
 });
 
 // =====================================================
+// CLASS SUBJECT → ANNOUNCEMENTS
+// =====================================================
+
+ClassSubject.hasMany(Announcement, {
+  foreignKey: "classSubjectId",
+  as: "announcements",
+  constraints: false,
+});
+
+Announcement.belongsTo(ClassSubject, {
+  foreignKey: "classSubjectId",
+  as: "classSubject",
+  constraints: false,
+});
+// =====================================================
+// USER → ANNOUNCEMENTS ADDRESSED TO THEM (INDIVIDUAL)
+// =====================================================
+
+User.hasMany(Announcement, {
+  foreignKey: "targetUserId",
+  as: "receivedAnnouncements",
+  constraints: false,
+});
+
+Announcement.belongsTo(User, {
+  foreignKey: "targetUserId",
+  as: "targetUser",
+  constraints: false,
+});
+
+// =====================================================
 // CLASS → ANNOUNCEMENTS
 // =====================================================
 

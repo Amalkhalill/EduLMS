@@ -176,6 +176,12 @@ function TakeAssessment() {
 
   const finish = useCallback(
     (message, auto = false) => {
+      // Tell the lock guard right now, so it cannot bounce the student back
+      queryClient.setQueryData(assessmentKeys.lock, {
+        success: true,
+        data: { locked: false },
+      });
+
       queryClient.invalidateQueries({ queryKey: assessmentKeys.all });
 
       setDoneInfo({ message, auto });
@@ -193,7 +199,7 @@ function TakeAssessment() {
       if (result?.autoSubmitted) {
         finish(
           result.message ||
-            "Time is over. Your saved answers were submitted automatically.",
+          "Time is over. Your saved answers were submitted automatically.",
           true
         );
         return;
@@ -653,12 +659,12 @@ function TakeAssessment() {
     saveState === "saving"
       ? "Saving..."
       : saveState === "saved" && savedAt
-      ? `Saved at ${savedAt.toLocaleTimeString()}`
-      : saveState === "dirty"
-      ? "Unsaved changes"
-      : saveState === "error"
-      ? "Not saved. Will retry"
-      : "";
+        ? `Saved at ${savedAt.toLocaleTimeString()}`
+        : saveState === "dirty"
+          ? "Unsaved changes"
+          : saveState === "error"
+            ? "Not saved. Will retry"
+            : "";
 
   return (
     <div className={styles.page}>
@@ -675,9 +681,8 @@ function TakeAssessment() {
 
         <div className={styles.barRight}>
           <span
-            className={`${styles.saveState} ${
-              saveState === "error" ? styles.saveError : ""
-            }`}
+            className={`${styles.saveState} ${saveState === "error" ? styles.saveError : ""
+              }`}
           >
             {saveText}
           </span>

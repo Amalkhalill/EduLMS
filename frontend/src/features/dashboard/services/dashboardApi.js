@@ -21,3 +21,9 @@ export const getRecentSchools = async () => {
   return data;
 
 };
+
+
+export const getTenantGrowth = async () => {
+  const { data } = await axiosInstance.get("/dashboard/tenant-growth");
+  return data;
+};

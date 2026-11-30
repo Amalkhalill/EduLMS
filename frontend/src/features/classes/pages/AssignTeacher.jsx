@@ -57,11 +57,12 @@ function AssignTeacher() {
   // FILTER TEACHERS
   // ============================================
 
-  const teachers = users.filter(
-    (user) =>
-      user.role === "teacher" &&
-      user.isActive === true &&
-      user.isVerified === true
+   const teachers = users.filter(
+    (candidate) =>
+      candidate.role === "teacher" &&
+      candidate.isActive === true &&
+      candidate.isVerified === true &&
+      String(candidate.schoolId) === String(classRecord?.schoolId)
   );
 
   // ============================================
@@ -185,11 +186,11 @@ function AssignTeacher() {
         </button>
 
         <h1 className={styles.title}>
-          Assign Teacher
+         Assign Class Teacher
         </h1>
 
         <p className={styles.subtitle}>
-          Assign a teacher to the selected class.
+          The class teacher is the overall in-charge of this class. Subject teachers are assigned separately from "Assign Subject".
         </p>
       </div>
 

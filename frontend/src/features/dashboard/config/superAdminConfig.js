@@ -20,8 +20,8 @@ export const superAdminMenu = [
   },
   {
   id: 99,
-  title: "Assignments",
-  path: "/dashboard/assignments",
+  title: "Assessments",
+  path: "/dashboard/assessments",
   icon: "assignments",
 },
   {
@@ -81,52 +81,52 @@ export const superAdminHeader = {
 };
 
 
-export const superAdminRecentSchools = [
-  {
-    id: 1,
-    school: "ABC Public School",
-    admin: "Ali Khan",
-    students: 520,
-    plan: "Premium",
-    status: "Active",
-    createdAt: "01 Aug 2026",
-  },
-  {
-    id: 2,
-    school: "City High School",
-    admin: "Sara Noor",
-    students: 410,
-    plan: "Standard",
-    status: "Pending",
-    createdAt: "03 Aug 2026",
-  },
-  {
-    id: 3,
-    school: "Future Academy",
-    admin: "Ahmed Ali",
-    students: 310,
-    plan: "Premium",
-    status: "Suspended",
-    createdAt: "05 Aug 2026",
-  },
-  {
-    id: 4,
-    school: "Bright Star School",
-    admin: "Fatima Hassan",
-    students: 275,
-    plan: "Basic",
-    status: "Active",
-    createdAt: "08 Aug 2026",
-  },
-];
+// export const superAdminRecentSchools = [
+//   {
+//     id: 1,
+//     school: "ABC Public School",
+//     admin: "Ali Khan",
+//     students: 520,
+//     plan: "Premium",
+//     status: "Active",
+//     createdAt: "01 Aug 2026",
+//   },
+//   {
+//     id: 2,
+//     school: "City High School",
+//     admin: "Sara Noor",
+//     students: 410,
+//     plan: "Standard",
+//     status: "Pending",
+//     createdAt: "03 Aug 2026",
+//   },
+//   {
+//     id: 3,
+//     school: "Future Academy",
+//     admin: "Ahmed Ali",
+//     students: 310,
+//     plan: "Premium",
+//     status: "Suspended",
+//     createdAt: "05 Aug 2026",
+//   },
+//   {
+//     id: 4,
+//     school: "Bright Star School",
+//     admin: "Fatima Hassan",
+//     students: 275,
+//     plan: "Basic",
+//     status: "Active",
+//     createdAt: "08 Aug 2026",
+//   },
+// ];
 
-// Chart Data
-export const superAdminTenantGrowth = [
-  { month: "Jan", schools: 15 },
-  { month: "Feb", schools: 22 },
-  { month: "Mar", schools: 28 },
-  { month: "Apr", schools: 35 },
-  { month: "May", schools: 42 },
-  { month: "Jun", schools: 50 },
-  { month: "Jul", schools: 58 },
-];
+// // Chart Data
+// export const superAdminTenantGrowth = [
+//   { month: "Jan", schools: 15 },
+//   { month: "Feb", schools: 22 },
+//   { month: "Mar", schools: 28 },
+//   { month: "Apr", schools: 35 },
+//   { month: "May", schools: 42 },
+//   { month: "Jun", schools: 50 },
+//   { month: "Jul", schools: 58 },
+// ];

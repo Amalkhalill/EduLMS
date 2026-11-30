@@ -117,7 +117,11 @@ function GradeBody({ data, assessmentId }) {
   );
 
   const finalize = useAssessmentAction((body) =>
-    finalizeSubmission(assessmentId, submission.id, body)
+    finalizeSubmission(assessmentId, submission.id, body),{
+      onSuccess: () => {
+      navigate(`/dashboard/assessments/${assessmentId}/manage?tab=results`);
+    },
+    }
   );
 
   const withdraw = useAssessmentAction(

@@ -11,6 +11,8 @@ import {
   useAssessmentList,
   useMyClassSubjects,
 } from "../hooks/useAssessmentQueries";
+import SearchableSelect from "../components/SearchableSelect";
+import useScopeOptions from "../hooks/useScopeOptions";
 
 import {
   ASSESSMENT_TYPES,
@@ -96,6 +98,8 @@ function Assessments() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
+  const [schoolId, setSchoolId] = useState("");
+  const [classId, setClassId] = useState("");
   const [classSubjectId, setClassSubjectId] = useState("");
   const [page, setPage] = useState(1);
 
@@ -115,10 +119,12 @@ function Assessments() {
     if (search) result.search = search;
     if (type) result.type = type;
     if (manager && status) result.status = status;
+    if (manager && schoolId) result.schoolId = schoolId;
+    if (manager && classId) result.classId = classId;
     if (manager && classSubjectId) result.classSubjectId = classSubjectId;
 
     return result;
-  }, [page, search, type, status, classSubjectId, manager]);
+  }, [page, search, type, status, schoolId, classId, classSubjectId, manager]);
 
   const { data, isPending, isError, error, isFetching } =
     useAssessmentList(params);
@@ -140,6 +146,8 @@ function Assessments() {
     setter(event.target.value);
     setPage(1);
   };
+  const role = user?.role;
+  const scope = useScopeOptions({ role, classSubjects });
 
   if (isPending) return <Loader />;
 
@@ -220,7 +228,7 @@ function Assessments() {
               ))}
             </select>
 
-            <select
+            {/* <select
               className={styles.select}
               value={classSubjectId}
               onChange={changeFilter(setClassSubjectId)}
@@ -232,7 +240,59 @@ function Assessments() {
                   {classSubjectLabel(item)}
                 </option>
               ))}
-            </select>
+            </select> */}
+            
+            {role === "super_admin" && (
+              <div className={styles.filterSelect}>
+                <SearchableSelect
+                  clearable
+                  placeholder="All schools"
+                  options={scope.schoolOptions()}
+                  value={schoolId}
+                  onChange={(id) => {
+                    setSchoolId(id);
+                    setClassId("");
+                    setClassSubjectId("");
+                    setPage(1);
+                  }}
+                />
+              </div>
+            )}
+
+            {(role === "super_admin" || role === "admin") && (
+              <div className={styles.filterSelect}>
+                <SearchableSelect
+                  clearable
+                  placeholder={
+                    role === "super_admin" && !schoolId
+                      ? "Select a school first"
+                      : "All classes"
+                  }
+                  disabled={role === "super_admin" && !schoolId}
+                  options={scope.classOptions(schoolId)}
+                  value={classId}
+                  onChange={(id) => {
+                    setClassId(id);
+                    setClassSubjectId("");
+                    setPage(1);
+                  }}
+                />
+              </div>
+            )}
+
+            <div className={styles.filterSelect}>
+              <SearchableSelect
+                clearable
+                placeholder="All subjects"
+                disabled={role === "super_admin" && !schoolId}
+                options={scope.subjectOptions({ schoolId, classId })}
+                value={classSubjectId}
+                onChange={(id) => {
+                  setClassSubjectId(id);
+                  setPage(1);
+                }}
+              />
+            </div>
           </>
         )}
       </div>

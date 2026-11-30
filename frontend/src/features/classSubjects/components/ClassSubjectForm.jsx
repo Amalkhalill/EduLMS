@@ -13,6 +13,7 @@ function ClassSubjectForm({
         classId: "",
         subjectId: "",
         teacherId: "",
+        autoEnrollStudents: true,
     });
 
     const [submitting, setSubmitting] = useState(false);
@@ -161,6 +162,23 @@ function ClassSubjectForm({
                         </select>
                     </div>
 
+
+
+
+                    <label className={styles.checkRow}>
+                        <input
+                            type="checkbox"
+                            checked={formData.autoEnrollStudents}
+                            disabled={submitting}
+                            onChange={(event) =>
+                                setFormData((previous) => ({
+                                    ...previous,
+                                    autoEnrollStudents: event.target.checked,
+                                }))
+                            }
+                        />
+                        Enroll all active students of this class in this subject
+                    </label>
                     {/* Actions */}
 
                     <div className={styles.actions}>

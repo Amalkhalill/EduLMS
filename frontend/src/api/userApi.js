@@ -17,11 +17,17 @@ export const createUser = async (userData) => {
 // GET USERS
 // =====================================================
 
-export const getUsers = async () => {
-  const { data } = await axiosInstance.get(
-    "/users"
-  );
+// export const getUsers = async () => {
+//   const { data } = await axiosInstance.get(
+//     "/users"
+//   );
 
+//   return data;
+// };
+
+
+export const getUsers = async (params) => {
+  const { data } = await axiosInstance.get("/users", { params });
   return data;
 };
 
@@ -86,5 +92,16 @@ export const deleteUser = async (id) => {
     `/users/${id}`
   );
 
+  return data;
+};
+
+
+export const getTeachingAssignments = async (id) => {
+  const { data } = await axiosInstance.get(`/users/${id}/teaching-assignments`);
+  return data;
+};
+
+export const reassignTeacherAssignments = async (id, body) => {
+  const { data } = await axiosInstance.post(`/users/${id}/reassign-assignments`, body);
   return data;
 };

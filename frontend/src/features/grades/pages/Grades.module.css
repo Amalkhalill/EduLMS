@@ -1,0 +1,36 @@
+.page { width: 100%; max-width: 1100px; box-sizing: border-box; margin: 0 auto; padding: 24px; color: var(--text-primary, #1e293b); }
+.header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.header h1 { margin: 0; color: var(--text-dark, #0f172a); font-size: 26px; overflow-wrap: anywhere; }
+.header p { margin: 6px 0 0; color: var(--text-secondary, #64748b); font-size: 14px; }
+.button { padding: 9px 16px; border: 1px solid var(--primary-color, #2563eb); border-radius: 8px; background: var(--primary-color, #2563eb); color: #fff; font-weight: 600; cursor: pointer; }
+.link { padding: 4px 0; border: none; background: none; color: var(--primary-color, #2563eb); font-size: 14px; font-weight: 600; cursor: pointer; }
+.muted { color: var(--text-muted, #94a3b8); font-size: 12px; line-height: 1.5; }
+.overall { display: inline-flex; align-items: baseline; gap: 12px; margin-bottom: 18px; padding: 12px 18px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; background: var(--surface, #fff); }
+.overall span { color: var(--text-secondary, #64748b); font-size: 13px; }
+.overall strong { color: var(--text-dark, #0f172a); font-size: 24px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; background: var(--surface, #fff); }
+.cardTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cardTop h3 { margin: 0 0 2px; color: var(--text-dark, #0f172a); font-size: 17px; }
+.percent { color: var(--text-dark, #0f172a); font-size: 30px; font-weight: 700; }
+.breakdown { margin: 4px 0 0; padding: 0; list-style: none; }
+.breakdown li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border-color, #e2e8f0); font-size: 13px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: var(--surface, #fff); }
+.stat strong { color: var(--text-dark, #0f172a); font-size: 20px; }
+.stat span { color: var(--text-secondary, #64748b); font-size: 12px; }
+.note { margin-bottom: 14px; padding: 10px 14px; border: 1px solid #bfdbfe; border-radius: 8px; background: #eff6ff; color: #1e40af; font-size: 13px; line-height: 1.5; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.search { flex: 1 1 240px; height: 42px; padding: 0 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 9px; background: var(--surface, #fff); color: var(--text-primary, #0f172a); font-size: 14px; }
+.tableCard { border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; background: var(--surface, #fff); overflow: hidden; }
+.tableWrapper { overflow-x: auto; }
+.tableWrapper table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tableWrapper th { padding: 12px 14px; border-bottom: 1px solid var(--border-color, #e2e8f0); color: var(--text-secondary, #64748b); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+.tableWrapper td { padding: 12px 14px; border-bottom: 1px solid var(--border-color, #e2e8f0); white-space: nowrap; }
+.tableWrapper tr:last-child td { border-bottom: none; }
+.dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #f59e0b; }
+.empty { padding: 44px 20px; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 12px; text-align: center; background: var(--surface, #fff); }
+.empty h3 { margin: 0 0 6px; color: var(--text-dark, #0f172a); }
+.empty p { margin: 0; color: var(--text-secondary, #64748b); font-size: 14px; }
+.error { padding: 16px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; }
+.error .button { margin-top: 10px; }

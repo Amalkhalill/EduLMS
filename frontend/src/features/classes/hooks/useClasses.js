@@ -24,7 +24,7 @@ export const CLASS_QUERY_KEY = ["classes"];
 // useClasses
 // =====================================================
 
-function useClasses() {
+function useClasses({ enabled = true } = {}) {
   const queryClient = useQueryClient();
 
   // ===================================================
@@ -37,6 +37,7 @@ function useClasses() {
     error,
   } = useQuery({
     queryKey: CLASS_QUERY_KEY,
+    enabled,
 
     queryFn: async () => {
       const response = await getClasses();
@@ -114,6 +115,10 @@ function useClasses() {
       queryClient.invalidateQueries({
         queryKey: CLASS_QUERY_KEY,
       });
+
+      queryClient.invalidateQueries({
+        queryKey: ["class-subjects"],
+      });
     },
   });
 
@@ -127,6 +132,10 @@ function useClasses() {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: CLASS_QUERY_KEY,
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["class-subjects"],
       });
     },
   });
@@ -142,7 +151,7 @@ function useClasses() {
 
     error: error
       ? error.response?.data?.message ||
-        "Failed to load classes."
+      "Failed to load classes."
       : null,
 
     addClass: createMutation.mutateAsync,
@@ -168,116 +177,3 @@ function useClasses() {
 }
 
 export default useClasses;
-
-
-
-// import { useEffect, useState } from "react";
-
-// import {
-//   getClasses,
-//   createClass,
-//   updateClass,
-//   assignTeacher,
-//   removeTeacher,
-//   activateClass,
-//   deactivateClass,
-// } from "../../../api/classApi";
-
-// function useClasses() {
-//   const [classes, setClasses] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
-
-//   const fetchClasses = async () => {
-//     try {
-//       setLoading(true);
-//       setError(null);
-
-//       const response = await getClasses();
-
-//       setClasses(response.data || []);
-//     } catch (error) {
-//       console.error("Classes error:", error);
-
-//       setError(
-//         error.response?.data?.message ||
-//           "Failed to load classes."
-//       );
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchClasses();
-//   }, []);
-
-//   const addClass = async (classData) => {
-//     const response = await createClass(classData);
-
-//     await fetchClasses();
-
-//     return response;
-//   };
-
-//   const editClass = async (id, classData) => {
-//     const response = await updateClass(
-//       id,
-//       classData
-//     );
-
-//     await fetchClasses();
-
-//     return response;
-//   };
-
-//   const assign = async (classId, teacherId) => {
-//     const response = await assignTeacher(
-//       classId,
-//       teacherId
-//     );
-
-//     await fetchClasses();
-
-//     return response;
-//   };
-
-//   const remove = async (classId) => {
-//     const response = await removeTeacher(classId);
-
-//     await fetchClasses();
-
-//     return response;
-//   };
-
-//   const activate = async (id) => {
-//     const response = await activateClass(id);
-
-//     await fetchClasses();
-
-//     return response;
-//   };
-
-//   const deactivate = async (id) => {
-//     const response = await deactivateClass(id);
-
-//     await fetchClasses();
-
-//     return response;
-//   };
-
-//   return {
-//     classes,
-//     loading,
-//     error,
-//     addClass,
-//     editClass,
-//     assign,
-//     remove,
-//     activate,
-//     deactivate,
-//     refetch: fetchClasses,
-//   };
-// }
-
-// export default useClasses;

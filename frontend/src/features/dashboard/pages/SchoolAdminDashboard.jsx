@@ -1,84 +1,65 @@
-import Announcements from "../../Announcements/pages/Announcements";
+import { useNavigate } from "react-router-dom";
+
 import DashboardHeader from "../components/header/DashboardHeader";
 import StatsGrid from "../components/stats/StatsGrid";
-import {
-  schoolAdminHeader,
-} from "../config/schoolAdminConfig";
+import DashboardPanel from "../components/panel/DashboardPanel";
+import panel from "../components/panel/DashboardPanel.module.css";
+import Loader from "../../../components/common/Loader";
+
+import { schoolAdminHeader } from "../config/schoolAdminConfig";
 import useDashboard from "../hooks/useDashboard";
 
 function SchoolAdminDashboard() {
-   const {
-    dashboard,
-    loading,
-    error,
-  } = useDashboard();
+  const navigate = useNavigate();
+  const { dashboard, loading, error } = useDashboard();
 
-  if (loading) {
-    return <div>Loading dashboard...</div>;
-  }
+  if (loading) return <Loader />;
+  if (error) return <div>{error}</div>;
+  if (!dashboard) return <div>No dashboard data available.</div>;
 
-  // ================================
-  // ERROR
-  // ================================
+  const { stats } = dashboard;
 
-  if (error) {
-    return <div>{error}</div>;
-  }
-
-  // ================================
-  // NO DATA
-  // ================================
-
-  if (!dashboard) {
-    return <div>No dashboard data available.</div>;
-  }
-
-
-
-
-   const stats = [
-  
-    {
-      id: "total-teachers",
-      title: "Total Teachers",
-      value: dashboard.stats.totalTeachers,
-      icon: "teachers",
-    },
-
-    {
-      id: "total-students",
-      title: "Total Students",
-      value: dashboard.stats.totalStudents,
-      icon: "students",
-    },
-    
-  {
-    id: 3,
-    title: "Attendance Today",
-    value: "94%",
-    growth: "-1%",
-    icon: "attendance",
-  },
-  {
-    id: 4,
-    title: "Fee Collection (MTD)",
-    value: "$42,500",
-    growth: "+12%",
-    icon: "fees",
-  },
+  const cards = [
+    { id: "teachers", title: "Total Teachers", value: stats.totalTeachers, icon: "teachers" },
+    { id: "students", title: "Total Students", value: stats.totalStudents, icon: "students" },
+    { id: "classes", title: "Active Classes", value: stats.activeClasses, icon: "classes" },
+    { id: "subjects", title: "Active Subjects", value: stats.totalSubjects, icon: "courses" },
+    { id: "attendance", title: "Attendance Today", comingSoon: true, icon: "attendance" },
+    { id: "fees", title: "Fee Collection", comingSoon: true, icon: "fees" },
   ];
-
 
   return (
     <>
-      <DashboardHeader
-        title={schoolAdminHeader.title}
-        subtitle={schoolAdminHeader.subtitle}
-      
-      />
-      <StatsGrid stats={stats} />
+      <DashboardHeader title={schoolAdminHeader.title} subtitle={schoolAdminHeader.subtitle} />
 
-      
+      <StatsGrid stats={cards} />
+
+      {stats.classesWithoutClassTeacher > 0 && (
+        <DashboardPanel title="Needs your attention">
+          <div className={panel.actions}>
+            <button type="button" className={panel.action} onClick={() => navigate("/dashboard/classes")}>
+              {stats.classesWithoutClassTeacher} active class(es) have no class teacher
+            </button>
+          </div>
+        </DashboardPanel>
+      )}
+
+      <DashboardPanel title="Quick actions">
+        <div className={panel.actions}>
+          <button type="button" className={panel.action} onClick={() => navigate("/users/add")}>
+            Add teacher / student
+          </button>
+          <button type="button" className={panel.action} onClick={() => navigate("/dashboard/classes/create")}>
+            Add class
+          </button>
+          <button type="button" className={panel.action} onClick={() => navigate("/dashboard/subjects/create")}>
+            Add subject
+          </button>
+          <button type="button" className={panel.action} onClick={() => navigate("/dashboard/class-subjects")}>
+            Class subjects & gradebooks
+          </button>
+        </div>
+      </DashboardPanel>
     </>
   );
 }

@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import useSchools from "../../school/hooks/useSchools";
 
 import { createUser } from "../../../api/userApi";
 import { getClasses } from "../../../api/classApi";
 import { useAuth } from "../../auth/context/AuthContext";
-
 import styles from "./AddMember.module.css";
 
 function AddMember() {
   const navigate = useNavigate();
 
   const { user } = useAuth();
+  const { schools = [] } = useSchools({ enabled: user.role === "super_admin" });
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -48,7 +49,16 @@ function AddMember() {
 
         const response = await getClasses();
 
-        setClasses(response.data || []);
+        const all = response.data || [];
+
+        // Teacher sirf unhi classes mein student bana sakta hai jahan wo subject parhata hai
+        setClasses(
+          all.filter(
+            (item) =>
+              item.status === "active" &&
+              (user.role !== "teacher" || item.myRole !== "class_teacher")
+          )
+        );
       } catch (error) {
         console.error(
           "Fetch classes error:",
@@ -57,7 +67,7 @@ function AddMember() {
 
         toast.error(
           error.response?.data?.message ||
-            "Failed to load classes."
+          "Failed to load classes."
         );
       } finally {
         setClassesLoading(false);
@@ -125,15 +135,15 @@ function AddMember() {
         payload.classId = formData.classId;
       }
 
-      console.log("Sending:", payload);
+      // console.log("Sending:", payload);
 
       const response = await createUser(payload);
 
-      console.log("Response:", response);
+      // console.log("Response:", response);
 
       toast.success(
         response.message ||
-          "User created successfully."
+        "User created successfully."
       );
 
       navigate("/dashboard");
@@ -145,7 +155,7 @@ function AddMember() {
 
       toast.error(
         error.response?.data?.message ||
-          "Failed to create user."
+        "Failed to create user."
       );
     } finally {
       setLoading(false);
@@ -317,6 +327,29 @@ function AddMember() {
 
           {user.role === "super_admin" && (
             <div className={styles.formGroup}>
+              <label>School</label>
+
+              <select
+                name="schoolCode"
+                value={formData.schoolCode}
+                onChange={handleChange}
+                required
+                disabled={loading}
+              >
+                <option value="">Select school</option>
+
+                {schools
+                  .filter((school) => school.status === "active")
+                  .map((school) => (
+                    <option key={school.id} value={school.code}>
+                      {school.name} ({school.code})
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
+          {/* {user.role === "super_admin" && (
+            <div className={styles.formGroup}>
 
               <label>School Code</label>
 
@@ -331,7 +364,7 @@ function AddMember() {
               />
 
             </div>
-          )}
+          )} */}
 
           {/* =========================================
               CLASS

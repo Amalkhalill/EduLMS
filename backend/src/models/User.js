@@ -68,6 +68,14 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: "student",
     },
+    // =========================
+    // THEME PREFERENCE
+    // =========================
+    themePreference: {
+      type: DataTypes.ENUM("light", "dark"),
+      allowNull: false,
+      defaultValue: "light",
+    },
 
     // =========================
     // SCHOOL

@@ -10,6 +10,8 @@ const {
   deactivateUser,
    activateUser,
   deleteUser,
+  getTeachingAssignments,
+  reassignTeacherAssignments,
 } = require("../controllers/userController");
 
 const router = express.Router();
@@ -70,5 +72,10 @@ router.patch(
 );
 
 router.delete("/:id", protect, deleteUser);
+
+
+router.get("/:id/teaching-assignments", protect, getTeachingAssignments);
+
+router.post("/:id/reassign-assignments", protect, reassignTeacherAssignments);
 
 module.exports = router;

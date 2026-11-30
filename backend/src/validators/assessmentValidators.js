@@ -29,6 +29,7 @@ const RESULT_RELEASE_MODES = ["manual", "auto"];
 // =====================================================
 
 const readSharedFields = (v) => {
+
   v.string("description", { nullable: true, min: 1, max: 10000 });
   v.string("instructions", { nullable: true, min: 1, max: 20000 });
   v.enumOf("submissionMode", SUBMISSION_MODES);
@@ -39,6 +40,7 @@ const readSharedFields = (v) => {
   v.date("closeAt", { nullable: true });
 
   v.boolean("allowLateSubmission");
+  v.boolean("dashboardLockEnabled");
   v.number("latePenaltyPercent", { min: 0, max: 100 });
 
   v.int("durationMinutes", { nullable: true, min: 1, max: 1440 });
@@ -238,6 +240,19 @@ const createAssessmentSchema = (body, req) => {
   }
 
   crossChecks(v, { type, isCreate: true });
+  // ---------- timer / dashboard lock rules by type ----------
+  if (type === "project") {
+    if (typeof o.durationMinutes === "number") {
+      v.fail("durationMinutes", "is not allowed for projects.");
+    }
+    if (o.dashboardLockEnabled === true) {
+      v.fail("dashboardLockEnabled", "is not allowed for projects.");
+    }
+  }
+
+  if (type === "exam" && !(o.durationMinutes > 0)) {
+    v.fail("durationMinutes", "is required for an exam.");
+  }
   checkAudienceLists(v);
 
   if (o.submissionMode === "file" && !(o.totalMarks > 0)) {
@@ -250,17 +265,38 @@ const createAssessmentSchema = (body, req) => {
 // =====================================================
 // UPDATE ASSESSMENT (partial)
 // =====================================================
-// type, school and class subject cannot be changed.
-// Audience is changed with the targets endpoint.
+// type and school cannot be changed.
+// classSubjectId can only be changed for draft assessments.
+// Audience is reset when an assessment is moved.
 // Status is changed with publish / close / archive.
 // =====================================================
 
-const updateAssessmentSchema = (body) => {
+// const updateAssessmentSchema = (body) => {
+//   const v = new Validator(body);
+
+//   v.string("title", { min: 3, max: 255 });
+//   v.uuid("classSubjectId");
+//   readSharedFields(v);
+
+//   crossChecks(v, { isCreate: false });
+
+//   if (Object.keys(v.out).length === 0) {
+//     v.fail("body", "has no valid fields to update.");
+//   }
+
+//   return v.done();
+// };
+const updateAssessmentSchema = (body, req) => {
   const v = new Validator(body);
 
   v.string("title", { min: 3, max: 255 });
-  readSharedFields(v);
+  v.uuid("classSubjectId");
 
+  if (req?.user?.role === "super_admin") {
+    v.uuid("schoolId");
+  }
+
+  readSharedFields(v);
   crossChecks(v, { isCreate: false });
 
   if (Object.keys(v.out).length === 0) {
@@ -316,6 +352,8 @@ const listAssessmentsQuerySchema = (query) => {
   v.uuid("classSubjectId");
   v.uuid("schoolId");
   v.string("search", { min: 1, max: 100 });
+  v.uuid("classId");
+
 
   if (v.out.page === undefined) v.out.page = 1;
   if (v.out.limit === undefined) v.out.limit = 20;

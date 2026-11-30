@@ -166,3 +166,13 @@
     width: 100%;
   }
 }
+
+.combo { position: relative; }
+.comboList {
+  position: absolute; z-index: 20; left: 0; right: 0;
+  max-height: 220px; overflow: auto; margin: 4px 0 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--border-color); border-radius: 8px;
+}
+.comboList li { padding: 8px 10px; border-radius: 6px; cursor: pointer; }
+.comboList li:hover { background: var(--primary-light); }
+.comboEmpty { color: var(--text-muted); cursor: default !important; }

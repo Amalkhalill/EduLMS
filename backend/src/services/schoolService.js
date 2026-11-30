@@ -2,6 +2,8 @@
 const School = require("../models/School");
 const crypto = require("crypto");
 const AppError = require("../utils/AppError");
+const { Op, fn, col } = require("sequelize");
+ const { parseListQuery, escapeLike, buildPagination, pickEnum } = require("../utils/listQuery");
 
 // =====================================================
 // CREATE SCHOOL
@@ -66,9 +68,7 @@ const createSchoolService = async ({
 // =====================================================
 // GET ALL SCHOOLS
 // =====================================================
-
-const getAllSchoolsService = async (creator) => {
-  // Only Super Admin can view all schools
+const getAllSchoolsService = async (creator, query = {}) => {
   if (creator.role !== "super_admin") {
     throw new AppError(
       "Only super admin can view all schools.",
@@ -77,12 +77,83 @@ const getAllSchoolsService = async (creator) => {
     );
   }
 
-  const schools = await School.findAll({
-    order: [["createdAt", "DESC"]],
-  });
+  const list = parseListQuery(query);
+  const conditions = [];
 
-  return schools;
+  const status = pickEnum(query.status, ["pending", "active", "inactive"]);
+
+  if (status) conditions.push({ status });
+
+  if (list.search) {
+    const pattern = `%${escapeLike(list.search)}%`;
+
+    conditions.push({
+      [Op.or]: [
+        { name: { [Op.iLike]: pattern } },
+        { code: { [Op.iLike]: pattern } },
+        { email: { [Op.iLike]: pattern } },
+      ],
+    });
+  }
+
+  const where = conditions.length ? { [Op.and]: conditions } : {};
+  const order = [
+    ["createdAt", "DESC"],
+    ["id", "ASC"],
+  ];
+
+  if (!list.paginate) {
+    return School.findAll({ where, order });
+  }
+
+  const [{ rows, count }, grouped] = await Promise.all([
+    School.findAndCountAll({
+      where,
+      order,
+      limit: list.limit,
+      offset: list.offset,
+    }),
+
+    School.findAll({
+      attributes: ["status", [fn("COUNT", col("id")), "total"]],
+      group: ["status"],
+      raw: true,
+    }),
+  ]);
+
+  const byStatus = Object.fromEntries(
+    grouped.map((row) => [row.status, Number(row.total)])
+  );
+
+  return {
+    items: rows,
+    pagination: buildPagination(list.page, list.limit, count),
+    summary: {
+      total: Object.values(byStatus).reduce((sum, n) => sum + n, 0),
+      active: byStatus.active || 0,
+      pending: byStatus.pending || 0,
+      inactive: byStatus.inactive || 0,
+    },
+  };
 };
+
+
+// const getAllSchoolsService = async (creator) => {
+//   // Only Super Admin can view all schools
+//   if (creator.role !== "super_admin") {
+//     throw new AppError(
+//       "Only super admin can view all schools.",
+//       403,
+//       "FORBIDDEN"
+//     );
+//   }
+
+//   const schools = await School.findAll({
+//     order: [["createdAt", "DESC"]],
+//   });
+
+//   return schools;
+// };
 
 // =====================================================
 // GET SINGLE SCHOOL

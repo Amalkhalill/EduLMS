@@ -5,6 +5,7 @@ const path = require("path");
 require("dotenv").config();
 
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const { startAnnouncementJobs } = require("./jobs/announcementJobs");
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
 const schoolRoutes = require("./routes/schoolRoutes");
@@ -27,18 +28,28 @@ const cookieParser = require("cookie-parser");
 
 require("./models");
  const announcementRoutes =require("./routes/announcementRoutes")
-const app = express();
+const CLIENT_ORIGIN = (
+  process.env.CLIENT_URL || "http://localhost:5173"
+).replace(/\/$/, "");
+const app = express()
 const errorHandler = require("./middleware/errorHandler");
 
+
+// =====================================================
+// TRUST PROXY
+// =====================================================
+
+if (process.env.TRUST_PROXY) {
+  app.set("trust proxy", Number(process.env.TRUST_PROXY));
+}
 
 // =====================================================
 // CORS
 // =====================================================
 
-
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: CLIENT_ORIGIN,
     credentials: true,
   })
 );
@@ -148,6 +159,7 @@ app.use(
   "/api/project-groups",
   projectGroupRoutes
 );
+app.use("/api/grades", require("./routes/gradeRoutes"));
 
 // =====================================================
 // ROOT ROUTE
@@ -191,6 +203,7 @@ const startServer = async () => {
       // deadline passed. Set ASSESSMENT_JOBS_ENABLED=false to turn
       // them off on a server.
       startAssessmentJobs();
+      startAnnouncementJobs();
     });
   } catch (error) {
     console.error(

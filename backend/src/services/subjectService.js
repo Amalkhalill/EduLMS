@@ -1,5 +1,8 @@
-const { Subject, School } = require("../models");
+const { Subject, School, ClassSubject } = require("../models");
+const { sequelize } = require("../config/database");
 const AppError = require("../utils/AppError");
+const { Op,fn,col } = require("sequelize");
+const { parseListQuery, escapeLike, buildPagination, pickEnum, pickUuid } = require("../utils/listQuery");
 
 // =========================
 // CREATE SUBJECT
@@ -71,41 +74,133 @@ const createSubjectService = async (data, currentUser) => {
 // GET ALL SUBJECTS
 // =========================
 
-const getSubjectsService = async (currentUser) => {
-  const where = {};
+// =========================
+// GET ALL SUBJECTS (filters + optional pagination)
+// =========================
+// Query: page, limit, search, status (Admin/Super Admin),
+//        schoolId (sirf Super Admin)
 
-  // Super Admin → all schools
+const getSubjectsService = async (currentUser, query = {}) => {
+  const list = parseListQuery(query);
+  const scope = [];
+  const isManager = ["super_admin", "admin"].includes(currentUser.role);
+
   if (currentUser.role === "super_admin") {
-    // no school filter
+    const schoolId = pickUuid(query.schoolId);
+
+    if (schoolId) scope.push({ schoolId });
+  } else if (currentUser.role === "admin") {
+    scope.push({ schoolId: currentUser.schoolId });
+  } else if (["teacher", "student"].includes(currentUser.role)) {
+    scope.push({ schoolId: currentUser.schoolId, status: "active" });
+  } else {
+    throw new AppError(
+      "You are not allowed to view subjects",
+      403,
+      "FORBIDDEN"
+    );
   }
 
-  // Admin → own school
-  else if (currentUser.role === "admin") {
-    where.schoolId = currentUser.schoolId;
+  const filters = [];
+  const status = pickEnum(query.status, ["active", "inactive"]);
+
+  if (status && isManager) filters.push({ status });
+
+  if (list.search) {
+    const pattern = `%${escapeLike(list.search)}%`;
+
+    filters.push({
+      [Op.or]: [
+        { name: { [Op.iLike]: pattern } },
+        { code: { [Op.iLike]: pattern } },
+      ],
+    });
   }
 
-  // Teacher / Student → own school
-  else if (["teacher", "student"].includes(currentUser.role)) {
-    where.schoolId = currentUser.schoolId;
-    where.status = "active";
+  const where = { [Op.and]: [...scope, ...filters] };
+  const order = [
+    ["name", "ASC"],
+    ["id", "ASC"],
+  ];
+
+  const include = [
+    { model: School, as: "school", attributes: ["id", "name", "code"] },
+  ];
+
+  if (!list.paginate) {
+    return Subject.findAll({ where, include, order });
   }
 
-  else {
-    throw new AppError("You are not allowed to view subjects", 403);
-  }
+  const [{ rows, count }, grouped] = await Promise.all([
+    Subject.findAndCountAll({
+      where,
+      include,
+      order,
+      limit: list.limit,
+      offset: list.offset,
+      distinct: true,
+    }),
 
-  return await Subject.findAll({
-    where,
-    include: [
-      {
-        model: School,
-        as: "school",
-        attributes: ["id", "name", "code"],
-      },
-    ],
-    order: [["name", "ASC"]],
-  });
+    isManager
+      ? Subject.findAll({
+          attributes: ["status", [fn("COUNT", col("id")), "total"]],
+          where: { [Op.and]: scope },
+          group: ["status"],
+          raw: true,
+        })
+      : [],
+  ]);
+
+  const byStatus = Object.fromEntries(
+    grouped.map((row) => [row.status, Number(row.total)])
+  );
+
+  return {
+    items: rows,
+    pagination: buildPagination(list.page, list.limit, count),
+    summary: {
+      total: (byStatus.active || 0) + (byStatus.inactive || 0),
+      active: byStatus.active || 0,
+      inactive: byStatus.inactive || 0,
+    },
+  };
 };
+
+// const getSubjectsService = async (currentUser) => {
+//   const where = {};
+
+//   // Super Admin → all schools
+//   if (currentUser.role === "super_admin") {
+//     // no school filter
+//   }
+
+//   // Admin → own school
+//   else if (currentUser.role === "admin") {
+//     where.schoolId = currentUser.schoolId;
+//   }
+
+//   // Teacher / Student → own school
+//   else if (["teacher", "student"].includes(currentUser.role)) {
+//     where.schoolId = currentUser.schoolId;
+//     where.status = "active";
+//   }
+
+//   else {
+//     throw new AppError("You are not allowed to view subjects", 403);
+//   }
+
+//   return await Subject.findAll({
+//     where,
+//     include: [
+//       {
+//         model: School,
+//         as: "school",
+//         attributes: ["id", "name", "code"],
+//       },
+//     ],
+//     order: [["name", "ASC"]],
+//   });
+// };
 
 
 // =========================
@@ -210,31 +305,31 @@ const updateSubjectService = async (
 // DELETE SUBJECT
 // =========================
 
-const deleteSubjectService = async (subjectId, currentUser) => {
-  if (!["super_admin", "admin"].includes(currentUser.role)) {
-    throw new AppError("You are not allowed to delete subjects", 403);
-  }
+// const deleteSubjectService = async (subjectId, currentUser) => {
+//   if (!["super_admin", "admin"].includes(currentUser.role)) {
+//     throw new AppError("You are not allowed to delete subjects", 403);
+//   }
 
-  const subject = await Subject.findByPk(subjectId);
+//   const subject = await Subject.findByPk(subjectId);
 
-  if (!subject) {
-    throw new AppError("Subject not found", 404);
-  }
+//   if (!subject) {
+//     throw new AppError("Subject not found", 404);
+//   }
 
-  if (
-    currentUser.role === "admin" &&
-    subject.schoolId !== currentUser.schoolId
-  ) {
-    throw new AppError("You are not allowed to delete this subject", 403);
-  }
+//   if (
+//     currentUser.role === "admin" &&
+//     subject.schoolId !== currentUser.schoolId
+//   ) {
+//     throw new AppError("You are not allowed to delete this subject", 403);
+//   }
 
-  // Soft delete
-  await subject.update({
-    status: "inactive",
-  });
+//   // Soft delete
+//   await subject.update({
+//     status: "inactive",
+//   });
 
-  return subject;
-};
+//   return subject;
+// };
 
 
 // =========================
@@ -270,43 +365,100 @@ const activateSubjectService = async (
 };
 
 
-// =========================
-// DEACTIVATE SUBJECT
-// =========================
 
-const deactivateSubjectService = async (
-  subjectId,
-  currentUser
-) => {
+
+
+// =========================
+// DEACTIVATE SUBJECT (+ cascade)
+// =========================
+// Subject + uske ACTIVE ClassSubjects ek transaction mein inactive.
+// StudentSubjects ko haath nahi lagta (history safe).
+// DELETE route bhi isi function par aata hai (duplicate khatam).
+
+const deactivateSubjectService = async (subjectId, currentUser) => {
   if (!["super_admin", "admin"].includes(currentUser.role)) {
     throw new AppError(
       "You are not allowed to deactivate subjects",
-      403
+      403,
+      "FORBIDDEN"
     );
   }
 
   const subject = await Subject.findByPk(subjectId);
 
   if (!subject) {
-    throw new AppError("Subject not found", 404);
+    throw new AppError("Subject not found", 404, "SUBJECT_NOT_FOUND");
   }
 
   if (
     currentUser.role === "admin" &&
-    subject.schoolId !== currentUser.schoolId
+    String(subject.schoolId) !== String(currentUser.schoolId)
   ) {
     throw new AppError(
       "You are not allowed to deactivate this subject",
-      403
+      403,
+      "FORBIDDEN"
     );
   }
 
-  await subject.update({
-    status: "inactive",
-  });
+  const deactivatedClassSubjects = await sequelize.transaction(
+    async (transaction) => {
+      await subject.update({ status: "inactive" }, { transaction });
 
-  return subject;
+      const [count] = await ClassSubject.update(
+        { status: "inactive" },
+        {
+          where: { subjectId: subject.id, status: "active" },
+          transaction,
+        }
+      );
+
+      return count;
+    }
+  );
+
+  return { ...subject.toJSON(), deactivatedClassSubjects };
 };
+
+const deleteSubjectService = (subjectId, currentUser) =>
+  deactivateSubjectService(subjectId, currentUser);
+// =========================
+// DEACTIVATE SUBJECT
+// =========================
+
+// const deactivateSubjectService = async (
+//   subjectId,
+//   currentUser
+// ) => {
+//   if (!["super_admin", "admin"].includes(currentUser.role)) {
+//     throw new AppError(
+//       "You are not allowed to deactivate subjects",
+//       403
+//     );
+//   }
+
+//   const subject = await Subject.findByPk(subjectId);
+
+//   if (!subject) {
+//     throw new AppError("Subject not found", 404);
+//   }
+
+//   if (
+//     currentUser.role === "admin" &&
+//     subject.schoolId !== currentUser.schoolId
+//   ) {
+//     throw new AppError(
+//       "You are not allowed to deactivate this subject",
+//       403
+//     );
+//   }
+
+//   await subject.update({
+//     status: "inactive",
+//   });
+
+//   return subject;
+// };
 
 
 module.exports = {

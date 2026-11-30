@@ -1190,3 +1190,52 @@ background: var(--surface, #ffffff);
     padding: 20px 15px;
   }
 }
+
+
+.clearButton {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  border-color: var(--primary-color, #4f46e5);
+  color: var(--primary-color, #4f46e5);
+}
+
+.updating {
+  color: var(--text-muted, #94a3b8);
+  font-size: 12px;
+}
+
+.hintText {
+  display: block;
+  margin: 6px 0 14px;
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.assignBox {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.assignBox ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.usersFilters {
+  flex-wrap: wrap;
+}

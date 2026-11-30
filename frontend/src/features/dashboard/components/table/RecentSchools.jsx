@@ -149,8 +149,6 @@ function RecentSchools({
 
               <th>Students</th>
 
-              <th>Plan</th>
-
               <th>Status</th>
 
               <th>Created</th>

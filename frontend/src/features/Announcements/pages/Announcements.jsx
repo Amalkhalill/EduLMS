@@ -1,11 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { toast } from "react-toastify";
+
 import "./Announcement.css";
 
 import useAnnouncements from "../hook/useAnnouncement";
 import Loader from "../../../components/common/Loader";
-import { toast } from "react-toastify";
+import Modal from "../components/Modal";
+import AnnouncementFormModal from "../components/AnnouncementFormModal";
+import { useAuth } from "../../auth/context/AuthContext";
+
 // =====================================================
-// HELPER FUNCTIONS
+// HELPERS
 // =====================================================
 
 const formatLabel = (value) => {
@@ -17,21 +23,54 @@ const formatLabel = (value) => {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 };
 
-const getAudienceLabel = (announcement) => {
-  if (announcement.audience === "CLASS") {
-    return announcement.class?.name || "Class";
-  }
+const AUDIENCE_TEXT = {
+  EVERYONE: "Everyone",
+  ADMIN: "School admins",
+  TEACHERS: "Teachers",
+  STUDENTS: "Students",
+  CLASS: "Class",
+  SUBJECT: "Subject",
+  INDIVIDUAL: "Individual",
+};
 
-  return formatLabel(announcement.audience);
+const getAudienceLabel = (announcement, { received = false } = {}) => {
+  switch (announcement.audience) {
+    case "CLASS":
+      return `Class: ${announcement.class?.name || "—"}`;
+
+    case "SUBJECT": {
+      const subject = announcement.classSubject?.subject?.name;
+      const className = announcement.classSubject?.class?.name;
+
+      return subject
+        ? `Subject: ${subject}${className ? ` · ${className}` : ""}`
+        : "Subject";
+    }
+
+    case "INDIVIDUAL": {
+      if (received) return "Sent to you";
+
+      const target = announcement.targetUser;
+
+      return target
+        ? `To: ${target.firstName || ""} ${target.lastName || ""}`.trim()
+        : "Individual";
+    }
+
+    default:
+      return AUDIENCE_TEXT[announcement.audience] || "";
+  }
 };
 
 const getCreatorName = (announcement) => {
-  if (!announcement.creator) {
-    return "Unknown";
-  }
+  const creator = announcement.creator;
 
-  return `${announcement.creator.firstName || ""} ${announcement.creator.lastName || ""
-    }`.trim() || "Unknown";
+  if (!creator) return "Unknown";
+
+  return (
+    `${creator.firstName || ""} ${creator.lastName || ""}`.trim() ||
+    "Unknown"
+  );
 };
 
 const formatDate = (date) => {
@@ -44,148 +83,316 @@ const formatDate = (date) => {
   });
 };
 
-// =====================================================
-// INITIAL FORM
-// =====================================================
+const formatDateTime = (date) => {
+  if (!date) return "";
 
-const INITIAL_FORM = {
-  title: "",
-  message: "",
-  audience: "EVERYONE",
-  priority: "MEDIUM",
-  publishAt: "",
-  status: "DRAFT",
+  return new Date(date).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 };
 
+const pad = (value) => String(value).padStart(2, "0");
+
+const toLocalInput = (value) => {
+  const date = new Date(value);
+
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const getErrorMessage = (error, fallback) =>
+  error?.response?.data?.message || error?.message || fallback;
+
+const isEditable = (announcement) =>
+  announcement.status === "DRAFT" ||
+  announcement.status === "SCHEDULED";
+
 // =====================================================
-// COMPONENT
+// FILTER OPTIONS (value = asal enum, label = dikhane ke liye)
+// =====================================================
+
+const AUDIENCE_FILTERS = [
+  { value: "ALL", label: "All audiences" },
+  { value: "EVERYONE", label: "Everyone" },
+  { value: "ADMIN", label: "School admins" },
+  { value: "TEACHERS", label: "Teachers" },
+  { value: "STUDENTS", label: "Students" },
+  { value: "CLASS", label: "Class" },
+  { value: "SUBJECT", label: "Subject" },
+  { value: "INDIVIDUAL", label: "Individual" },
+];
+
+const STATUS_FILTERS = [
+  { value: "ALL", label: "All status" },
+  { value: "PUBLISHED", label: "Published" },
+  { value: "DRAFT", label: "Draft" },
+  { value: "SCHEDULED", label: "Scheduled" },
+  { value: "ARCHIVED", label: "Archived" },
+];
+
+const PRIORITY_FILTERS = [
+  { value: "ALL", label: "All priorities" },
+  { value: "HIGH", label: "High" },
+  { value: "MEDIUM", label: "Medium" },
+  { value: "LOW", label: "Low" },
+];
+
+const ITEMS_PER_PAGE = 5;
+
+// =====================================================
+// CONFIRM MODAL
+// =====================================================
+
+function ConfirmModal({
+  title,
+  message,
+  confirmLabel,
+  danger = false,
+  onConfirm,
+  onClose,
+}) {
+  const [busy, setBusy] = useState(false);
+
+  const handleConfirm = async () => {
+    setBusy(true);
+
+    try {
+      await onConfirm();
+    } finally {
+      onClose();
+    }
+  };
+
+  return (
+    <Modal title={title} onClose={onClose} busy={busy} size="sm">
+      <div className="announcement-view-content">
+        <p className="view-message">{message}</p>
+      </div>
+
+      <div className="announcement-modal-actions">
+        <button
+          type="button"
+          className="cancel-btn"
+          onClick={onClose}
+          disabled={busy}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className={danger ? "danger-btn" : "primary-btn"}
+          onClick={handleConfirm}
+          disabled={busy}
+        >
+          {busy ? "Please wait..." : confirmLabel}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+// =====================================================
+// SCHEDULE MODAL (draft ko schedule karne ke liye)
+// =====================================================
+
+function ScheduleModal({ announcement, onSchedule, onClose }) {
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!value) {
+      setError("Choose a date and time.");
+      return;
+    }
+
+    if (new Date(value).getTime() <= Date.now()) {
+      setError("Scheduled time must be in the future.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+
+    try {
+      await onSchedule(
+        announcement.id,
+        new Date(value).toISOString()
+      );
+
+      onClose();
+    } catch (scheduleError) {
+      setError(
+        getErrorMessage(scheduleError, "Could not schedule.")
+      );
+
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal
+      title="Schedule announcement"
+      subtitle={announcement.title}
+      onClose={onClose}
+      busy={busy}
+      size="sm"
+    >
+      <form className="announcement-form" onSubmit={handleSubmit}>
+        <div className="form-group full-width">
+          <label htmlFor="schedule-at">
+            Send on (your local time)
+          </label>
+
+          <input
+            id="schedule-at"
+            type="datetime-local"
+            value={value}
+            min={toLocalInput(new Date())}
+            onChange={(event) => {
+              setValue(event.target.value);
+              setError("");
+            }}
+            disabled={busy}
+          />
+        </div>
+
+        {error && (
+          <div className="form-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        <div className="announcement-modal-actions">
+          <button
+            type="button"
+            className="cancel-btn"
+            onClick={onClose}
+            disabled={busy}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="primary-btn"
+            disabled={busy}
+          >
+            {busy ? "Scheduling..." : "Schedule"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+// =====================================================
+// PAGE
 // =====================================================
 
 function Announcement() {
+  const { user } = useAuth();
+  const location = useLocation();
+
   const {
-    announcements,
-    loading,
-    error,
-    fetchAnnouncements,
-    addAnnouncement,
-    editAnnouncement,
-    removeAnnouncement,
-    changeAnnouncementStatus,
+    canSend,
+    canReceive,
+    sent,
+    inbox,
+    sentLoading,
+    inboxLoading,
+    sentError,
+    inboxError,
+    refetchSent,
+    refetchInbox,
+    create,
+    update,
+    remove,
+    changeStatus,
+    mutating,
   } = useAnnouncements();
 
-  // =====================================================
-  // SEARCH + FILTERS
-  // =====================================================
+  const isSuperAdmin = user?.role === "super_admin";
+
+  // ---------------- tabs ----------------
+
+  const availableTabs = [
+    ...(canSend ? ["sent"] : []),
+    ...(canReceive ? ["received"] : []),
+  ];
+
+  const requestedTab = location.state?.tab;
+
+  const [tab, setTab] = useState(() =>
+    availableTabs.includes(requestedTab)
+      ? requestedTab
+      : availableTabs[0] || "received"
+  );
+
+  const activeTab = availableTabs.includes(tab)
+    ? tab
+    : availableTabs[0] || "received";
+
+  const isSentTab = activeTab === "sent";
+
+  const items = isSentTab ? sent : inbox;
+  const loading = isSentTab ? sentLoading : inboxLoading;
+  const error = isSentTab ? sentError : inboxError;
+  const refetch = isSentTab ? refetchSent : refetchInbox;
+
+  // ---------------- filters ----------------
 
   const [search, setSearch] = useState("");
-
-  const [selectedAudience, setSelectedAudience] =
-    useState("All Audiences");
-
-  const [selectedStatus, setSelectedStatus] =
-    useState("All Status");
-
-  const [selectedPriority, setSelectedPriority] =
-    useState("All Priorities");
-
-  // =====================================================
-  // PAGINATION
-  // =====================================================
-
+  const [audienceFilter, setAudienceFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [priorityFilter, setPriorityFilter] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
 
-  const itemsPerPage = 5;
+  // ---------------- modals ----------------
 
-  // =====================================================
-  // CREATE / EDIT MODAL
-  // =====================================================
+  const [formState, setFormState] = useState({
+    open: false,
+    announcement: null,
+  });
 
-  const [showModal, setShowModal] = useState(false);
+  const [viewAnnouncement, setViewAnnouncement] = useState(null);
+  const [confirmState, setConfirmState] = useState(null);
+  const [scheduleTarget, setScheduleTarget] = useState(null);
 
-  const [editingAnnouncement, setEditingAnnouncement] =
-    useState(null);
+  // ---------------- filtering ----------------
 
-  // =====================================================
-  // VIEW MODAL
-  // =====================================================
+  const filteredItems = useMemo(() => {
+    const searchText = search.trim().toLowerCase();
 
-  const [viewAnnouncement, setViewAnnouncement] =
-    useState(null);
-
-  // =====================================================
-  // FORM DATA
-  // =====================================================
-
-  const [formData, setFormData] =
-    useState(INITIAL_FORM);
-
-  // =====================================================
-  // FILTER OPTIONS
-  // =====================================================
-
-  const audiences = [
-    "All Audiences",
-    "Everyone",
-    "Admins",
-    "Teachers",
-    "Students",
-    "Individual",
-    "Class",
-  ];
-
-  const statuses = [
-    "All Status",
-    "Published",
-    "Draft",
-    "Scheduled",
-    "Archived",
-  ];
-
-  const priorities = [
-    "All Priorities",
-    "High",
-    "Medium",
-    "Low",
-  ];
-
-  // =====================================================
-  // SEARCH + FILTER
-  // =====================================================
-
-  const filteredAnnouncements = useMemo(() => {
-    return announcements.filter((announcement) => {
-      const searchText = search.toLowerCase();
-
-      const creatorName =
-        getCreatorName(announcement);
-
-      const audienceLabel =
-        getAudienceLabel(announcement);
-
+    return items.filter((announcement) => {
       const matchesSearch =
-        announcement.title
-          ?.toLowerCase()
-          .includes(searchText) ||
-        announcement.message
-          ?.toLowerCase()
-          .includes(searchText) ||
-        creatorName
+        !searchText ||
+        announcement.title?.toLowerCase().includes(searchText) ||
+        announcement.message?.toLowerCase().includes(searchText) ||
+        getCreatorName(announcement)
           .toLowerCase()
           .includes(searchText);
 
       const matchesAudience =
-        selectedAudience === "All Audiences" ||
-        audienceLabel === selectedAudience;
+        audienceFilter === "ALL" ||
+        announcement.audience === audienceFilter;
 
       const matchesStatus =
-        selectedStatus === "All Status" ||
-        formatLabel(announcement.status) ===
-        selectedStatus;
+        !isSentTab ||
+        statusFilter === "ALL" ||
+        announcement.status === statusFilter;
 
       const matchesPriority =
-        selectedPriority === "All Priorities" ||
-        formatLabel(announcement.priority) ===
-        selectedPriority;
+        priorityFilter === "ALL" ||
+        announcement.priority === priorityFilter;
 
       return (
         matchesSearch &&
@@ -195,1184 +402,778 @@ function Announcement() {
       );
     });
   }, [
-    announcements,
+    items,
     search,
-    selectedAudience,
-    selectedStatus,
-    selectedPriority,
+    audienceFilter,
+    statusFilter,
+    priorityFilter,
+    isSentTab,
   ]);
 
-  // =====================================================
-  // PAGINATION
-  // =====================================================
+  const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
 
-  const totalPages = Math.ceil(
-    filteredAnnouncements.length / itemsPerPage
+  // Delete ke baad page khaali na rahe.
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [totalPages, currentPage]);
+
+  const pageItems = filteredItems.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
   );
 
-  const paginatedAnnouncements =
-    filteredAnnouncements.slice(
-      (currentPage - 1) * itemsPerPage,
-      currentPage * itemsPerPage
-    );
-
-  // =====================================================
-  // SUMMARY
-  // =====================================================
-
-  const totalAnnouncements =
-    announcements.length;
-
-  const publishedCount =
-    announcements.filter(
-      (item) => item.status === "PUBLISHED"
-    ).length;
-
-  const draftCount =
-    announcements.filter(
-      (item) => item.status === "DRAFT"
-    ).length;
-
-  const scheduledCount =
-    announcements.filter(
-      (item) => item.status === "SCHEDULED"
-    ).length;
-
-  // =====================================================
-  // OPEN CREATE MODAL
-  // =====================================================
-
-  const openCreateModal = () => {
-    setEditingAnnouncement(null);
-    setFormData(INITIAL_FORM);
-    setShowModal(true);
+  const summary = {
+    total: sent.length,
+    published: sent.filter((item) => item.status === "PUBLISHED").length,
+    draft: sent.filter((item) => item.status === "DRAFT").length,
+    scheduled: sent.filter((item) => item.status === "SCHEDULED").length,
   };
 
-  // =====================================================
-  // OPEN EDIT MODAL
-  // =====================================================
-
-  const openEditModal = (announcement) => {
-    setEditingAnnouncement(announcement);
-
-    setFormData({
-      title: announcement.title || "",
-      message: announcement.message || "",
-      audience: announcement.audience || "EVERYONE",
-      priority: announcement.priority || "MEDIUM",
-      publishAt: announcement.publishAt
-        ? announcement.publishAt.slice(0, 10)
-        : "",
-      status: announcement.status || "DRAFT",
-    });
-
-    setShowModal(true);
-  };
-
-  // =====================================================
-  // CLOSE MODAL
-  // =====================================================
-
-  const closeModal = () => {
-    setShowModal(false);
-    setEditingAnnouncement(null);
-    setFormData(INITIAL_FORM);
-  };
-
-  // =====================================================
-  // FORM CHANGE
-  // =====================================================
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // =====================================================
-  // CREATE / UPDATE
-  // =====================================================
-  // API integration will be added in next step.
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (
-      !formData.title.trim() ||
-      !formData.message.trim()
-    ) {
-      return;
-    }
-
-    try {
-      const data = {
-        title: formData.title.trim(),
-        message: formData.message.trim(),
-        audience: formData.audience,
-        priority: formData.priority,
-      };
-
-      if (formData.publishAt) {
-        data.publishAt = formData.publishAt;
-      }
-
-      if (editingAnnouncement) {
-        await editAnnouncement(
-          editingAnnouncement.id,
-          data
-        );
-
-        toast.success(
-          "Announcement updated successfully."
-        );
-      } else {
-        data.status = formData.status;
-
-        await addAnnouncement(data);
-
-        toast.success(
-          "Announcement created successfully."
-        );
-      }
-
-      closeModal();
-    } catch (error) {
-      // Error is already handled by the hook.
-    }
-  };
-
-  // =====================================================
-  // DELETE
-  // =====================================================
-  // API integration will be added in next step.
-
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this announcement?"
-    );
-
-    if (!confirmed) return;
-
-    try {
-      await removeAnnouncement(id);
-
-      toast.success(
-        "Announcement deleted successfully."
-      );
-    } catch (error) {
-      // Error is already handled by the hook.
-    }
-  };
-
-  // =====================================================
-  // PUBLISH
-  // =====================================================
-
-  const handlePublish = async (id) => {
-    try {
-      await changeAnnouncementStatus(
-        id,
-        "PUBLISHED"
-      );
-
-      toast.success(
-        "Announcement published successfully."
-      );
-    } catch (error) {
-      // Error is already handled by the hook.
-    }
-  };
-
-  // =====================================================
-  // ARCHIVE
-  // =====================================================
-
-  const handleArchive = async (id) => {
-    try {
-      await changeAnnouncementStatus(
-        id,
-        "ARCHIVED"
-      );
-
-      toast.success(
-        "Announcement archived successfully."
-      );
-    } catch (error) {
-      // Error is already handled by the hook.
-    }
-  };
-
-  // =====================================================
-  // RESET FILTERS
-  // =====================================================
+  const hasActiveFilters =
+    search ||
+    audienceFilter !== "ALL" ||
+    statusFilter !== "ALL" ||
+    priorityFilter !== "ALL";
 
   const resetFilters = () => {
     setSearch("");
-    setSelectedAudience("All Audiences");
-    setSelectedStatus("All Status");
-    setSelectedPriority("All Priorities");
+    setAudienceFilter("ALL");
+    setStatusFilter("ALL");
+    setPriorityFilter("ALL");
     setCurrentPage(1);
   };
 
-  // =====================================================
-  // RETURN
-  // =====================================================
+  const handleTabChange = (nextTab) => {
+    setTab(nextTab);
+    resetFilters();
+  };
+
+  // ---------------- form open / close ----------------
+
+  const openCreate = () =>
+    setFormState({ open: true, announcement: null });
+
+  const openEdit = (announcement) =>
+    setFormState({ open: true, announcement });
+
+  const closeForm = () =>
+    setFormState({ open: false, announcement: null });
+
+  const handleFormSubmit = async (payload) => {
+    if (formState.announcement) {
+      await update(formState.announcement.id, payload);
+
+      toast.success("Announcement updated.");
+    } else {
+      const response = await create(payload);
+
+      if (payload.status === "PUBLISHED") {
+        const count = response?.data?.recipientCount ?? 0;
+
+        toast.success(
+          `Announcement sent to ${count} ${
+            count === 1 ? "person" : "people"
+          }.`
+        );
+      } else if (payload.status === "SCHEDULED") {
+        toast.success("Announcement scheduled.");
+      } else {
+        toast.success("Draft saved.");
+      }
+    }
+
+    closeForm();
+  };
+
+  // ---------------- row actions ----------------
+
+  const runAction = async (action, successMessage) => {
+    try {
+      const response = await action();
+
+      toast.success(
+        typeof successMessage === "function"
+          ? successMessage(response)
+          : successMessage
+      );
+    } catch (actionError) {
+      toast.error(
+        getErrorMessage(actionError, "Something went wrong.")
+      );
+    }
+  };
+
+  const askSendNow = (announcement) =>
+    setConfirmState({
+      title: "Send announcement now?",
+      message: `"${announcement.title}" will be sent immediately to ${getAudienceLabel(
+        announcement
+      )}. This cannot be undone.`,
+      confirmLabel: "Send now",
+      onConfirm: () =>
+        runAction(
+          () => changeStatus(announcement.id, "PUBLISHED"),
+          (response) => {
+            const count = response?.data?.recipientCount ?? 0;
+
+            return `Sent to ${count} ${
+              count === 1 ? "person" : "people"
+            }.`;
+          }
+        ),
+    });
+
+  const askArchive = (announcement) =>
+    setConfirmState({
+      title: "Archive announcement?",
+      message: `"${announcement.title}" will be moved to the archive.`,
+      confirmLabel: "Archive",
+      onConfirm: () =>
+        runAction(
+          () => changeStatus(announcement.id, "ARCHIVED"),
+          "Announcement archived."
+        ),
+    });
+
+  const askUnschedule = (announcement) =>
+    setConfirmState({
+      title: "Move back to draft?",
+      message: `"${announcement.title}" will not be sent at the scheduled time.`,
+      confirmLabel: "Move to draft",
+      onConfirm: () =>
+        runAction(
+          () => changeStatus(announcement.id, "DRAFT"),
+          "Moved back to draft."
+        ),
+    });
+
+  const askDelete = (announcement) =>
+    setConfirmState({
+      title: "Delete announcement?",
+      message:
+        announcement.status === "PUBLISHED"
+          ? `"${announcement.title}" will be deleted and removed from everyone's notifications. This cannot be undone.`
+          : `"${announcement.title}" will be deleted. This cannot be undone.`,
+      confirmLabel: "Delete",
+      danger: true,
+      onConfirm: () =>
+        runAction(
+          () => remove(announcement.id),
+          "Announcement deleted."
+        ),
+    });
+
+  const handleSchedule = async (id, publishAt) => {
+    await changeStatus(id, "SCHEDULED", publishAt);
+
+    toast.success("Announcement scheduled.");
+  };
+
+  // ---------------- UI ----------------
+
+  const subtitle = isSuperAdmin
+    ? "Send announcements to any school, class, subject or person."
+    : user?.role === "admin"
+    ? "Send announcements to people in your school."
+    : user?.role === "teacher"
+    ? "Send announcements to your subjects, classes and students."
+    : "Announcements sent to you by your school.";
 
   return (
     <div className="announcement-page">
-
-      {/* =================================================
-          PAGE HEADER
-      ================================================= */}
+      {/* HEADER */}
 
       <div className="announcement-header">
-
         <div>
           <h1>Announcements</h1>
 
-          <p>
-            Create and manage important announcements
-            for your school community.
-          </p>
+          <p>{subtitle}</p>
         </div>
 
-        <button
-          className="primary-btn"
-          onClick={openCreateModal}
+        {canSend && (
+          <button
+            type="button"
+            className="primary-btn"
+            onClick={openCreate}
+          >
+            + New announcement
+          </button>
+        )}
+      </div>
+
+      {/* TABS (sirf tab dikhte hain jab ek se zyada hon) */}
+
+      {availableTabs.length > 1 && (
+        <div
+          className="announcement-tabs"
+          role="tablist"
+          aria-label="Announcement lists"
         >
-          + Create Announcement
-        </button>
+          {availableTabs.map((tabKey) => (
+            <button
+              key={tabKey}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tabKey}
+              className={`announcement-tab ${
+                activeTab === tabKey ? "announcement-tab-active" : ""
+              }`}
+              onClick={() => handleTabChange(tabKey)}
+            >
+              {tabKey === "sent" ? "Sent" : "Received"}
 
-      </div>
-
-      {/* =================================================
-          SUMMARY CARDS
-      ================================================= */}
-
-      <div className="announcement-summary">
-
-        <div className="announcement-summary-card">
-
-          <div className="summary-icon">
-            📢
-          </div>
-
-          <div>
-            <span>Total Announcements</span>
-            <strong>
-              {totalAnnouncements}
-            </strong>
-          </div>
-
+              <span className="announcement-tab-count">
+                {tabKey === "sent" ? sent.length : inbox.length}
+              </span>
+            </button>
+          ))}
         </div>
+      )}
 
-        <div className="announcement-summary-card">
+      {/* SUMMARY (sirf Sent tab) */}
 
-          <div className="summary-icon published">
-            ✓
+      {isSentTab && (
+        <div className="announcement-summary">
+          <div className="announcement-summary-card">
+            <div className="summary-icon">📢</div>
+            <div>
+              <span>Total</span>
+              <strong>{summary.total}</strong>
+            </div>
           </div>
 
-          <div>
-            <span>Published</span>
-            <strong>
-              {publishedCount}
-            </strong>
+          <div className="announcement-summary-card">
+            <div className="summary-icon published">✓</div>
+            <div>
+              <span>Published</span>
+              <strong>{summary.published}</strong>
+            </div>
           </div>
 
+          <div className="announcement-summary-card">
+            <div className="summary-icon draft">📝</div>
+            <div>
+              <span>Drafts</span>
+              <strong>{summary.draft}</strong>
+            </div>
+          </div>
+
+          <div className="announcement-summary-card">
+            <div className="summary-icon scheduled">🕐</div>
+            <div>
+              <span>Scheduled</span>
+              <strong>{summary.scheduled}</strong>
+            </div>
+          </div>
         </div>
+      )}
 
-        <div className="announcement-summary-card">
-
-          <div className="summary-icon draft">
-            📝
-          </div>
-
-          <div>
-            <span>Drafts</span>
-            <strong>
-              {draftCount}
-            </strong>
-          </div>
-
-        </div>
-
-        <div className="announcement-summary-card">
-
-          <div className="summary-icon scheduled">
-            🕐
-          </div>
-
-          <div>
-            <span>Scheduled</span>
-            <strong>
-              {scheduledCount}
-            </strong>
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* =================================================
-          FILTER CARD
-      ================================================= */}
+      {/* FILTERS */}
 
       <div className="announcement-filter-card">
-
         <div className="announcement-filter-top">
-
           <div className="announcement-search">
-
             <span>🔍</span>
 
             <input
               type="text"
               placeholder="Search announcements..."
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
+              aria-label="Search announcements"
+              onChange={(event) => {
+                setSearch(event.target.value);
                 setCurrentPage(1);
               }}
             />
-
           </div>
 
           <button
+            type="button"
             className="reset-filter-btn"
             onClick={resetFilters}
           >
-            Reset Filters
+            Reset filters
           </button>
-
         </div>
 
-        <div className="announcement-filters">
-
-          {/* Audience */}
-
+        <div
+          className="announcement-filters"
+          style={
+            isSentTab
+              ? undefined
+              : { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }
+          }
+        >
           <div className="filter-group">
-
-            <label>Audience</label>
+            <label htmlFor="filter-audience">Audience</label>
 
             <select
-              value={selectedAudience}
-              onChange={(e) => {
-                setSelectedAudience(e.target.value);
+              id="filter-audience"
+              value={audienceFilter}
+              onChange={(event) => {
+                setAudienceFilter(event.target.value);
                 setCurrentPage(1);
               }}
             >
-
-              {audiences.map((audience) => (
-                <option
-                  key={audience}
-                  value={audience}
-                >
-                  {audience}
+              {AUDIENCE_FILTERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
-
             </select>
-
           </div>
 
-          {/* Status */}
+          {isSentTab && (
+            <div className="filter-group">
+              <label htmlFor="filter-status">Status</label>
+
+              <select
+                id="filter-status"
+                value={statusFilter}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                {STATUS_FILTERS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="filter-group">
-
-            <label>Status</label>
+            <label htmlFor="filter-priority">Priority</label>
 
             <select
-              value={selectedStatus}
-              onChange={(e) => {
-                setSelectedStatus(e.target.value);
+              id="filter-priority"
+              value={priorityFilter}
+              onChange={(event) => {
+                setPriorityFilter(event.target.value);
                 setCurrentPage(1);
               }}
             >
-
-              {statuses.map((status) => (
-                <option
-                  key={status}
-                  value={status}
-                >
-                  {status}
+              {PRIORITY_FILTERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
-
             </select>
-
           </div>
-
-          {/* Priority */}
-
-          <div className="filter-group">
-
-            <label>Priority</label>
-
-            <select
-              value={selectedPriority}
-              onChange={(e) => {
-                setSelectedPriority(e.target.value);
-                setCurrentPage(1);
-              }}
-            >
-
-              {priorities.map((priority) => (
-                <option
-                  key={priority}
-                  value={priority}
-                >
-                  {priority}
-                </option>
-              ))}
-
-            </select>
-
-          </div>
-
         </div>
-
       </div>
 
-      {/* =================================================
-          ANNOUNCEMENT LIST
-      ================================================= */}
+      {/* LIST */}
 
       <div className="announcement-card">
-
         <div className="announcement-card-header">
-
           <div>
-
-            <h2>All Announcements</h2>
+            <h2>{isSentTab ? "Sent announcements" : "Received announcements"}</h2>
 
             <p>
-              {filteredAnnouncements.length} announcement
-              {filteredAnnouncements.length !== 1
-                ? "s"
-                : ""}{" "}
-              found
+              {filteredItems.length} announcement
+              {filteredItems.length !== 1 ? "s" : ""} found
             </p>
-
           </div>
-
         </div>
 
-        {/* =================================================
-            LOADING
-        ================================================= */}
-
         {loading ? (
-
           <div className="announcement-empty">
             <Loader />
           </div>
-
         ) : error ? (
-
-          /* =================================================
-              ERROR
-          ================================================= */
-
           <div className="announcement-empty">
+            <div className="empty-icon">⚠️</div>
 
-            <div className="empty-icon">
-              ⚠️
-            </div>
+            <h3>Failed to load announcements</h3>
 
-            <h3>
-              Failed to load announcements
-            </h3>
-
-            <p>
-              {error}
-            </p>
+            <p>{error}</p>
 
             <button
+              type="button"
               className="primary-btn"
-              onClick={fetchAnnouncements}
+              onClick={() => refetch()}
             >
-              Try Again
+              Try again
             </button>
-
           </div>
-
-        ) : paginatedAnnouncements.length === 0 ? (
-
-          /* =================================================
-              EMPTY
-          ================================================= */
-
+        ) : pageItems.length === 0 ? (
           <div className="announcement-empty">
+            <div className="empty-icon">📢</div>
 
-            <div className="empty-icon">
-              📢
-            </div>
+            {hasActiveFilters ? (
+              <>
+                <h3>No announcements match your filters</h3>
 
-            <h3>
-              No announcements found
-            </h3>
+                <p>Try changing your search or filters.</p>
 
-            <p>
-              Try changing your search or filters.
-            </p>
-
-            <button
-              className="primary-btn"
-              onClick={resetFilters}
-            >
-              Clear Filters
-            </button>
-
-          </div>
-
-        ) : (
-
-          /* =================================================
-              ANNOUNCEMENT LIST
-          ================================================= */
-
-          <div className="announcement-list">
-
-            {paginatedAnnouncements.map(
-              (announcement) => (
-
-                <div
-                  className="announcement-item"
-                  key={announcement.id}
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={resetFilters}
                 >
+                  Clear filters
+                </button>
+              </>
+            ) : isSentTab ? (
+              <>
+                <h3>You have not created any announcements yet</h3>
 
-                  {/* Icon */}
+                <p>Create your first announcement to get started.</p>
 
-                  <div className="announcement-item-icon">
-                    📢
+                <button
+                  type="button"
+                  className="primary-btn"
+                  onClick={openCreate}
+                >
+                  + New announcement
+                </button>
+              </>
+            ) : (
+              <>
+                <h3>Nothing here yet</h3>
+
+                <p>Announcements sent to you will appear here.</p>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="announcement-list">
+            {pageItems.map((announcement) => (
+              <div className="announcement-item" key={announcement.id}>
+                <div className="announcement-item-icon">📢</div>
+
+                <div className="announcement-content">
+                  <div className="announcement-title-row">
+                    <h3>{announcement.title}</h3>
+
+                    <span
+                      className={`priority-badge ${announcement.priority.toLowerCase()}`}
+                    >
+                      {formatLabel(announcement.priority)}
+                    </span>
                   </div>
 
-                  {/* Main Content */}
+                  <p className="announcement-message">
+                    {announcement.message}
+                  </p>
 
-                  <div className="announcement-content">
+                  <div className="announcement-meta">
+                    <span>
+                      👥{" "}
+                      {getAudienceLabel(announcement, {
+                        received: !isSentTab,
+                      })}
+                    </span>
 
-                    <div className="announcement-title-row">
-
-                      <h3>
-                        {announcement.title}
-                      </h3>
-
-                      <span
-                        className={`priority-badge ${announcement.priority.toLowerCase()}`}
-                      >
-                        {formatLabel(
-                          announcement.priority
-                        )}
-                      </span>
-
-                    </div>
-
-                    <p className="announcement-message">
-                      {announcement.message}
-                    </p>
-
-                    <div className="announcement-meta">
-
+                    {isSuperAdmin && isSentTab && (
                       <span>
-                        👥{" "}
-                        {getAudienceLabel(
-                          announcement
-                        )}
+                        🏫 {announcement.school?.name || "All schools"}
                       </span>
+                    )}
 
+                    {!isSentTab && (
+                      <span>👤 {getCreatorName(announcement)}</span>
+                    )}
+
+                    {announcement.status === "SCHEDULED" ? (
                       <span>
-                        👤{" "}
-                        {getCreatorName(
-                          announcement
-                        )}
+                        🕐 Scheduled for{" "}
+                        {formatDateTime(announcement.publishAt)}
                       </span>
-
+                    ) : announcement.status === "PUBLISHED" ? (
                       <span>
-                        📅{" "}
-                        {formatDate(
-                          announcement.createdAt
+                        📅 Sent{" "}
+                        {formatDateTime(
+                          announcement.publishedAt ||
+                            announcement.createdAt
                         )}
                       </span>
-
-                      {announcement.publishAt && (
-                        <span>
-                          🕐{" "}
-                          {formatDate(
-                            announcement.publishAt
-                          )}
-                        </span>
-                      )}
-
-                    </div>
-
+                    ) : (
+                      <span>
+                        📅 Created {formatDate(announcement.createdAt)}
+                      </span>
+                    )}
                   </div>
+                </div>
 
-                  {/* Status */}
-
+                {isSentTab && (
                   <div className="announcement-status">
-
                     <span
                       className={`status-badge ${announcement.status.toLowerCase()}`}
                     >
-                      {formatLabel(
-                        announcement.status
-                      )}
+                      {formatLabel(announcement.status)}
                     </span>
-
                   </div>
+                )}
 
-                  {/* Actions */}
+                <div className="announcement-actions">
+                  <button
+                    type="button"
+                    className="view-action"
+                    onClick={() => setViewAnnouncement(announcement)}
+                  >
+                    View
+                  </button>
 
-                  <div className="announcement-actions">
-
-                    <button
-                      className="view-action"
-                      onClick={() =>
-                        setViewAnnouncement(
-                          announcement
-                        )
-                      }
-                    >
-                      View
-                    </button>
-
-                    <button
-                      className="edit-action"
-                      onClick={() =>
-                        openEditModal(
-                          announcement
-                        )
-                      }
-                    >
-                      Edit
-                    </button>
-
-                    {announcement.status ===
-                      "DRAFT" && (
+                  {isSentTab && (
+                    <>
+                      {isEditable(announcement) && (
                         <button
-                          className="publish-action"
-                          onClick={() =>
-                            handlePublish(
-                              announcement.id
-                            )
-                          }
+                          type="button"
+                          className="edit-action"
+                          onClick={() => openEdit(announcement)}
+                          disabled={mutating}
                         >
-                          Publish
+                          Edit
                         </button>
                       )}
 
-                    {announcement.status ===
-                      "PUBLISHED" && (
+                      {announcement.status === "DRAFT" && (
                         <button
+                          type="button"
+                          className="edit-action"
+                          onClick={() => setScheduleTarget(announcement)}
+                          disabled={mutating}
+                        >
+                          Schedule
+                        </button>
+                      )}
+
+                      {isEditable(announcement) && (
+                        <button
+                          type="button"
+                          className="publish-action"
+                          onClick={() => askSendNow(announcement)}
+                          disabled={mutating}
+                        >
+                          Send now
+                        </button>
+                      )}
+
+                      {announcement.status === "SCHEDULED" && (
+                        <button
+                          type="button"
                           className="archive-action"
-                          onClick={() =>
-                            handleArchive(
-                              announcement.id
-                            )
-                          }
+                          onClick={() => askUnschedule(announcement)}
+                          disabled={mutating}
+                        >
+                          Move to draft
+                        </button>
+                      )}
+
+                      {announcement.status === "PUBLISHED" && (
+                        <button
+                          type="button"
+                          className="archive-action"
+                          onClick={() => askArchive(announcement)}
+                          disabled={mutating}
                         >
                           Archive
                         </button>
                       )}
 
-                    <button
-                      className="delete-action"
-                      onClick={() =>
-                        handleDelete(
-                          announcement.id
-                        )
-                      }
-                    >
-                      Delete
-                    </button>
-
-                  </div>
-
+                      <button
+                        type="button"
+                        className="delete-action"
+                        onClick={() => askDelete(announcement)}
+                        disabled={mutating}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
                 </div>
-
-              )
-            )}
-
+              </div>
+            ))}
           </div>
-
         )}
 
-        {/* =================================================
-            PAGINATION
-        ================================================= */}
+        {/* PAGINATION */}
 
-        {!loading &&
-          !error &&
-          totalPages > 0 && (
+        {!loading && !error && totalPages > 0 && (
+          <div className="announcement-pagination">
+            <span>
+              Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1} -{" "}
+              {Math.min(
+                currentPage * ITEMS_PER_PAGE,
+                filteredItems.length
+              )}{" "}
+              of {filteredItems.length}
+            </span>
 
-            <div className="announcement-pagination">
+            <div className="pagination-buttons">
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={() => setCurrentPage((previous) => previous - 1)}
+              >
+                Previous
+              </button>
 
-              <span>
-                Showing{" "}
-                {(currentPage - 1) *
-                  itemsPerPage +
-                  1}{" "}
-                -{" "}
-                {Math.min(
-                  currentPage * itemsPerPage,
-                  filteredAnnouncements.length
-                )}{" "}
-                of {filteredAnnouncements.length}
-              </span>
-
-              <div className="pagination-buttons">
-
-                <button
-                  disabled={currentPage === 1}
-                  onClick={() =>
-                    setCurrentPage(
-                      (prev) => prev - 1
-                    )
-                  }
-                >
-                  Previous
-                </button>
-
-                {Array.from(
-                  { length: totalPages },
-                  (_, index) => index + 1
-                ).map((page) => (
-
-                  // <button
-                  //   key={page}
-                  //   className={
-                  //     currentPage === page
-                  //       ? "active-page"
-                  //       : ""
-                  //   }
-                  //   onClick={() =>
-                  //     setCurrentPage(page)
-                  //   }
-                  // >
-                  //   {page}
-                  // </button>
-
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (page) => (
                   <button
                     key={page}
                     type="button"
-                    className={
-                      currentPage === page
-                        ? "active-page"
-                        : ""
-                    }
-                    aria-current={
-                      currentPage === page
-                        ? "page"
-                        : undefined
-                    }
+                    className={currentPage === page ? "active-page" : ""}
+                    aria-current={currentPage === page ? "page" : undefined}
                     onClick={() => setCurrentPage(page)}
                   >
                     {page}
                   </button>
+                )
+              )}
 
-
-                ))}
-
-                <button
-                  disabled={
-                    currentPage === totalPages
-                  }
-                  onClick={() =>
-                    setCurrentPage(
-                      (prev) => prev + 1
-                    )
-                  }
-                >
-                  Next
-                </button>
-
-              </div>
-
+              <button
+                type="button"
+                disabled={currentPage === totalPages}
+                onClick={() => setCurrentPage((previous) => previous + 1)}
+              >
+                Next
+              </button>
             </div>
-
-          )}
-
+          </div>
+        )}
       </div>
 
-      {/* =================================================
-          CREATE / EDIT MODAL
-      ================================================= */}
-
-      {showModal && (
-
-        <div className="announcement-modal-overlay">
-
-          <div className="announcement-modal">
-
-            <div className="announcement-modal-header">
-
-              <div>
-
-                <h2>
-                  {editingAnnouncement
-                    ? "Edit Announcement"
-                    : "Create Announcement"}
-                </h2>
-
-                <p>
-                  Create an important announcement
-                  for your school community.
-                </p>
-
-              </div>
-
-              <button
-                className="close-modal-btn"
-                onClick={closeModal}
-              >
-                ×
-              </button>
-
-            </div>
-
-            <form
-              className="announcement-form"
-              onSubmit={handleSubmit}
-            >
-
-              {/* Title */}
-
-              <div className="form-group full-width">
-
-                <label>
-                  Announcement Title
-                </label>
-
-                <input
-                  type="text"
-                  name="title"
-                  placeholder="Enter announcement title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  required
-                />
-
-              </div>
-
-              {/* Message */}
-
-              <div className="form-group full-width">
-
-                <label>
-                  Message
-                </label>
-
-                <textarea
-                  name="message"
-                  placeholder="Write your announcement..."
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows="5"
-                  required
-                />
-
-              </div>
-
-              <div className="form-grid">
-
-                {/* Audience */}
-
-                <div className="form-group">
-
-                  <label>
-                    Audience
-                  </label>
-
-                  <select
-                    name="audience"
-                    value={formData.audience}
-                    onChange={handleChange}
-                  >
-
-                    <option value="EVERYONE">
-                      Everyone
-                    </option>
-
-                    <option value="ADMIN">
-                      Admins
-                    </option>
-
-                    <option value="TEACHERS">
-                      Teachers
-                    </option>
-
-                    <option value="STUDENTS">
-                      Students
-                    </option>
-
-
-
-                  </select>
-
-                </div>
-
-                {/* Priority */}
-
-                <div className="form-group">
-
-                  <label>
-                    Priority
-                  </label>
-
-                  <select
-                    name="priority"
-                    value={formData.priority}
-                    onChange={handleChange}
-                  >
-
-                    <option value="HIGH">
-                      High
-                    </option>
-
-                    <option value="MEDIUM">
-                      Medium
-                    </option>
-
-                    <option value="LOW">
-                      Low
-                    </option>
-
-                  </select>
-
-                </div>
-
-                {/* Publish Date */}
-
-                <div className="form-group">
-
-                  <label>
-                    Publish Date
-                  </label>
-
-                  <input
-                    type="date"
-                    name="publishAt"
-                    value={formData.publishAt}
-                    onChange={handleChange}
-                  />
-
-                </div>
-
-                {/* Status */}
-
-                <div className="form-group">
-
-                  <label>
-                    Status
-                  </label>
-
-                  <select
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                  >
-
-                    <option value="DRAFT">
-                      Draft
-                    </option>
-
-                    <option value="PUBLISHED">
-                      Published
-                    </option>
-
-                    <option value="SCHEDULED">
-                      Scheduled
-                    </option>
-
-                  </select>
-
-                </div>
-
-              </div>
-
-              {/* Actions */}
-
-              <div className="announcement-modal-actions">
-
-                <button
-                  type="button"
-                  className="cancel-btn"
-                  onClick={closeModal}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="primary-btn"
-                >
-                  {editingAnnouncement
-                    ? "Update Announcement"
-                    : "Create Announcement"}
-                </button>
-
-              </div>
-
-            </form>
-
-          </div>
-
-        </div>
-
+      {/* CREATE / EDIT */}
+
+      {formState.open && (
+        <AnnouncementFormModal
+          key={formState.announcement?.id || "new"}
+          announcement={formState.announcement}
+          onClose={closeForm}
+          onSubmit={handleFormSubmit}
+        />
       )}
 
-      {/* =================================================
-          VIEW MODAL
-      ================================================= */}
+      {/* VIEW */}
 
       {viewAnnouncement && (
-
-        <div className="announcement-modal-overlay">
-
-          <div className="announcement-view-modal">
-
-            <div className="announcement-modal-header">
-
-              <div>
-
-                <span className="view-label">
-                  ANNOUNCEMENT
-                </span>
-
-                <h2>
-                  {viewAnnouncement.title}
-                </h2>
-
-              </div>
-
-              <button
-                className="close-modal-btn"
-                onClick={() =>
-                  setViewAnnouncement(null)
-                }
-              >
-                ×
-              </button>
-
-            </div>
-
-            <div className="announcement-view-content">
-
-              <div className="view-badges">
-
+        <Modal
+          title={viewAnnouncement.title}
+          subtitle="ANNOUNCEMENT"
+          onClose={() => setViewAnnouncement(null)}
+        >
+          <div className="announcement-view-content">
+            <div className="view-badges">
+              {isSentTab && (
                 <span
                   className={`status-badge ${viewAnnouncement.status.toLowerCase()}`}
                 >
-                  {formatLabel(
-                    viewAnnouncement.status
-                  )}
+                  {formatLabel(viewAnnouncement.status)}
                 </span>
+              )}
 
-                <span
-                  className={`priority-badge ${viewAnnouncement.priority.toLowerCase()}`}
-                >
-                  {formatLabel(
-                    viewAnnouncement.priority
-                  )}{" "}
-                  Priority
-                </span>
+              <span
+                className={`priority-badge ${viewAnnouncement.priority.toLowerCase()}`}
+              >
+                {formatLabel(viewAnnouncement.priority)} priority
+              </span>
+            </div>
 
+            <p className="view-message">{viewAnnouncement.message}</p>
+
+            <div className="view-details">
+              <div>
+                <span>Audience</span>
+                <strong>
+                  {getAudienceLabel(viewAnnouncement, {
+                    received: !isSentTab,
+                  })}
+                </strong>
               </div>
 
-              <p className="view-message">
-                {viewAnnouncement.message}
-              </p>
+              <div>
+                <span>From</span>
+                <strong>{getCreatorName(viewAnnouncement)}</strong>
+              </div>
 
-              <div className="view-details">
-
+              {isSuperAdmin && isSentTab && (
                 <div>
-                  <span>
-                    Audience
-                  </span>
-
+                  <span>School</span>
                   <strong>
-                    {getAudienceLabel(
-                      viewAnnouncement
-                    )}
+                    {viewAnnouncement.school?.name || "All schools"}
                   </strong>
                 </div>
+              )}
 
-                <div>
-                  <span>
-                    Created By
-                  </span>
+              <div>
+                <span>Created</span>
+                <strong>{formatDateTime(viewAnnouncement.createdAt)}</strong>
+              </div>
 
-                  <strong>
-                    {getCreatorName(
-                      viewAnnouncement
-                    )}
-                  </strong>
-                </div>
+              <div>
+                <span>
+                  {viewAnnouncement.status === "SCHEDULED"
+                    ? "Scheduled for"
+                    : "Sent"}
+                </span>
 
-                <div>
-                  <span>
-                    Created Date
-                  </span>
-
-                  <strong>
-                    {formatDate(
-                      viewAnnouncement.createdAt
-                    )}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Publish Date
-                  </span>
-
-                  <strong>
-                    {viewAnnouncement.publishAt
-                      ? formatDate(
-                        viewAnnouncement.publishAt
+                <strong>
+                  {viewAnnouncement.status === "SCHEDULED"
+                    ? formatDateTime(viewAnnouncement.publishAt)
+                    : viewAnnouncement.status === "PUBLISHED"
+                    ? formatDateTime(
+                        viewAnnouncement.publishedAt ||
+                          viewAnnouncement.createdAt
                       )
-                      : "Not published"}
-                  </strong>
-                </div>
-
+                    : "Not sent yet"}
+                </strong>
               </div>
-
             </div>
-
-            <div className="announcement-modal-actions">
-
-              <button
-                className="cancel-btn"
-                onClick={() =>
-                  setViewAnnouncement(null)
-                }
-              >
-                Close
-              </button>
-
-              <button
-                className="primary-btn"
-                onClick={() => {
-                  setViewAnnouncement(null);
-                  openEditModal(
-                    viewAnnouncement
-                  );
-                }}
-              >
-                Edit Announcement
-              </button>
-
-            </div>
-
           </div>
 
-        </div>
+          <div className="announcement-modal-actions">
+            <button
+              type="button"
+              className="cancel-btn"
+              onClick={() => setViewAnnouncement(null)}
+            >
+              Close
+            </button>
 
+            {isSentTab && isEditable(viewAnnouncement) && (
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={() => {
+                  const target = viewAnnouncement;
+
+                  setViewAnnouncement(null);
+                  openEdit(target);
+                }}
+              >
+                Edit
+              </button>
+            )}
+          </div>
+        </Modal>
       )}
 
+      {/* CONFIRM */}
+
+      {confirmState && (
+        <ConfirmModal
+          {...confirmState}
+          onClose={() => setConfirmState(null)}
+        />
+      )}
+
+      {/* SCHEDULE (draft) */}
+
+      {scheduleTarget && (
+        <ScheduleModal
+          announcement={scheduleTarget}
+          onSchedule={handleSchedule}
+          onClose={() => setScheduleTarget(null)}
+        />
+      )}
     </div>
   );
 }

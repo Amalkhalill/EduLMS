@@ -188,11 +188,10 @@ function UserActions({
             {isOpen && (
                 <div
                     ref={menuRef}
-                    className={`${styles.actionMenu} ${
-                        menuPosition.openUpward
+                    className={`${styles.actionMenu} ${menuPosition.openUpward
                             ? styles.actionMenuUp
                             : ""
-                    }`}
+                        }`}
                     style={{
                         top: `${menuPosition.top}px`,
                         left: `${menuPosition.left}px`,
@@ -229,27 +228,33 @@ function UserActions({
                                 Edit User
                             </button>
 
-                            <button
+                            {user.id !== currentUser.id && (
+                                <button type="button" onClick={onToggleStatus}>
+                                    {user.isActive ? "Deactivate" : "Activate"}
+                                </button>
+                            )}
+
+                            {/* <button
                                 type="button"
                                 onClick={onToggleStatus}
                             >
                                 {user.isActive
                                     ? "Deactivate"
                                     : "Activate"}
-                            </button>
+                            </button> */}
 
                             {currentUser.role ===
                                 "super_admin" && (
-                                <button
-                                    type="button"
-                                    className={
-                                        styles.deleteAction
-                                    }
-                                    onClick={onDelete}
-                                >
-                                    Delete User
-                                </button>
-                            )}
+                                    <button
+                                        type="button"
+                                        className={
+                                            styles.deleteAction
+                                        }
+                                        onClick={onDelete}
+                                    >
+                                        Delete User
+                                    </button>
+                                )}
                         </>
                     )}
                 </div>

@@ -91,6 +91,11 @@ const AssessmentSubmission = sequelize.define(
       allowNull: false,
       defaultValue: false,
     },
+    dashboardLocked: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
 
     isLate: {
       type: DataTypes.BOOLEAN,
@@ -149,6 +154,12 @@ const AssessmentSubmission = sequelize.define(
         fields: ["assessmentId", "studentId", "attemptNumber"],
         where: { groupId: null },
         name: "assessment_submissions_individual_unique",
+      },
+      {
+        unique: true,
+        fields: ["studentId"],
+        where: { status: "in_progress", dashboardLocked: true },
+        name: "assessment_submissions_one_locked_active_per_student",
       },
       {
         // Group: one row per group per attempt number

@@ -5,7 +5,8 @@ import { updateUser } from "../../../api/userApi";
 import { toast } from "react-toastify";
 
 export default function ProfileSettings() {
-  const { user } = useAuth();
+  const { user, updateProfileLocally } = useAuth();
+
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -45,31 +46,50 @@ export default function ProfileSettings() {
   };
 
 
-
-
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  try {
-    const response = await updateUser(
-      user.id,
-      formData
-    );
+    const payload = {
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      phone: formData.phone,
+      address: formData.address,
+    };
 
-    toast.success(
-      response.message ||
-      "Profile updated successfully."
-    );
+    try {
+      const response = await updateUser(user.id, payload);
 
-  } catch (error) {
-    console.error(error);
+      updateProfileLocally(payload);
 
-    toast.error(
-      error.response?.data?.message ||
-      "Failed to update profile."
-    );
-  }
-};
+      toast.success(response.message || "Profile updated successfully.");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to update profile.");
+    }
+  };
+
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+
+  //   try {
+  //     const response = await updateUser(
+  //       user.id,
+  //       formData
+  //     );
+
+  //     toast.success(
+  //       response.message ||
+  //       "Profile updated successfully."
+  //     );
+
+  //   } catch (error) {
+  //     console.error(error);
+
+  //     toast.error(
+  //       error.response?.data?.message ||
+  //       "Failed to update profile."
+  //     );
+  //   }
+  // };
   // ============================================
   // GET USER INITIALS
   // Amal Khalil → AK
@@ -137,7 +157,7 @@ export default function ProfileSettings() {
 
       <form
         className={styles.form}
-          onSubmit={handleSubmit}
+        onSubmit={handleSubmit}
       >
 
         {/* ========================================
@@ -194,8 +214,9 @@ export default function ProfileSettings() {
               id="email"
               name="email"
               value={formData.email}
-              onChange={handleChange}
+              disabled
             />
+            <small>Email can only be changed by your school admin.</small>
           </div>
 
 

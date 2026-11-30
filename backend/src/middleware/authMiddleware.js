@@ -3,6 +3,8 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const School = require("../models/School");
 const AppError = require("../utils/AppError");
+const { getDashboardLockService } = require("../services/submissionService");
+const { isAllowedWhileLocked } = require("../utils/dashboardLockPolicy");
 
 const protect = async (req, res, next) => {
   try {
@@ -60,6 +62,20 @@ const protect = async (req, res, next) => {
           "Your school is currently inactive. Please contact the administrator.",
           403,
           "SCHOOL_INACTIVE"
+        );
+      }
+    }
+    // Dashboard Lock: students with an active locked attempt can only use the allow-list
+    if (user.role === "student") {
+      const lock = await getDashboardLockService(user);
+
+      req.dashboardLock = lock;
+
+      if (lock.locked && !isAllowedWhileLocked(req.originalUrl, lock)) {
+        throw new AppError(
+          "Finish your current assessment before using the dashboard.",
+          423,
+          "DASHBOARD_LOCKED"
         );
       }
     }

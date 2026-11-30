@@ -18,10 +18,19 @@ export const markNotificationAsRead = async (id) => {
   return response.data;
 };
 
+
 // GET UNREAD NOTIFICATIONS COUNT
 export const getUnreadNotificationsCount = async () => {
   const response = await axiosInstance.get(
     "/notifications/unread-count"
+  );
+
+  return response.data;
+};
+// MARK ALL NOTIFICATIONS AS READ
+export const markAllNotificationsAsRead = async () => {
+  const response = await axiosInstance.patch(
+    "/notifications/read-all"
   );
 
   return response.data;

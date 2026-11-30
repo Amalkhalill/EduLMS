@@ -17,6 +17,8 @@ import {
   listGroups,
   listQuestions,
   listSubmissions,
+  getDashboardLock,
+  listEnrolledStudents,
 } from "../../../api/assessmentApi";
 
 import { getErrorMessage } from "../utils/assessmentFormat";
@@ -45,11 +47,29 @@ export const assessmentKeys = {
   groups: (params) => ["assessments", "groups", params],
   classSubjects: ["assessments", "class-subjects"],
   students: ["assessments", "students"],
+  lock: ["assessments", "lock"],
+   enrolledStudents: (id) => ["assessments", "enrolled-students", id],
 };
 
 // =====================================================
 // READ HOOKS
 // =====================================================
+export const useDashboardLock = (enabled) =>
+  useQuery({
+    queryKey: assessmentKeys.lock,
+    queryFn: getDashboardLock,
+    enabled,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: (query) => (query.state.data?.data?.locked ? 20000 : false),
+  });
+
+export const useEnrolledStudents = (classSubjectId, enabled = true) =>
+  useQuery({
+    queryKey: assessmentKeys.enrolledStudents(classSubjectId),
+    queryFn: () => listEnrolledStudents(classSubjectId),
+    enabled: Boolean(classSubjectId) && enabled,
+  });
 
 export const useAssessmentList = (params = {}) =>
   useQuery({

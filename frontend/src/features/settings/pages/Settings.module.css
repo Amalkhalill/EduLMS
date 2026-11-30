@@ -878,3 +878,65 @@
     transition: none !important;
   }
 }
+
+
+
+
+/* Branding type tabs (Super Admin: Platform / School) */
+
+.modeTabs {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  padding: 5px;
+  border: 1px solid var(--settings-border);
+  border-radius: 12px;
+  background: var(--settings-card);
+}
+
+.modeTab {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--settings-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.modeTab:hover:not(:disabled) {
+  background: var(--settings-primary-soft);
+  color: var(--settings-text);
+}
+
+.modeTabActive,
+.modeTabActive:hover:not(:disabled) {
+  background: var(--settings-primary);
+  color: #ffffff;
+}
+
+.modeTab:focus-visible {
+  outline: 2px solid var(--settings-primary);
+  outline-offset: 2px;
+}
+
+.modeTab:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .modeTabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .modeTab {
+    flex: 1;
+    padding: 8px 10px;
+  }
+}
