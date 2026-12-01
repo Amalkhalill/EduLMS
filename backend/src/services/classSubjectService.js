@@ -1,7 +1,7 @@
 const { ClassSubject, Class, Subject, User, StudentSubject, School } = require("../models");
 const { sequelize } = require("../config/database");
 const AppError = require("../utils/AppError");
-const { Op } = require("sequelize"); 
+const { Op } = require("sequelize");
 const { parseListQuery, escapeLike, buildPagination, pickEnum, pickUuid } = require("../utils/listQuery");
 
 // =====================================================
@@ -673,6 +673,21 @@ const changeTeacherService = async (
       400
     );
   }
+  if (classSubject.status !== "active") {
+    throw new AppError(
+      "Activate this class subject before changing its teacher",
+      409,
+      "CLASS_SUBJECT_INACTIVE"
+    );
+  }
+
+  const school = await School.findByPk(classRecord.schoolId, {
+    attributes: ["id", "status"],
+  });
+
+  if (!school || school.status !== "active") {
+    throw new AppError("School is not active", 400, "SCHOOL_INACTIVE");
+  }
 
   const teacher = await User.findByPk(
     teacherId
@@ -705,7 +720,7 @@ const changeTeacherService = async (
       "SAME_TEACHER"
     );
   }
-   
+
 
   // Admin → own school only
   if (

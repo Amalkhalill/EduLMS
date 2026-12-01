@@ -43,7 +43,7 @@ const getTeacherScope = async (user) => {
 
   const [classRows, subjectRows] = await Promise.all([
     Class.findAll({
-      where: { teacherId: user.id, schoolId: user.schoolId },
+      where: { teacherId: user.id, schoolId: user.schoolId , status: "active"},
       attributes: ["id"],
     }),
     ClassSubject.findAll({

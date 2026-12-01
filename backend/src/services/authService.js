@@ -348,7 +348,7 @@ const forgotPasswordService = async (email) => {
   );
 
   await user.update({
-   resetPasswordToken: hashToken(resetToken),
+    resetPasswordToken: hashToken(resetToken),
     resetPasswordExpiry: resetTokenExpiry,
   });
 
@@ -423,6 +423,7 @@ const resetPasswordService = async (
     password: hashedPassword,
     resetPasswordToken: null,
     resetPasswordExpiry: null,
+    refreshToken: null,
   });
 
   return "Password reset successfully.";
@@ -468,7 +469,7 @@ const verifyEmailService = async (token) => {
 
   await user.save();
 
- await user.update({ passwordSetupToken: hashToken(passwordSetupToken), passwordSetupExpiry, });
+  await user.update({ passwordSetupToken: hashToken(passwordSetupToken), passwordSetupExpiry, });
 
   const passwordSetupLink =
     `${process.env.CLIENT_URL}/set-password/${passwordSetupToken}`;
@@ -478,16 +479,33 @@ const verifyEmailService = async (token) => {
     passwordSetupLink
   );
 
-  await sendEmail(
-    user.email,
-    "Create your LMS password",
-    emailBody
-  );
+
+
+  try {
+    await sendEmail(user.email, "Create your LMS password", emailBody);
+  } catch (error) {
+    console.error("[VERIFY EMAIL] Password setup email failed:", error.message);
+
+    return {
+      message:
+        "Email verified successfully, but the password setup email could not be sent. Please request a new one from the password setup page.",
+    };
+  }
 
   return {
     message:
       "Email verified successfully. A password setup email has been sent.",
   };
+  // await sendEmail(
+  //   user.email,
+  //   "Create your LMS password",
+  //   emailBody
+  // );
+
+  // return {
+  //   message:
+  //     "Email verified successfully. A password setup email has been sent.",
+  // };
 };
 
 // =====================================================
@@ -644,7 +662,7 @@ const resendPasswordSetupEmailService = async (email) => {
     passwordSetupExpiry,
   } = generatePasswordSetupToken();
 
- await user.update({ passwordSetupToken: hashToken(passwordSetupToken), passwordSetupExpiry, });
+  await user.update({ passwordSetupToken: hashToken(passwordSetupToken), passwordSetupExpiry, });
 
   const passwordSetupLink =
     `${process.env.CLIENT_URL}/set-password/${passwordSetupToken}`;

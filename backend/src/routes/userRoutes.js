@@ -12,6 +12,7 @@ const {
   deleteUser,
   getTeachingAssignments,
   reassignTeacherAssignments,
+  resendVerification,
 } = require("../controllers/userController");
 
 const router = express.Router();
@@ -77,5 +78,7 @@ router.delete("/:id", protect, deleteUser);
 router.get("/:id/teaching-assignments", protect, getTeachingAssignments);
 
 router.post("/:id/reassign-assignments", protect, reassignTeacherAssignments);
+
+router.post("/:id/resend-verification", protect, resendVerification);
 
 module.exports = router;

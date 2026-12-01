@@ -1,4 +1,4 @@
-const { DataTypes } = require("sequelize");
+const { DataTypes, Op } = require("sequelize");
 const { sequelize } = require("../config/database");
 
 const Class = sequelize.define(
@@ -41,7 +41,7 @@ const Class = sequelize.define(
     // =========================
     // TEACHER
     // =========================
-    
+
     teacherId: {
       type: DataTypes.UUID,
       allowNull: true,
@@ -80,6 +80,13 @@ const Class = sequelize.define(
         // Helps queries that filter classes
         // by school.
         fields: ["schoolId"],
+      },
+      {
+        // One teacher can be class teacher of only ONE active class.
+        unique: true,
+        fields: ["teacherId"],
+        where: { status: "active", teacherId: { [Op.ne]: null } },
+        name: "classes_one_active_class_per_teacher",
       },
     ],
   }

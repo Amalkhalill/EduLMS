@@ -35,6 +35,57 @@ const assertEnroller = (currentUser) => {
   }
 };
 
+
+
+// Enrolls a student in every ACTIVE class subject of the class.
+// Existing active rows are skipped, inactive rows are re-activated.
+const enrollStudentInClassSubjects = async (
+  studentId,
+  classId,
+  transaction = null
+) => {
+  const classSubjects = await ClassSubject.findAll({
+    where: { classId, status: "active" },
+    attributes: ["id"],
+    transaction,
+  });
+
+  if (classSubjects.length === 0) return 0;
+
+  const ids = classSubjects.map((row) => row.id);
+
+  const existing = await StudentSubject.findAll({
+    where: { studentId, classSubjectId: { [Op.in]: ids } },
+    transaction,
+  });
+
+  const known = new Set(existing.map((row) => String(row.classSubjectId)));
+  const toCreate = ids.filter((id) => !known.has(String(id)));
+  const toReactivate = existing
+    .filter((row) => row.status === "inactive")
+    .map((row) => row.id);
+
+  if (toCreate.length > 0) {
+    await StudentSubject.bulkCreate(
+      toCreate.map((classSubjectId) => ({
+        studentId,
+        classSubjectId,
+        status: "active",
+      })),
+      { transaction }
+    );
+  }
+
+  if (toReactivate.length > 0) {
+    await StudentSubject.update(
+      { status: "active" },
+      { where: { id: { [Op.in]: toReactivate } }, transaction }
+    );
+  }
+
+  return toCreate.length + toReactivate.length;
+};
+
 // =====================================================
 // LOAD A CLASS SUBJECT THAT STUDENTS CAN BE ENROLLED IN
 // =====================================================
@@ -525,6 +576,7 @@ const getStudentSubjectsService = async (currentUser, studentId) => {
 };
 
 module.exports = {
+  enrollStudentInClassSubjects,
   enrollStudentService,
   enrollClassBulkService,
   removeStudentSubjectService,

@@ -8,6 +8,7 @@ const {
   deleteUserService,
   getTeachingAssignmentsService,
   reassignTeacherAssignmentsService,
+  resendVerificationByAdminService,
 } = require("../services/userService");
 const sanitizeUser = require("../utils/sanitizeUser")
 
@@ -32,6 +33,7 @@ const createUser = asyncHandler(async (req, res) => {
   } = req.body;
 
   const creator = req.user;
+  
 
   const user = await createUserService({
     creator,
@@ -175,6 +177,15 @@ const reassignTeacherAssignments = asyncHandler(async (req, res) => {
   });
 });
 
+const resendVerification = asyncHandler(async (req, res) => {
+  const result = await resendVerificationByAdminService(
+    req.user,
+    req.params.id
+  );
+
+  return res.status(200).json({ success: true, message: result.message });
+});
+
 // =====================================================
 // EXPORT
 // =====================================================
@@ -189,4 +200,5 @@ module.exports = {
   deleteUser,
   getTeachingAssignments,
   reassignTeacherAssignments,
+  resendVerification,
 };

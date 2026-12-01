@@ -6,6 +6,7 @@ const Class = require("../models/Class");
 const ClassSubject = require("../models/ClassSubject");
 const { Op, fn, col } = require("sequelize");
 const hashToken = require("../utils/tokenHash");
+const { enrollStudentInClassSubjects } = require("./studentSubjectService");
 const {
   parseListQuery,
   escapeLike,
@@ -338,7 +339,15 @@ const createUserService = async ({
     passwordSetupExpiry: null,
   });
 
-
+  // New students get the active subjects of their class automatically.
+  // A failure here must not undo the account, an admin can use "Enroll whole class".
+  if (role === "student") {
+    try {
+      await enrollStudentInClassSubjects(user.id, classId);
+    } catch (error) {
+      console.error("[CREATE USER] Auto-enroll failed:", error.message);
+    }
+  }
 
   // ===================================================
   // 6. CREATE EMAIL VERIFICATION LINK
@@ -424,10 +433,10 @@ const USER_HIDDEN_FIELDS = [
 const emptyUsersResult = (list) =>
   list.paginate
     ? {
-        items: [],
-        pagination: buildPagination(list.page, list.limit, 0),
-        summary: { total: 0, students: 0, teachers: 0, admins: 0 },
-      }
+      items: [],
+      pagination: buildPagination(list.page, list.limit, 0),
+      summary: { total: 0, students: 0, teachers: 0, admins: 0 },
+    }
     : [];
 
 const getUsersService = async (currentUser, query = {}) => {
@@ -1146,6 +1155,11 @@ const updateUserService = async (currentUser, userId, updateData) => {
         );
       }
     }
+    // New class: enroll in its active subjects
+    if (fields.classId) {
+      await enrollStudentInClassSubjects(user.id, fields.classId, transaction);
+    }
+
   });
 
   return user;
@@ -1570,6 +1584,36 @@ const reassignTeacherAssignmentsService = async (
   }
 
   return sequelize.transaction(async (transaction) => {
+    // Lock both teachers (same order) so concurrent changes cannot race
+    await User.findAll({
+      where: { id: { [Op.in]: [teacher.id, replacement.id] } },
+      attributes: ["id"],
+      order: [["id", "ASC"]],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    const incharge = await Class.findAll({
+      where: { teacherId: teacher.id, status: "active" },
+      attributes: ["id"],
+      transaction,
+    });
+
+    if (incharge.length > 0) {
+      const replacementBusy = await Class.findOne({
+        where: { teacherId: replacement.id, status: "active" },
+        attributes: ["name", "code"],
+        transaction,
+      });
+
+      if (replacementBusy) {
+        throw new AppError(
+          `${replacement.firstName} ${replacement.lastName} is already the class teacher of "${replacementBusy.name}" (${replacementBusy.code}). Choose a teacher who is not a class teacher yet.`,
+          409,
+          "TEACHER_ALREADY_CLASS_TEACHER"
+        );
+      }
+    }
     const [classSubjects] = await ClassSubject.update(
       { teacherId: replacement.id },
       { where: { teacherId: teacher.id, status: "active" }, transaction }
@@ -1919,6 +1963,87 @@ const deleteUserService = async (
   };
 };
 
+
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const VERIFICATION_EXPIRY_MS = 24 * 60 * 60 * 1000;
+
+// Admin can only trigger a NEW email. No token is ever returned,
+// and an admin cannot mark an email verified.
+const resendVerificationByAdminService = async (currentUser, userId) => {
+  if (!["super_admin", "admin"].includes(currentUser.role)) {
+    throw new AppError("Access denied.", 403, "FORBIDDEN");
+  }
+
+  const user = await User.findByPk(userId);
+
+  const notFound = () =>
+    new AppError("User not found.", 404, "USER_NOT_FOUND");
+
+  if (!user || user.role === "super_admin") throw notFound();
+
+  if (currentUser.role === "admin") {
+    const sameSchool =
+      currentUser.schoolId &&
+      String(user.schoolId) === String(currentUser.schoolId);
+
+    // A school admin manages teachers and students of the own school only
+    if (!sameSchool || user.role === "admin") throw notFound();
+  }
+
+  if (!user.isActive) {
+    throw new AppError("This account is inactive.", 400, "ACCOUNT_INACTIVE");
+  }
+
+  if (user.isVerified) {
+    throw new AppError(
+      "This email is already verified.",
+      409,
+      "ALREADY_VERIFIED"
+    );
+  }
+
+  if (
+    user.lastVerificationEmailSent &&
+    Date.now() - new Date(user.lastVerificationEmailSent).getTime() <
+      RESEND_COOLDOWN_MS
+  ) {
+    throw new AppError(
+      "A verification email was sent a moment ago. Please wait a minute.",
+      429,
+      "RESEND_TOO_SOON"
+    );
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+
+  // Overwriting the old token invalidates it
+  await user.update({
+    emailVerificationToken: hashToken(rawToken),
+    emailVerificationExpiry: new Date(Date.now() + VERIFICATION_EXPIRY_MS),
+    lastVerificationEmailSent: new Date(),
+  });
+
+  const link = `${process.env.CLIENT_URL}/verify-email/${rawToken}`;
+
+  try {
+    await sendEmail(
+      user.email,
+      "Verify your LMS email address",
+      verificationEmail(user.firstName, link)
+    );
+  } catch (error) {
+    console.error("[ADMIN RESEND] Email failed:", error.message);
+
+    throw new AppError(
+      "The email could not be sent. Please try again later.",
+      502,
+      "EMAIL_SEND_FAILED"
+    );
+  }
+
+  return { message: `A new verification email was sent to ${user.email}.` };
+};
+
 // =====================================================
 // EXPORT
 // =====================================================
@@ -1933,4 +2058,5 @@ module.exports = {
   deleteUserService,
   getTeachingAssignmentsService,
   reassignTeacherAssignmentsService,
+  resendVerificationByAdminService,
 };

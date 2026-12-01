@@ -599,50 +599,140 @@ const updateClassService = async (currentUser, classId, updateData) => {
 // =====================================================
 
 const assignTeacherService = async (currentUser, classId, teacherId) => {
-  const classRecord = await loadManagedClass(
-    currentUser,
-    classId,
-    "assign a class teacher"
-  );
-
-  if (classRecord.status !== "active") {
-    throw new AppError(
-      "Cannot assign a teacher to an inactive class.",
-      400,
-      "CLASS_INACTIVE"
-    );
-  }
+  assertManager(currentUser, "assign a class teacher");
 
   if (!isUuid(teacherId)) {
-    throw new AppError(
-      "Please select a teacher.",
-      400,
-      "TEACHER_REQUIRED"
-    );
+    throw new AppError("Please select a teacher.", 400, "TEACHER_REQUIRED");
   }
 
-  const teacher = await User.findOne({
-    where: {
-      id: teacherId,
-      role: "teacher",
-      schoolId: classRecord.schoolId,
-      isActive: true,
-      isVerified: true,
-    },
-  });
-
-  if (!teacher) {
-    throw new AppError(
-      "Active verified teacher not found in this school.",
-      404,
-      "TEACHER_NOT_FOUND"
+  const busyError = (busyClass) =>
+    new AppError(
+      busyClass
+        ? `This teacher is already the class teacher of "${busyClass.name}" (${busyClass.code}). Remove or replace that assignment first.`
+        : "This teacher is already the class teacher of another active class.",
+      409,
+      "TEACHER_ALREADY_CLASS_TEACHER"
     );
+
+  try {
+    return await sequelize.transaction(async (transaction) => {
+      const classRecord = await Class.findByPk(classId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+
+      if (!classRecord) {
+        throw new AppError("Class not found.", 404, "CLASS_NOT_FOUND");
+      }
+
+      if (
+        currentUser.role === "admin" &&
+        !sameId(classRecord.schoolId, currentUser.schoolId)
+      ) {
+        throw new AppError(
+          "You do not have permission to assign a class teacher.",
+          403,
+          "FORBIDDEN"
+        );
+      }
+
+      if (classRecord.status !== "active") {
+        throw new AppError(
+          "Cannot assign a teacher to an inactive class.",
+          400,
+          "CLASS_INACTIVE"
+        );
+      }
+
+      // Teacher row lock: two admins cannot give the same teacher two classes at once
+      const teacher = await User.findOne({
+        where: {
+          id: teacherId,
+          role: "teacher",
+          schoolId: classRecord.schoolId,
+          isActive: true,
+          isVerified: true,
+        },
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+
+      if (!teacher) {
+        throw new AppError(
+          "Active verified teacher not found in this school.",
+          404,
+          "TEACHER_NOT_FOUND"
+        );
+      }
+
+      const busyClass = await Class.findOne({
+        where: {
+          teacherId: teacher.id,
+          status: "active",
+          id: { [Op.ne]: classRecord.id },
+        },
+        attributes: ["id", "name", "code"],
+        transaction,
+      });
+
+      if (busyClass) throw busyError(busyClass);
+
+      await classRecord.update({ teacherId: teacher.id }, { transaction });
+
+      return classRecord;
+    });
+  } catch (error) {
+    // The database index is the last safety net
+    if (error.name === "SequelizeUniqueConstraintError") throw busyError(null);
+
+    throw error;
   }
-
-  await classRecord.update({ teacherId: teacher.id });
-
-  return classRecord;
 };
+// const assignTeacherService = async (currentUser, classId, teacherId) => {
+//   const classRecord = await loadManagedClass(
+//     currentUser,
+//     classId,
+//     "assign a class teacher"
+//   );
+
+//   if (classRecord.status !== "active") {
+//     throw new AppError(
+//       "Cannot assign a teacher to an inactive class.",
+//       400,
+//       "CLASS_INACTIVE"
+//     );
+//   }
+
+//   if (!isUuid(teacherId)) {
+//     throw new AppError(
+//       "Please select a teacher.",
+//       400,
+//       "TEACHER_REQUIRED"
+//     );
+//   }
+
+//   const teacher = await User.findOne({
+//     where: {
+//       id: teacherId,
+//       role: "teacher",
+//       schoolId: classRecord.schoolId,
+//       isActive: true,
+//       isVerified: true,
+//     },
+//   });
+
+//   if (!teacher) {
+//     throw new AppError(
+//       "Active verified teacher not found in this school.",
+//       404,
+//       "TEACHER_NOT_FOUND"
+//     );
+//   }
+
+//   await classRecord.update({ teacherId: teacher.id });
+
+//   return classRecord;
+// };
 
 // =====================================================
 // REMOVE CLASS TEACHER
@@ -759,7 +849,38 @@ const activateClassService = async (currentUser, classId) => {
     }
   }
 
-  await classRecord.update({ status: "active" });
+    if (classRecord.teacherId) {
+    const busyClass = await Class.findOne({
+      where: {
+        teacherId: classRecord.teacherId,
+        status: "active",
+        id: { [Op.ne]: classRecord.id },
+      },
+      attributes: ["id", "name", "code"],
+    });
+
+    if (busyClass) {
+      throw new AppError(
+        `The class teacher of this class is already the class teacher of "${busyClass.name}" (${busyClass.code}). Remove or change the class teacher of this class first.`,
+        409,
+        "CLASS_TEACHER_BUSY"
+      );
+    }
+  }
+
+  try {
+    await classRecord.update({ status: "active" });
+  } catch (error) {
+    if (error.name === "SequelizeUniqueConstraintError") {
+      throw new AppError(
+        "The class teacher of this class is already the class teacher of another active class.",
+        409,
+        "CLASS_TEACHER_BUSY"
+      );
+    }
+
+    throw error;
+  }
 
   return {
     message:
