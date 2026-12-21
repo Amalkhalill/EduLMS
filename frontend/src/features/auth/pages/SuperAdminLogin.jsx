@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import { loginSuperAdmin } from "../../../api/authApi";
 import { getPublicPlatformBranding } from "../../../api/brandingApi";
 import { validateLogin } from "../services/validation";
+import { API_ORIGIN } from "../../../config/env";
 
 import { MdEmail } from "react-icons/md";
 import { FaLock } from "react-icons/fa";
@@ -63,7 +64,7 @@ function SuperAdminLogin() {
   const logoUrl = branding?.logoUrl
     ? branding.logoUrl.startsWith("http")
       ? branding.logoUrl
-      : `http://localhost:5000${branding.logoUrl}`
+      : `${API_ORIGIN}${branding.logoUrl}`
     : null;
 
   const themeStyle = {

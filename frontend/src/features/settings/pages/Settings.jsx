@@ -103,7 +103,7 @@ function Settings() {
   let brandingQueryKey;
 
   if (!isSuperAdmin) {
-    brandingQueryKey = ["branding", "me"];
+    brandingQueryKey = ["branding", "settings", "me"];
   } else if (isPlatformMode) {
     brandingQueryKey = ["branding", "platform"];
   } else {

@@ -609,3 +609,34 @@ font-size: 19px;
 min-height: 46px;
 }
 }
+
+
+.page { background: var(--background, #f8fafc); }
+.backButton { color: var(--text-secondary, #64748b); }
+.backButton:hover { color: var(--primary-color, #2563eb); }
+.title { color: var(--text-dark, #0f172a); }
+.subtitle { color: var(--text-secondary, #64748b); }
+
+.card, .stateCard { background: var(--surface, #fff); border-color: var(--border-color, #e2e8f0); }
+.errorCard { background: var(--surface, #fff); border-color: var(--danger-border, #fecaca); }
+.errorCard h2 { color: var(--danger-text, #991b1b); }
+.errorCard p, .stateCard { color: var(--text-secondary, #64748b); }
+
+.classInfo { border-bottom-color: var(--border-color, #e2e8f0); }
+.infoLabel { background: var(--primary-light, #eff6ff); color: var(--primary-color, #2563eb); }
+.className { color: var(--text-dark, #0f172a); }
+.classCode { background: var(--background, #f8fafc); border-color: var(--border-color, #e2e8f0); color: var(--text-secondary, #64748b); }
+.label { color: var(--text-primary, #334155); }
+
+.select { background: var(--surface, #fff); border-color: var(--border-color, #cbd5e1); color: var(--text-primary, #0f172a); }
+.select:hover:not(:disabled) { background: var(--background, #f8fafc); border-color: var(--text-muted, #94a3b8); }
+.select:focus { background: var(--surface, #fff); border-color: var(--primary-color, #2563eb); }
+.select:disabled { background: var(--background, #f1f5f9); color: var(--text-muted, #94a3b8); }
+
+.helperText { background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fde68a); color: var(--warning-text, #92400e); }
+.actions { border-top-color: var(--border-color, #e2e8f0); }
+
+.primaryButton { background: var(--primary-color, #2563eb); color: var(--primary-contrast, #fff); }
+.primaryButton:hover:not(:disabled) { background: var(--primary-hover, #1d4ed8); }
+.secondaryButton { background: var(--surface, #fff); border-color: var(--border-color, #cbd5e1); color: var(--text-primary, #475569); }
+.secondaryButton:hover:not(:disabled) { background: var(--background, #f8fafc); border-color: var(--text-muted, #94a3b8); }

@@ -85,12 +85,24 @@ export const formatBytes = (bytes) => {
 export const fullName = (person) =>
   person ? `${person.firstName || ""} ${person.lastName || ""}`.trim() : "—";
 
-// "Class 9 - Math" jaisa label (class subject ke liye)
+
+
 export const classSubjectLabel = (classSubject) => {
   if (!classSubject) return "—";
 
   const className = classSubject.class?.name || "Class";
+  const classCode = classSubject.class?.code;
   const subjectName = classSubject.subject?.name || "Subject";
 
-  return `${className} — ${subjectName}`;
+  return `${className}${classCode ? ` (${classCode})` : ""} — ${subjectName}`;
 };
+
+// // "Class 9 - Math" jaisa label (class subject ke liye)
+// export const classSubjectLabel = (classSubject) => {
+//   if (!classSubject) return "—";
+
+//   const className = classSubject.class?.name || "Class";
+//   const subjectName = classSubject.subject?.name || "Subject";
+
+//   return `${className} — ${subjectName}`;
+// };

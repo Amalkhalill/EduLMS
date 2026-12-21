@@ -290,3 +290,7 @@ border-top-color: var(--primary-color, #4f46e5);
         transform: rotate(360deg);
     }
 }
+
+.cancelButton { background: var(--surface, #fff); border-color: var(--border-color, #cbd5e1); color: var(--text-primary, #475569); }
+.cancelButton:hover:not(:disabled) { background: var(--background, #f8fafc); border-color: var(--text-muted, #94a3b8); }
+.formGroup select:disabled { background: var(--background, #f8fafc); }

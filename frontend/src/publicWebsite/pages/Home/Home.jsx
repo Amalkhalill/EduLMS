@@ -12,6 +12,7 @@ import LmsPreview from "../../components/LmsPreview/LmsPreview";
 import WhyChooseUs from "../../../pages/WhyChooseUs";
 
 import lms2 from "../../../assets/lms2.jpg"
+import lms from "../../../assets/lms.png"
 
 function Home() {
   return (
@@ -84,7 +85,7 @@ function Home() {
               />
 
               <img
-                src={lms2}
+                src={lms}
                 alt="EduLMS super admin dashboard preview"
                 className="public-home__hero-image"
                 fetchPriority="high"

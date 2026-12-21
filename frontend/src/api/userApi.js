@@ -105,3 +105,9 @@ export const reassignTeacherAssignments = async (id, body) => {
   const { data } = await axiosInstance.post(`/users/${id}/reassign-assignments`, body);
   return data;
 };
+
+
+export const resendVerification = async (id) => {
+  const { data } = await axiosInstance.post(`/users/${id}/resend-verification`);
+  return data;
+};

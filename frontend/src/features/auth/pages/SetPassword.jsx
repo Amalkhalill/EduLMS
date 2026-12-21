@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import AuthInput from "../components/AuthInput";
 import AuthLayout from "../components/AuthLayout";
+import { checkPassword, checkPasswordMatch } from "../../../utils/validators";
 
 import {
   setPassword,
@@ -30,6 +31,7 @@ function SetPassword() {
 
   // Expired link state
   const [expired, setExpired] = useState(false);
+  const [reason, setReason] = useState("expired");
 
   // Resend email state
   const [email, setEmail] = useState("");
@@ -39,15 +41,15 @@ function SetPassword() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (password.length < 8) {
-      toast.error("Password must be at least 8 characters.");
+    const validationError =
+      checkPassword(password) || checkPasswordMatch(password, confirmPassword);
+
+    if (validationError) {
+      toast.error(validationError);
       return;
     }
 
-    if (password !== confirmPassword) {
-      toast.error("Passwords do not match.");
-      return;
-    }
+
 
     try {
       setLoading(true);
@@ -64,14 +66,20 @@ function SetPassword() {
 
       const errorCode = error.response?.data?.code;
 
-      if (errorCode === "PASSWORD_SETUP_TOKEN_EXPIRED") {
+      if (
+        errorCode === "PASSWORD_SETUP_TOKEN_EXPIRED" ||
+        errorCode === "INVALID_PASSWORD_SETUP_TOKEN"
+      ) {
+        setReason(
+          errorCode === "PASSWORD_SETUP_TOKEN_EXPIRED" ? "expired" : "invalid"
+        );
         setExpired(true);
         return;
       }
 
       toast.error(
         error.response?.data?.message ||
-          "Failed to create password."
+        "Failed to create password."
       );
     } finally {
       setLoading(false);
@@ -100,7 +108,7 @@ function SetPassword() {
 
       toast.error(
         error.response?.data?.message ||
-          "Failed to resend password setup email."
+        "Failed to resend password setup email."
       );
     } finally {
       setResending(false);
@@ -112,8 +120,16 @@ function SetPassword() {
     return (
       <AuthLayout
         icon={<MdEmail />}
-        title="Password Setup Link Expired"
-        subtitle="Your password setup link has expired. Enter your email below to receive a new password setup link."
+        title={
+          reason === "expired"
+            ? "Password Setup Link Expired"
+            : "Password Setup Link Not Valid"
+        }
+        subtitle={
+          reason === "expired"
+            ? "Your password setup link has expired. Enter your email below to receive a new password setup link."
+            : "This link is not valid or was already used. If you already created a password, go to login. Otherwise enter your email to get a new link."
+        }
       >
         <form
           className={styles.form}

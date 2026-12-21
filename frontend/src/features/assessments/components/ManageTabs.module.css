@@ -421,3 +421,12 @@
     width: 100%;
   }
 }
+
+
+
+
+.notice { background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fde68a); color: var(--warning-text, #92400e); }
+.info { background: var(--info-bg, #eff6ff); border-color: var(--info-border, #bfdbfe); color: var(--info-text, #1e40af); }
+.optionCorrect { background: var(--success-bg, #f0fdf4); border-color: var(--success-border, #86efac); color: var(--success-text, #166534); }
+.ok { color: var(--success-text, #15803d); }
+.bad { color: var(--warning-text, #b45309); }

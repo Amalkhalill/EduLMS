@@ -327,3 +327,8 @@
    max-width: 260px;
     min-width: 180px;
    }
+
+
+
+
+   .errorBox { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #dc2626); }

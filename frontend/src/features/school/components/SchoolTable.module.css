@@ -507,3 +507,11 @@
   }
 
 }
+
+.wrapper, .emptyState { background: var(--surface, #fff); border-color: var(--border-color, #e2e8f0); }
+.thead { background: var(--background, #f8fafc); }
+.headerCell { border-bottom-color: var(--border-color, #e2e8f0); color: var(--text-secondary, #64748b); }
+.tbody { background: var(--surface, #fff); }
+.emptyIcon { background: var(--primary-light, #eef2ff); border-color: var(--primary-soft, #e0e7ff); color: var(--primary-color, #4f46e5); }
+.emptyTitle { color: var(--text-primary, #334155); }
+.emptyText { color: var(--text-secondary, #94a3b8); }

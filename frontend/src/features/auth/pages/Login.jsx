@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { loginUser } from "../../../api/authApi";
 import { getPublicSchoolBranding } from "../../../api/brandingApi";
 import { validateLogin } from "../services/validation";
+import { API_ORIGIN } from "../../../config/env";
 
 import { MdEmail } from "react-icons/md";
 import { FaLock, FaSchool } from "react-icons/fa";
@@ -36,7 +37,7 @@ function Login() {
   const logoUrl = branding?.logoUrl
     ? branding.logoUrl.startsWith("http")
       ? branding.logoUrl
-      : `http://localhost:5000${branding.logoUrl}`
+      : `${API_ORIGIN}${branding.logoUrl}`
     : null;
 
   const themeStyle = {

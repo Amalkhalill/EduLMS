@@ -5,3 +5,10 @@
 .d { background: #ffedd5; color: #c2410c; }
 .f { background: #fee2e2; color: #b91c1c; }
 .none { color: var(--text-muted, #94a3b8); }
+
+
+.badge { background: var(--neutral-bg, #e2e8f0); color: var(--neutral-text, #334155); }
+.a { background: var(--success-bg, #dcfce7); color: var(--success-text, #15803d); }
+.b { background: var(--info-bg, #dbeafe); color: var(--info-text, #1d4ed8); }
+.c, .d { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #b45309); }
+.f { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }

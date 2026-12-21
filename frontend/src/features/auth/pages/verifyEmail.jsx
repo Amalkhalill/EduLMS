@@ -22,6 +22,7 @@ function VerifyEmail() {
   const [loading, setLoading] = useState(true);
   const [verified, setVerified] = useState(false);
   const [expired, setExpired] = useState(false);
+  const [reason, setReason] = useState("expired");
 
   const [email, setEmail] = useState("");
   const [resending, setResending] = useState(false);
@@ -47,14 +48,18 @@ function VerifyEmail() {
 
         const errorCode = error.response?.data?.code;
 
-        if (errorCode === "VERIFICATION_TOKEN_EXPIRED") {
-          setExpired(true);
-        } else {
+        const isExpired = errorCode === "VERIFICATION_TOKEN_EXPIRED";
+
+        setReason(isExpired ? "expired" : "invalid");
+
+        if (!isExpired) {
           toast.error(
-            error.response?.data?.message ||
-              "Email verification failed."
+            error.response?.data?.message || "Email verification failed."
           );
         }
+
+        // Recovery form for expired, invalid and already used links
+        setExpired(true);
       } finally {
         setLoading(false);
       }
@@ -90,7 +95,7 @@ function VerifyEmail() {
 
       toast.error(
         error.response?.data?.message ||
-          "Failed to resend verification email."
+        "Failed to resend verification email."
       );
     } finally {
       setResending(false);
@@ -114,8 +119,16 @@ function VerifyEmail() {
     return (
       <AuthLayout
         icon={<MdEmail />}
-        title="Verification Link Expired"
-        subtitle="Your verification link has expired. Enter your email below to receive a new verification link."
+        title={
+          reason === "expired"
+            ? "Verification Link Expired"
+            : "Verification Link Not Valid"
+        }
+        subtitle={
+          reason === "expired"
+            ? "Your verification link has expired. Enter your email below to receive a new verification link."
+            : "This link is not valid or was already used. If you already verified your email, go to login. Otherwise enter your email to get a new link."
+        }
         footer={
           <Link
             to="/login"

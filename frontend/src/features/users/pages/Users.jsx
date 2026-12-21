@@ -3,12 +3,14 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
+
 import {
     getUserById,
     updateUser,
     activateUser,
     deactivateUser,
     deleteUser,
+    resendVerification,
 } from "../../../api/userApi";
 
 import { useAuth } from "../../auth/context/AuthContext";
@@ -203,6 +205,20 @@ function Users() {
         }
     };
 
+
+    const handleResendVerification = async (item) => {
+        try {
+            setOpenMenuId(null);
+
+            const response = await resendVerification(item.id);
+
+            toast.success(response.message || "Verification email sent.");
+        } catch (err) {
+            toast.error(
+                err.response?.data?.message || "Failed to resend verification email."
+            );
+        }
+    };
     const confirmDeleteUser = async () => {
         try {
             setDeleteLoading(true);
@@ -487,6 +503,14 @@ function Users() {
                                                 <span className={styles.statusDot} />
                                                 {item.isActive ? "Active" : "Inactive"}
                                             </span>
+                                            {!item.isVerified && (
+                                                <span
+                                                    className={styles.pendingBadge}
+                                                    title="This user has not verified the email yet"
+                                                >
+                                                    Pending verification
+                                                </span>
+                                            )}
                                         </td>
 
                                         <td>
@@ -520,6 +544,7 @@ function Users() {
                                                     setOpenMenuId(null);
                                                     setDeleteTarget(item);
                                                 }}
+                                                onResendVerification={() => handleResendVerification(item)}
                                             />
                                         </td>
                                     </tr>

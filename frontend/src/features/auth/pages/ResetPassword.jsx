@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import AuthInput from "../components/AuthInput";
 import AuthLayout from "../components/AuthLayout";
+import { checkPassword, checkPasswordMatch } from "../../../utils/validators";
 
 import { resetPassword } from "../../../api/authApi";
 
@@ -41,23 +42,39 @@ function ResetPassword() {
     event.preventDefault();
 
     const newErrors = {};
+    const passwordError = checkPassword(formData.password);
 
-    if (!formData.password.trim()) {
-      newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      newErrors.password =
-        "Password must be at least 8 characters";
+    if (passwordError) {
+      newErrors.password = passwordError;
     }
 
     if (!formData.confirmPassword.trim()) {
-      newErrors.confirmPassword =
-        "Confirm password is required";
-    } else if (
-      formData.password !== formData.confirmPassword
-    ) {
-      newErrors.confirmPassword =
-        "Passwords do not match";
+      newErrors.confirmPassword = "Confirm password is required";
+    } else if (!passwordError) {
+      const matchError = checkPasswordMatch(
+        formData.password,
+        formData.confirmPassword
+      );
+
+      if (matchError) newErrors.confirmPassword = matchError;
     }
+
+    // if (!formData.password.trim()) {
+    //   newErrors.password = "Password is required";
+    // } else if (formData.password.length < 8) {
+    //   newErrors.password =
+    //     "Password must be at least 8 characters";
+    // }
+
+    // if (!formData.confirmPassword.trim()) {
+    //   newErrors.confirmPassword =
+    //     "Confirm password is required";
+    // } else if (
+    //   formData.password !== formData.confirmPassword
+    // ) {
+    //   newErrors.confirmPassword =
+    //     "Passwords do not match";
+    // }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -80,7 +97,7 @@ function ResetPassword() {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          "Password reset failed."
+        "Password reset failed."
       );
     }
   }

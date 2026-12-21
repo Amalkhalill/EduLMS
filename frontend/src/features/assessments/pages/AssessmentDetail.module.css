@@ -231,3 +231,11 @@
     padding: 16px;
   }
 }
+
+
+
+
+.warn { background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fde68a); color: var(--warning-text, #92400e); }
+.info { background: var(--info-bg, #eff6ff); border-color: var(--info-border, #bfdbfe); color: var(--info-text, #1e40af); }
+.result { background: var(--success-bg, #f0fdf4); border-color: var(--success-border, #86efac); color: var(--success-text, #166534); }
+.errorBox { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #dc2626); }

@@ -7,6 +7,7 @@ const CLASS_BY_LETTER = {
   C: styles.c,
   D: styles.d,
   F: styles.f,
+  T:styles.t
 };
 
 function GradeBadge({ letter }) {

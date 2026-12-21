@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+// 
+import useMyBranding from "../../hooks/useMyBranding";
 import { API_ORIGIN as API_BASE_URL } from "../../../../config/env";
 
 import styles from "./Sidebar.module.css";
-import { getMyBranding } from "../../../../api/brandingApi";
+// import { getMyBranding } from "../../../../api/brandingApi";
 
 import {
   MdMenuBook,
@@ -67,14 +68,17 @@ function Sidebar({
 
   const isSuperAdmin = normalizedRole === "super_admin";
 
-  const {
-    data: brandingResponse,
-  } = useQuery({
-    queryKey: ["branding", "me"],
-    queryFn: getMyBranding,
-    enabled: Boolean(role),
-    retry: 1,
-  });
+  // const {
+  //   data: brandingResponse,
+  // } = useQuery({
+  //   queryKey: ["branding", "me"],
+  //   queryFn: getMyBranding,
+  //   enabled: Boolean(role),
+  //   retry: 1,
+  // });
+
+
+    const { data: brandingResponse } = useMyBranding(Boolean(role));
 
   const schoolBranding =
     brandingResponse?.data ?? brandingResponse;

@@ -38,3 +38,10 @@
 .graded { background: #dcfce7; color: #15803d; }
 
 .neutral { background: #e2e8f0; color: #334155; }
+
+
+.badge, .draft, .archived, .not_published, .neutral { background: var(--neutral-bg, #e2e8f0); color: var(--neutral-text, #475569); }
+.scheduled, .not_started, .late, .pending { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #b45309); }
+.published, .open, .graded { background: var(--success-bg, #dcfce7); color: var(--success-text, #15803d); }
+.closed { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
+.partially_graded { background: var(--info-bg, #dbeafe); color: var(--info-text, #1d4ed8); }

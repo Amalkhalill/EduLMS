@@ -9,6 +9,7 @@ import ForgotPassword from "../features/auth/pages/ForgotPassword";
 import ResetPassword from "../features/auth/pages/ResetPassword";
 import SetPassword from "../features/auth/pages/SetPassword";
 import VerifyEmail from "../features/auth/pages/VerifyEmail";
+import NotFound from "../components/common/NotFound";
 
 import DashboardRouter from "../features/dashboard/DashboardRouter";
 
@@ -99,6 +100,7 @@ function AppRoutes() {
       {/* ================= PROTECTED ROUTES ================= */}
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleGuard allowedRoles={ALL_ROLES} />}>
+          <Route path="/dashboard/logs" element={<ComingSoon title="Logs" />} />
           <Route element={<MainLayout />}>
             {/* ---------- common ---------- */}
             <Route path="/dashboard" element={<DashboardRouter />} />
@@ -206,6 +208,7 @@ function AppRoutes() {
             </Route>
 
             <Route path="/dashboard/contact-messages" element={<ContactMessages />} />
+            <Route path="*" element={<NotFound />} />
             <Route
               path="/dashboard/contact-messages/:id"
               element={<ContactMessageDetails />}

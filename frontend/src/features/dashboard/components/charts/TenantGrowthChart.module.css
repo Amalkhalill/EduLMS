@@ -116,3 +116,7 @@
   }
 
 }
+
+
+.chart { background-color: var(--surface, #fff); }
+.chartContainer p { color: var(--text-secondary, #64748b); font-size: 13px; }

@@ -310,3 +310,7 @@ border: var(--border-color, #e2e8f0);
     font-size: 12px;
   }
 }
+
+.backButton { border: 1px solid var(--border-color, #e2e8f0); }
+.formSection { border: 1px solid var(--border-color, #e2e8f0); }
+.formHeader { border-bottom: 1px solid var(--border-color, #eef2f7); }

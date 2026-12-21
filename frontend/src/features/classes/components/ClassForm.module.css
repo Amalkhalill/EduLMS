@@ -151,3 +151,8 @@ background: var(--surface, #ffffff);
     width: 100%;
   }
 }
+
+
+
+
+.form { border: 1px solid var(--border-color, #e5e7eb); }

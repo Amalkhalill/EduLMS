@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import styles from "./ClassForm.module.css";
+import { toast } from "react-toastify";
+import { checkLength, firstError } from "../../../utils/validators";
 
 function ClassForm({
   classRecord,
@@ -28,6 +30,18 @@ function ClassForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const validationError = firstError(
+      !classRecord && showSchool && !formData.schoolId
+        ? "Please select a school."
+        : "",
+      checkLength(formData.name, "Class name", 1, 100),
+      checkLength(formData.code, "Class code", 1, 100)
+    );
+
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     const payload = { name: formData.name, code: formData.code };
 
@@ -105,8 +119,8 @@ function ClassForm({
           {submitting
             ? "Saving..."
             : classRecord
-            ? "Update Class"
-            : "Create Class"}
+              ? "Update Class"
+              : "Create Class"}
         </button>
 
         {classRecord && (

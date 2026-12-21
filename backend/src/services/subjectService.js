@@ -1,7 +1,7 @@
 const { Subject, School, ClassSubject } = require("../models");
 const { sequelize } = require("../config/database");
 const AppError = require("../utils/AppError");
-const { Op,fn,col } = require("sequelize");
+const { Op, fn, col } = require("sequelize");
 const { parseListQuery, escapeLike, buildPagination, pickEnum, pickUuid } = require("../utils/listQuery");
 
 // =========================
@@ -45,11 +45,11 @@ const createSubjectService = async (data, currentUser) => {
     throw new AppError("School is not active", 400);
   }
 
-  // Check duplicate subject code inside same school
+  // Check duplicate subject code inside same school (case-insensitive)
   const existingSubject = await Subject.findOne({
     where: {
       schoolId,
-      code: data.code,
+      code: { [Op.iLike]: escapeLike(data.code) },
     },
   });
 
@@ -143,11 +143,11 @@ const getSubjectsService = async (currentUser, query = {}) => {
 
     isManager
       ? Subject.findAll({
-          attributes: ["status", [fn("COUNT", col("id")), "total"]],
-          where: { [Op.and]: scope },
-          group: ["status"],
-          raw: true,
-        })
+        attributes: ["status", [fn("COUNT", col("id")), "total"]],
+        where: { [Op.and]: scope },
+        group: ["status"],
+        raw: true,
+      })
       : [],
   ]);
 
@@ -271,22 +271,39 @@ const updateSubjectService = async (
     throw new AppError("You are not allowed to update this subject", 403);
   }
 
-  // Check duplicate code
-  if (data.code && data.code !== subject.code) {
+  if (data.code && data.code.toLowerCase() !== subject.code.toLowerCase()) {
     const existingSubject = await Subject.findOne({
       where: {
         schoolId: subject.schoolId,
-        code: data.code,
+        code: { [Op.iLike]: escapeLike(data.code) },
+        id: { [Op.ne]: subject.id },
       },
     });
 
     if (existingSubject) {
       throw new AppError(
         "Subject code already exists in this school",
-        409
+        409,
+        "SUBJECT_CODE_EXISTS"
       );
     }
   }
+  // Check duplicate c
+  // if (data.code && data.code !== subject.code) {
+  //   const existingSubject = await Subject.findOne({
+  //     where: {
+  //       schoolId: subject.schoolId,
+  //       code: data.code,
+  //     },
+  //   });
+
+  //   if (existingSubject) {
+  //     throw new AppError(
+  //       "Subject code already exists in this school",
+  //       409
+  //     );
+  //   }
+  // }
 
   await subject.update({
     name: data.name ?? subject.name,

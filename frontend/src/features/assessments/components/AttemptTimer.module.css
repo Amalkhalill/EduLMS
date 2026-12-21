@@ -31,3 +31,8 @@
   background: #fef2f2;
   color: #b91c1c;
 }
+
+
+
+.warning { background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); color: var(--warning-text, #92400e); }
+.danger { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fca5a5); color: var(--danger-text, #b91c1c); }

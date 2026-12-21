@@ -482,3 +482,18 @@ border: var(--border-color, #e2e8f0);
     padding: 22px;
   }
 }
+
+
+
+.backButton { border: 1px solid var(--border-color, #e2e8f0); }
+.formSection { border: 1px solid var(--border-color, #e2e8f0); }
+.formHeader { border-bottom: 1px solid var(--border-color, #eef2f7); }
+
+
+.classBadge { border: 1px solid var(--border-color, #e2e8f0); }
+.errorCard { background: var(--surface, #fff); }
+.errorCard h2 { color: var(--danger-text, #991b1b); }
+.errorCard p { color: var(--text-secondary, #64748b); }
+.errorIcon { background: var(--danger-bg, #fef2f2); color: var(--danger-text, #dc2626); }
+.errorBackButton { background: var(--surface, #fff); border-color: var(--border-color, #e2e8f0); color: var(--text-primary, #475569); }
+.errorBackButton:hover { background: var(--primary-light, #eff6ff); color: var(--primary-color, #2563eb); border-color: var(--primary-color, #bfdbfe); }

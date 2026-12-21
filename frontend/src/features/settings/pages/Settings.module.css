@@ -940,3 +940,9 @@
     padding: 8px 10px;
   }
 }
+
+
+
+.errorMessage { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }
+.successMessage { background: var(--success-bg, #f0fdf4); border-color: var(--success-border, #bbf7d0); color: var(--success-text, #166534); }
+.previewIndicator { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); }

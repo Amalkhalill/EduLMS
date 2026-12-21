@@ -3,6 +3,14 @@ import { useEffect, useState } from "react";
 import useClasses from "../../classes/hooks/useClasses";
 
 import styles from "../pages/Users.module.css";
+import { toast } from "react-toastify";
+import {
+  checkLength,
+  checkOptionalLength,
+  checkEmail,
+  checkPhone,
+  firstError,
+} from "../../../utils/validators";
 
 function EditUserModal({ user, currentUser, loading, onClose, onSave }) {
   const { classes = [] } = useClasses();
@@ -58,6 +66,18 @@ function EditUserModal({ user, currentUser, loading, onClose, onSave }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    const validationError = firstError(
+      checkLength(formData.firstName, "First name", 1, 100),
+      checkLength(formData.lastName, "Last name", 1, 100),
+      canEditAccount ? checkEmail(formData.email) : "",
+      checkPhone(formData.phone),
+      checkOptionalLength(formData.address, "Address", 255)
+    );
+
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     const payload = {
       firstName: formData.firstName,

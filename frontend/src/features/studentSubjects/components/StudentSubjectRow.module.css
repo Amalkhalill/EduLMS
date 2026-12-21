@@ -169,3 +169,12 @@
         font-size: 11px;
     }
 }
+
+
+.primaryText { color: var(--text-dark, #0f172a); }
+.secondaryText { color: var(--text-secondary, #64748b); }
+.noTeacher { background: var(--neutral-bg, #f1f5f9); color: var(--neutral-text, #64748b); }
+.activeBadge { background: var(--success-bg, #dcfce7); color: var(--success-text, #15803d); }
+.inactiveBadge { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
+.removeButton { background: var(--surface, #fff); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #dc2626); }
+.removeButton:hover:not(:disabled) { background: var(--danger-bg, #fef2f2); }

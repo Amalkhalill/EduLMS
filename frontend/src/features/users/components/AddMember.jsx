@@ -7,6 +7,13 @@ import { createUser } from "../../../api/userApi";
 import { getClasses } from "../../../api/classApi";
 import { useAuth } from "../../auth/context/AuthContext";
 import styles from "./AddMember.module.css";
+import {
+  checkLength,
+  checkOptionalLength,
+  checkEmail,
+  checkPhone,
+  firstError,
+} from "../../../utils/validators";
 
 function AddMember() {
   const navigate = useNavigate();
@@ -106,6 +113,18 @@ function AddMember() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const validationError = firstError(
+      checkLength(formData.firstName, "First name", 1, 100),
+      checkLength(formData.lastName, "Last name", 1, 100),
+      checkEmail(formData.email),
+      checkPhone(formData.phone),
+      checkOptionalLength(formData.address, "Address", 255)
+    );
+
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     try {
       setLoading(true);

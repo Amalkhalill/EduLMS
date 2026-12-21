@@ -630,3 +630,30 @@
   }
 }
 
+
+
+.page, .errorContainer { background: var(--background, #f8fafc); }
+.header, .detailsCard, .errorCard { background: var(--surface, #fff); border-color: var(--border-color, #e2e8f0); }
+.title, .cardTitle, .errorTitle { color: var(--text-dark, #0f172a); }
+.subtitle, .cardSubtitle, .errorText { color: var(--text-secondary, #64748b); }
+.eyebrow { color: var(--primary-color, #4f46e5); }
+.detailLabel { color: var(--text-muted, #94a3b8); }
+.detailValue { color: var(--text-primary, #1e293b); }
+.cardHeader, .cardFooter { border-color: var(--border-color, #e2e8f0); }
+.cardFooter { background: var(--background, #fcfcfd); }
+.detailItem { border-bottom-color: var(--border-color, #f1f5f9); }
+.code { background: var(--background, #f8fafc); border-color: var(--border-color, #e2e8f0); color: var(--text-secondary, #475569); }
+
+.addButton {
+  background: var(--primary-color, #4f46e5);
+  border-color: var(--primary-color, #4f46e5);
+  color: var(--primary-contrast, #fff);
+}
+.addButton:hover { background: var(--primary-hover, #4338ca); border-color: var(--primary-hover, #4338ca); }
+
+.cancelButton, .backButton { background: var(--surface, #fff); border-color: var(--border-color, #cbd5e1); color: var(--text-primary, #475569); }
+.cancelButton:hover, .backButton:hover { background: var(--background, #f8fafc); border-color: var(--text-muted, #94a3b8); color: var(--text-dark, #1e293b); }
+
+.statusActive { background: var(--success-bg, #ecfdf3); color: var(--success-text, #15803d); }
+.statusInactive { background: var(--danger-bg, #fef2f2); color: var(--danger-text, #b91c1c); }
+.errorIcon { background: var(--danger-bg, #fef2f2); color: var(--danger-text, #dc2626); }

@@ -3,6 +3,12 @@ import styles from "./ProfileSettings.module.css";
 import { useAuth } from "../../auth/context/AuthContext";
 import { updateUser } from "../../../api/userApi";
 import { toast } from "react-toastify";
+import {
+  checkLength,
+  checkOptionalLength,
+  checkPhone,
+  firstError,
+} from "../../../utils/validators";
 
 export default function ProfileSettings() {
   const { user, updateProfileLocally } = useAuth();
@@ -48,6 +54,17 @@ export default function ProfileSettings() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const validationError = firstError(
+      checkLength(formData.firstName, "First name", 1, 100),
+      checkLength(formData.lastName, "Last name", 1, 100),
+      checkPhone(formData.phone),
+      checkOptionalLength(formData.address, "Address", 255)
+    );
+
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     const payload = {
       firstName: formData.firstName,

@@ -34,3 +34,12 @@
 .empty p { margin: 0; color: var(--text-secondary, #64748b); font-size: 14px; }
 .error { padding: 16px; border: 1px solid #fecaca; border-radius: 10px; background: #fef2f2; color: #b91c1c; }
 .error .button { margin-top: 10px; }
+
+
+
+
+
+
+
+.note { background: var(--info-bg, #eff6ff); border-color: var(--info-border, #bfdbfe); color: var(--info-text, #1e40af); }
+.error { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }

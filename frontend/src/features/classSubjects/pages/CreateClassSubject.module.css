@@ -20,3 +20,7 @@
     font-size: 14px;
     line-height: 1.5;
 }
+
+
+.loadingState { color: var(--text-secondary, #64748b); }
+.errorState { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }

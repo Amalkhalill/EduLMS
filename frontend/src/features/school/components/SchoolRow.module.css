@@ -729,3 +729,29 @@
   }
 
 }
+
+.row { border-bottom-color: var(--border-color, #f1f5f9); }
+.row:hover { background-color: var(--background, #f8fafc); }
+.cell { color: var(--text-primary, #475569); }
+.schoolTitle { color: var(--text-dark, #0f172a); }
+.email, .phone { color: var(--text-primary, #475569); }
+.emptyValue { color: var(--text-muted, #94a3b8); }
+.date { color: var(--text-secondary, #64748b); }
+.code { background: var(--background, #f8fafc); border-color: var(--border-color, #e2e8f0); color: var(--text-secondary, #475569); }
+
+.statusActive { background: var(--success-bg, #ecfdf3); color: var(--success-text, #15803d); }
+.statusInactive { background: var(--danger-bg, #fef2f2); color: var(--danger-text, #b91c1c); }
+.statusPending { background: var(--warning-bg, #fffbeb); color: var(--warning-text, #b45309); }
+
+.menuButton { background: var(--surface, #fff); border-color: var(--border-color, #e2e8f0); color: var(--text-secondary, #64748b); }
+.menuButton:hover { background: var(--background, #f8fafc); border-color: var(--text-muted, #cbd5e1); color: var(--text-dark, #0f172a); }
+
+.dropdown { background: var(--surface, #fff); border-color: var(--border-color, #e2e8f0); }
+.dropdownItem { color: var(--text-primary, #334155); }
+.dropdownItem:hover { background: var(--background, #f8fafc); color: var(--text-dark, #0f172a); }
+.itemIcon { color: var(--text-secondary, #64748b); }
+
+.dangerItem, .dangerItem .itemIcon { color: var(--danger-text, #b91c1c); }
+.dangerItem:hover { background: var(--danger-bg, #fef2f2); color: var(--danger-text, #b91c1c); }
+.successItem, .successItem .itemIcon { color: var(--success-text, #15803d); }
+.successItem:hover { background: var(--success-bg, #f0fdf4); color: var(--success-text, #15803d); }

@@ -13,6 +13,7 @@ function UserActions({
     onEdit,
     onToggleStatus,
     onDelete,
+    onResendVerification,
 }) {
     const menuRef = useRef(null);
     const buttonRef = useRef(null);
@@ -51,6 +52,13 @@ function UserActions({
     };
 
     const canManage = canManageUser();
+    // Same rule as the backend: admins resend for teachers/students, super admin for all.
+    const canResendVerification =
+        !user.isVerified &&
+        user.isActive &&
+        user.role !== "super_admin" &&
+        (currentUser?.role === "super_admin" ||
+            (currentUser?.role === "admin" && user.role !== "admin"));
 
     // =====================================================
     // POSITION ACTION MENU
@@ -189,8 +197,8 @@ function UserActions({
                 <div
                     ref={menuRef}
                     className={`${styles.actionMenu} ${menuPosition.openUpward
-                            ? styles.actionMenuUp
-                            : ""
+                        ? styles.actionMenuUp
+                        : ""
                         }`}
                     style={{
                         top: `${menuPosition.top}px`,
@@ -214,6 +222,12 @@ function UserActions({
                             onClick={onViewSubjects}
                         >
                             View Subjects
+                        </button>
+                    )}
+
+                    {canResendVerification && (
+                        <button type="button" onClick={onResendVerification}>
+                            Resend verification email
                         </button>
                     )}
 

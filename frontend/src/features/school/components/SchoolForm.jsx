@@ -5,6 +5,14 @@ import {
 } from "react";
 
 import styles from "./SchoolForm.module.css";
+import { toast } from "react-toastify";
+import {
+  checkLength,
+  checkOptionalLength,
+  checkEmail,
+  checkPhone,
+  firstError,
+} from "../../../utils/validators";
 
 function SchoolForm({
   school,
@@ -57,6 +65,17 @@ function SchoolForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const validationError = firstError(
+      checkLength(formData.name, "School name", 2, 150),
+      checkEmail(formData.email),
+      checkPhone(formData.phone),
+      checkOptionalLength(formData.address, "Address", 255)
+    );
+
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
 
     try {
       setSubmitting(true);

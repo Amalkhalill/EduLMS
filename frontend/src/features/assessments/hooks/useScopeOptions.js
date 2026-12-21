@@ -61,7 +61,9 @@ const useScopeOptions = ({ role, classSubjects = [] }) => {
 
     return list.map((item) => ({
       value: item.id,
-      label: classId ? item.subject.name : `${item.subject.name} — ${item.class.name}`,
+      label: classId
+        ? item.subject.name
+        : `${item.subject.name} — ${item.class.name} (${item.class.code})`,
     }));
   };
 

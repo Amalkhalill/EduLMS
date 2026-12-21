@@ -8,6 +8,9 @@ import {
   Tooltip,
 } from "recharts";
 
+
+import { useAuth } from "../../../auth/context/AuthContext";
+
 import styles from "./TenantGrowthChart.module.css";
 
 function TenantGrowthChart({
@@ -15,6 +18,13 @@ function TenantGrowthChart({
   loading = false,
   error = "",
 }) {
+  const { user } = useAuth();
+  const isDark = user?.themePreference === "dark";
+
+  const colors = isDark
+    ? { grid: "#334155", tick: "#94A3B8", tipBg: "#1E293B", tipBorder: "#334155", tipText: "#E2E8F0", cursor: "#475569", dot: "#1E293B" }
+    : { grid: "#E5E7EB", tick: "#64748B", tipBg: "#FFFFFF", tipBorder: "#E2E8F0", tipText: "#1E293B", cursor: "#CBD5E1", dot: "#FFFFFF" };
+
 
   return (
     <section className={styles.chart}>
@@ -71,7 +81,7 @@ function TenantGrowthChart({
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="#e5e7eb"
+                stroke={colors.grid}
               />
 
 
@@ -80,7 +90,7 @@ function TenantGrowthChart({
                 axisLine={false}
                 tickLine={false}
                 tick={{
-                  fill: "#64748b",
+                  fill: colors.tick,
                   fontSize: 12,
                 }}
                 dy={8}
@@ -91,7 +101,7 @@ function TenantGrowthChart({
                 axisLine={false}
                 tickLine={false}
                 tick={{
-                  fill: "#64748b",
+                 fill: colors.tick,
                   fontSize: 12,
                 }}
                 allowDecimals={false}
@@ -100,13 +110,14 @@ function TenantGrowthChart({
 
               <Tooltip
                 cursor={{
-                  stroke: "#cbd5e1",
+                 stroke: colors.cursor,
                   strokeDasharray: "4 4",
                 }}
                 contentStyle={{
-                  border: "1px solid #e2e8f0",
+                  color: colors.tipText,
+                  border: "1px solid " + colors.tipBorder,
                   borderRadius: "8px",
-                  backgroundColor: "#ffffff",
+                  backgroundColor: colors.tipBg,
                   boxShadow:
                     "0 4px 12px rgba(15, 23, 42, 0.08)",
                   fontSize: "13px",
@@ -122,7 +133,7 @@ function TenantGrowthChart({
 
                 dot={{
                   r: 4,
-                  fill: "#ffffff",
+                  fill: colors.dot,
                   stroke: "#2563eb",
                   strokeWidth: 2,
                 }}

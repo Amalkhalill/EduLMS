@@ -296,3 +296,14 @@ background: var(--primary-color, #4f46e5);
     font-size: 21px;
   }
 }
+
+
+.formGroup input:hover,
+.formGroup select:hover {
+  border: 1px solid var(--text-muted, #9ca3af);
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+  border-color: var(--primary-color, #4f46e5);
+}

@@ -1239,3 +1239,53 @@ background: var(--surface, #ffffff);
 .usersFilters {
   flex-wrap: wrap;
 }
+
+.pendingBadge {
+  display: inline-flex;
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:global([data-theme="dark"]) .pendingBadge {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+
+.avatar {
+  background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
+}
+
+.roleTeacher { background: var(--success-bg, #ecfdf5); color: var(--success-text, #047857); }
+.roleStudent { background: var(--info-bg, #eff6ff); color: var(--info-text, #1d4ed8); }
+.roleSuperAdmin { background: var(--warning-bg, #fff7ed); color: var(--warning-text, #c2410c); }
+.statusActive { background: var(--success-bg, #ecfdf5); color: var(--success-text, #047857); }
+.statusInactive { background: var(--danger-bg, #fef2f2); color: var(--danger-text, #b91c1c); }
+
+:global([data-theme="dark"]) .roleAdmin {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+}
+
+/* The hover colour was dark text on the brand colour: unreadable in dark mode */
+.actionMenu button:hover {
+  background: var(--primary-light, #eef2ff);
+  color: var(--primary-color, #4f46e5);
+}
+
+.actionMenu .deleteAction:hover {
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger-text, #b91c1c);
+}
+
+.profileEmail { color: var(--text-secondary, #64748b); }
+.loadingState { color: var(--text-secondary, #6b7280); }
+.errorState { color: var(--danger-text, #dc2626); }
+

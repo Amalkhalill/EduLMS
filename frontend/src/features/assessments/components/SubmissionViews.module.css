@@ -564,3 +564,14 @@
     padding: 16px;
   }
 }
+
+
+
+.notice { background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fde68a); color: var(--warning-text, #92400e); }
+.info { background: var(--info-bg, #eff6ff); border-color: var(--info-border, #bfdbfe); color: var(--info-text, #1e40af); }
+.okBox, .optionCorrect { background: var(--success-bg, #f0fdf4); border-color: var(--success-border, #86efac); color: var(--success-text, #166534); }
+.errorBox { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #dc2626); }
+.feedback { background: var(--warning-bg, #fffbeb); color: var(--warning-text, #92400e); }
+.chipOk { background: var(--success-bg, #dcfce7); color: var(--success-text, #15803d); }
+.chipBad { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
+.chipWarn { background: var(--warning-bg, #ffedd5); color: var(--warning-text, #c2410c); }

@@ -970,3 +970,54 @@
     gap: 10px;
   }
 }
+
+
+/* Readable on any school color */
+.sidebar {
+  border-right-color: var(--sidebar-border, rgba(255, 255, 255, 0.06));
+}
+
+.sidebarLogo {
+  border-bottom-color: var(--sidebar-border, rgba(255, 255, 255, 0.08));
+}
+
+.sidebarLogo h2,
+.brandText h2,
+.brandFallbackIcon {
+  color: var(--sidebar-contrast, #ffffff);
+}
+
+.sidebarTitle {
+  color: inherit;
+}
+
+.sidebarLink:hover,
+.submenuLink:hover {
+  color: var(--sidebar-contrast, #ffffff);
+}
+
+.active,
+.active:hover,
+.parentActive,
+.parentActive:hover,
+.submenuActive,
+.submenuActive:hover {
+  background: var(--sidebar-active);
+  color: var(--primary-contrast, #ffffff);
+}
+
+.collapseButton,
+.closeButton {
+  color: var(--sidebar-text);
+  background: var(--sidebar-hover);
+  border-color: var(--sidebar-border, rgba(255, 255, 255, 0.12));
+}
+
+.collapseButton:hover {
+  background: var(--sidebar-active);
+  color: var(--primary-contrast, #ffffff);
+}
+
+.submenu {
+  border-left-color: var(--sidebar-border, rgba(148, 163, 184, 0.18));
+}

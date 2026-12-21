@@ -22,6 +22,9 @@ const AppError = require("../utils/AppError");
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_REGEX = /^\+?[0-9\s\-()]{7,20}$/;
+
 const isPlainObject = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -113,6 +116,37 @@ class Validator {
     }
 
     return this._set(field, raw.trim().toLowerCase());
+  }
+    email(field, { required = false, nullable = false } = {}) {
+    const { skip, raw } = this._read(field, { required, nullable });
+    if (skip) return undefined;
+
+    if (typeof raw !== "string") {
+      this.fail(field, "must be text.");
+      return undefined;
+    }
+
+    const value = raw.trim().toLowerCase();
+
+    if (value.length > 255 || !EMAIL_REGEX.test(value)) {
+      this.fail(field, "must be a valid email address.");
+      return undefined;
+    }
+
+    return this._set(field, value);
+  }
+
+  // Optional by default. Empty text becomes null.
+  phone(field, { required = false, nullable = true } = {}) {
+    const { skip, raw } = this._read(field, { required, nullable });
+    if (skip) return undefined;
+
+    if (typeof raw !== "string" || !PHONE_REGEX.test(raw.trim())) {
+      this.fail(field, "must be a valid phone number (7 to 20 digits, + - ( ) allowed).");
+      return undefined;
+    }
+
+    return this._set(field, raw.trim());
   }
 
   int(field, { required = false, nullable = false, min = 0, max = 2147483647 } = {}) {

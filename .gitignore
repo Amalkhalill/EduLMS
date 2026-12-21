@@ -47,3 +47,9 @@ backend/migrations-archive/
 backend/migrations-single-run/
 backend/temp-platform-migration/
 backend/before-assessment-cleanup.backup
+audit_output.txt
+database_audit_output.txt
+audit_queries.sql
+audit_readonly.sql
+cleanup_batch1.sql
+css_audit.txt

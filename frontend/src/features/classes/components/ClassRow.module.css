@@ -178,3 +178,18 @@ color: var(--text-primary, #374151);
   font-weight: 600;
   white-space: nowrap;
 }
+
+
+
+.active { background-color: var(--success-bg, #dcfce7); color: var(--success-text, #166534); }
+.inactive { background-color: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); }
+
+.removeButton { background-color: var(--warning-bg, #fff7ed); color: var(--warning-text, #c2410c); border-color: var(--warning-border, #fed7aa); }
+.activateButton { background-color: var(--success-bg, #f0fdf4); color: var(--success-text, #15803d); border-color: var(--success-border, #bbf7d0); }
+.deactivateButton { background-color: var(--danger-bg, #fef2f2); color: var(--danger-text, #b91c1c); border-color: var(--danger-border, #fecaca); }
+
+:global([data-theme="dark"]) .assignButton {
+  background-color: rgba(139, 92, 246, 0.16);
+  color: #c4b5fd;
+  border-color: rgba(139, 92, 246, 0.4);
+}

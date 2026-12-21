@@ -81,3 +81,6 @@
 .remove:hover {
   background: #fee2e2;
 }
+
+
+.remove:hover { background: var(--danger-bg, #fee2e2); }

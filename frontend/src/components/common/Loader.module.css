@@ -19,3 +19,8 @@
     transform: rotate(360deg);
   }
 }
+
+.spinner {
+  border-color: var(--border-color, #e5e7eb);
+  border-top-color: var(--primary-color, #4f46e5);
+}

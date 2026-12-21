@@ -126,3 +126,6 @@
         width: 100%;
     }
 }
+
+
+.error { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }

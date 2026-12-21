@@ -469,3 +469,9 @@ background: var(--background, #f8fafc);}
     padding: 15px;
   }
 }
+
+
+
+.error { background: var(--danger-bg, #fef2f2); border-color: var(--danger-border, #fecaca); color: var(--danger-text, #b91c1c); }
+.loading { color: var(--text-secondary, #64748b); }
+.addButton { color: var(--primary-contrast, #fff); }
