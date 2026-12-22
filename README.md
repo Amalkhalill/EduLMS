@@ -5,16 +5,21 @@ EduLMS is a full-stack, multi-school Learning Management System built with **Rea
 I built it as a learning project during my internship at **Nextbridge Ltd.**
 
 ## Screenshots
+Name	Last commit message	Last commit date
 
-[Login](ScreenShots/login.png)
+[Login](ScreenShots/login.PNG)
 
-[SuperAdmin Dashboard](ScreenShots/SuperAdmin-Dashboard.png)
+[SuperAdmin Dashboard](ScreenShots/SuperAdmin-Dashboard.PNG)
 
-[SchoolAdmin Dashboard](ScreenShots/SchoolAdmin-Dashboard.png)
+[SchoolAdmin Dashboard](ScreenShots/SchoolAdmin-Dashboard.PNG)
 
-[Student Dashboard](ScreenShots/Student-Dashboard.png)
+[Student Dashboard](ScreenShots/Student-Dashboard.PNG)
 
-[Assessment](ScreenShots/Assessment.png)
+[Assessment](ScreenShots/Assessment.PNG)
+
+[PlatformBranding](ScreenShots/PlatformBranding.PNG)
+
+[Public-website](ScreenShots/Public-website.PNG)
 
 ## User Roles
 
